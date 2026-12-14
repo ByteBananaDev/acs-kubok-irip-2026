@@ -115,6 +115,11 @@ function runMigrations() {
     db.exec('ALTER TABLE users ADD COLUMN student_id TEXT');
   }
   db.exec('CREATE UNIQUE INDEX IF NOT EXISTS idx_users_student_id ON users(student_id) WHERE student_id IS NOT NULL');
+  // Кубок ИРИП: existing student accounts get the two SDR rights added to the preset.
+  db.exec(`INSERT OR IGNORE INTO user_permissions (user_id, permission, granted_at)
+           SELECT u.id, p.permission, strftime('%s','now') FROM users u
+           JOIN (SELECT 'sdr.archive.view' AS permission UNION SELECT 'sdr.tune') p
+           WHERE u.preset = 'student'`);
   if (!columnExists('registration_challenges', 'student_id')) {
     db.exec("ALTER TABLE registration_challenges ADD COLUMN student_id TEXT NOT NULL DEFAULT ''");
   }

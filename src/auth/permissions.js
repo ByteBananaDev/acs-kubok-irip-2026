@@ -317,6 +317,8 @@ const PRESETS = {
     'scheduling.read',
     'research.view',
     'data.view',
+    'sdr.archive.view',   // Кубок ИРИП: see receivers and spectrum
+    'sdr.tune',           // Кубок ИРИП: set the frequency (studentAccess still closes start/stop/settings)
   ],
 
   custom: [],

@@ -6,7 +6,8 @@ const express = require('express');
 const crypto = require('node:crypto');
 const db = require('../db');
 const { hashPassword } = require('../db/migrate');
-const { cameraAccessBlocked } = require('../auth/roles');
+const roles = require('../auth/roles');
+const { cameraAccessBlocked } = roles;
 const {
   createSession, destroySession, destroyUserSessions,
   setSessionCookie, clearSessionCookie, sessionTokenFromRequest, requireAuth, loadUserPermissions,
@@ -36,8 +37,17 @@ const sha256 = (s) => crypto.createHash('sha256').update(s).digest('hex');
 // change + e-mail binding. After that it becomes a normal 2FA-protected account.
 function isBootstrapAdmin(user) { return !!user.is_bootstrap; }
 
+// Кубок ИРИП: judges sign in with test accounts whose e-mail they do not own.
+// ACS_DEMO_NO2FA=login1,login2 skips the code only for accounts at operator rank or below.
+// shortcut: env allow-list, remove the variable after the competition.
+function isDemoNo2FA(user) {
+  const list = String(process.env.ACS_DEMO_NO2FA || '').split(',').map(s => s.trim()).filter(Boolean);
+  return list.includes(user.username) && roles.levelOfUser(user) <= roles.LEVELS.operator
+    && !loadUserPermissions(user.id).includes('users.manage');
+}
+
 function needs2FA(user) {
-  return !isBootstrapAdmin(user);
+  return !isBootstrapAdmin(user) && !isDemoNo2FA(user);
 }
 
 function issueSession(res, user, req) {
@@ -63,7 +73,7 @@ function issueSession(res, user, req) {
 
 router.post('/login', express.json(), loginRate.middleware, async (req, res) => {
   const { username, password } = req.body || {};
-  if (!username || !password) {
+  if (typeof username !== 'string' || typeof password !== 'string' || !username || !password) {
     return res.status(400).json({ error: 'missing_credentials' });
   }
 

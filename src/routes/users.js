@@ -258,10 +258,7 @@ router.patch('/:id', (req, res) => {
 
   if (!fields.length) return res.status(400).json({ error: 'nothing_to_update' });
 
-  values.push(id);
-  db.prepare(`UPDATE users SET ${fields.join(', ')} WHERE id = ?`).run(...values);
-
-  // If preset changed to a known non-custom one, apply its permissions.
+  // Checked before the UPDATE: a refused request must leave preset, level and rights unchanged.
   if (preset !== undefined && preset !== 'custom') {
     const targetList = permissionsForPreset(preset);
     if (id === req.user.id && !targetList.includes(ADMIN_PERMISSION)) {
@@ -270,7 +267,14 @@ router.patch('/:id', (req, res) => {
     if (target.permissions.includes(ADMIN_PERMISSION) && !targetList.includes(ADMIN_PERMISSION) && countAdmins() <= 1) {
       return res.status(400).json({ error: 'cannot_strip_last_admin' });
     }
-    setUserPermissions(id, targetList, req.user.id);
+  }
+
+  values.push(id);
+  db.prepare(`UPDATE users SET ${fields.join(', ')} WHERE id = ?`).run(...values);
+
+  // If preset changed to a known non-custom one, apply its permissions.
+  if (preset !== undefined && preset !== 'custom') {
+    setUserPermissions(id, permissionsForPreset(preset), req.user.id);
   }
 
   audit.record({

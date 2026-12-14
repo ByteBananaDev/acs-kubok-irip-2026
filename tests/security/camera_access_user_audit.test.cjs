@@ -125,7 +125,7 @@ test('B377 manager+ camera policy and user audit work with existing DB, cookies,
   const failed = actions.find(event => event.action === 'http.patch.devices');
   assert.equal(failed.result, 'failed');
   assert.equal(failed.target_id, '/api/v1/devices/:device');
-  assert.deepEqual(failed.payload, { status: 422 });
+  assert.deepEqual(failed.payload, { status: 422, params: { device: 'private-name' } }); // B441 records route parameters
   assert.equal(actions.find(event => event.api_key_id === engineerKey.id).result, 'denied');
   assert.equal(db.prepare("SELECT COUNT(*) AS count FROM actions WHERE action='http.post.control'").get().count, 0);
   assert.doesNotMatch(fs.readFileSync(path.join(tmp, 'logs', 'actions.log'), 'utf8'), /never-in-audit|not-for-audit|private-name/);

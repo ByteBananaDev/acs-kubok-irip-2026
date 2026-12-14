@@ -88,11 +88,11 @@ test('B383 Unreal key rights: space / space.antenna / space.camera, never above 
 
   // key-info: what the viewer may unlock
   const info = async h => (await call('GET', '/api/v1/space/key-info', h)).json();
-  assert.deepEqual((await info(fullKey)).rights, { full_map: true, antenna: false, camera: false, cluster: false });
-  assert.deepEqual((await info(antennaKey)).rights, { full_map: true, antenna: true, camera: false, cluster: false });
-  assert.deepEqual((await info(allKey)).rights, { full_map: true, antenna: true, camera: true, cluster: false });
+  assert.deepEqual((await info(fullKey)).rights, { full_map: true, antenna: false, camera: false, cluster: false, publish: false });
+  assert.deepEqual((await info(antennaKey)).rights, { full_map: true, antenna: true, camera: false, cluster: false, publish: false });
+  assert.deepEqual((await info(allKey)).rights, { full_map: true, antenna: true, camera: true, cluster: false, publish: false });
   const lost = await info(lostKey);
-  assert.deepEqual(lost.rights, { full_map: true, antenna: false, camera: false, cluster: false });
+  assert.deepEqual(lost.rights, { full_map: true, antenna: false, camera: false, cluster: false, publish: false });
   assert.ok(lost.blocked.antenna.missing_permissions.includes('tracking.start'));
   assert.equal(lost.blocked.camera.reason, 'camera_access_requires_manager');
 

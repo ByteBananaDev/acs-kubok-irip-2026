@@ -42,7 +42,11 @@ const API_READ_ALLOW = [
   '/api/v1/experiments',
   '/api/v1/research',
   '/api/v1/space',          // ACS Space map; Meteor archive inside keeps sdr.archive.view
+  '/api/v1/sdr',            // Кубок ИРИП: receivers, spectrum frames (routes keep sdr.archive.view)
 ];
+
+// Кубок ИРИП: a student may retune a receiver (route keeps sdr.tune); start/stop/settings stay closed.
+const API_WRITE_PATTERNS = [/^\/api\/v1\/sdr\/[a-z0-9_]{1,32}\/tune$/];
 
 // Exact paths. tracking/plan is a POST but only computes a pass preview.
 const API_WRITE_ALLOW = new Set([
@@ -79,7 +83,8 @@ function decide(method, rawPath) {
     if (m === 'GET' || m === 'HEAD' || m === 'OPTIONS') {
       return API_READ_ALLOW.some(prefix => under(p, prefix)) ? null : 'student_section_closed';
     }
-    return API_WRITE_ALLOW.has(p.replace(/\/$/, '')) ? null : 'student_read_only';
+    const w = p.replace(/\/$/, '');
+    return API_WRITE_ALLOW.has(w) || API_WRITE_PATTERNS.some(re => re.test(w)) ? null : 'student_read_only';
   }
   if (FRONTEND_DENY.some(prefix => under(p, prefix))) return 'student_section_closed';
   return null;

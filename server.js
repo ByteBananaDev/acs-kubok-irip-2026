@@ -151,6 +151,7 @@ app.use(sessionCsrfGuard);
 // STUDIE1 B297: self-registered students are read-only and see only the
 // sections allow-listed in src/auth/studentAccess.js.
 app.use(require('./src/auth/studentAccess').guard);
+app.use(require('./src/auth/redactPeople').middleware); // Кубок ИРИП: no real names for students and demo accounts
 app.use('/api/v1/update-control', require('./src/routes/updateControlPublic'));
 // Remote compute workers connect outbound to these machine-authenticated routes.
 app.use('/api/v1/worker-agent', require('./src/routes/workerAgent'));
@@ -539,6 +540,9 @@ app.use((err, _req, res, _next) => {
   if (res.headersSent) return;
   res.status(500).json({ error: 'internal_error' });
 });
+
+// Express 4 does not catch rejected async handlers; without this one bad request ends the process.
+process.on('unhandledRejection', (err) => log.error(`unhandled rejection: ${err?.stack || err}`));
 
 // ── Start ─────────────────────────────────────────────────────
 const server = http.createServer(app);

@@ -54,7 +54,8 @@ test('Meteor joins HUB capture status and Loads registration by channel ID', asy
   assert.equal(ids(false).get('pluto_102_rx2').supported, false);
 });
 
-test('HUB accepts newly provisioned RX1 for LRPT with the configured rate', () => {
+// The VPS package does not ship the HUB Meteor runtime; this check runs where it is present.
+test('HUB accepts newly provisioned RX1 for LRPT with the configured rate', { skip: !fs.existsSync(path.join(ROOT, 'components/space-compute/meteor_runtime/hub_meteor.py')) && 'HUB Meteor runtime not in this package' }, () => {
   const fixture = String.raw`
 import json
 import os
