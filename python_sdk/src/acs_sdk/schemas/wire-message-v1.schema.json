@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://radio.rtymirea.ru/schemas/acs-wire-message-v1.json",
+  "title": "ACS wire message v1",
+  "type": "object",
+  "required": ["type"],
+  "properties": {
+    "type": {"type": "string", "minLength": 1, "maxLength": 80},
+    "_acs": {
+      "type": "object",
+      "required": ["wire_protocol", "message_id", "trace_id", "source", "sequence", "sent_at_ms", "ttl_ms", "plane", "ack_policy"],
+      "properties": {
+        "wire_protocol": {"const": "ACS-WIRE-1.0"},
+        "message_id": {"type": "string", "minLength": 8, "maxLength": 128},
+        "trace_id": {"type": "string", "minLength": 8, "maxLength": 128},
+        "correlation_id": {"type": ["string", "null"], "maxLength": 128},
+        "source": {"type": "string", "minLength": 1, "maxLength": 200},
+        "target": {"type": ["string", "null"], "maxLength": 200},
+        "sequence": {"type": "integer", "minimum": 1},
+        "sent_at_ms": {"type": "integer", "minimum": 1},
+        "ttl_ms": {"type": "integer", "minimum": 1000, "maximum": 300000},
+        "plane": {"enum": ["control", "telemetry", "config", "diagnostic"]},
+        "ack_policy": {"enum": ["none", "received", "completed"]},
+        "session_id": {"type": ["string", "null"], "maxLength": 200}
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": true
+}

@@ -1,0 +1,49 @@
+{
+  "schema": "acs-vps-managed-layout-v1",
+  "component": "vps",
+  "version": "1.7.12.5",
+  "update_code": "SPACEVIS1",
+  "launcher_stable": true,
+  "incoming_full_archives": true,
+  "health_check": true,
+  "automatic_rollback": true,
+  "isolated_dependencies": true,
+  "root_env_preserved": true,
+  "external_data_preserved": true,
+  "paths": {
+    "launcher": "/data/acs/launcher (persistent outside releases)",
+    "current": "/data/acs/app/current",
+    "releases": "/data/acs/app/releases/<version>",
+    "update": "/data/acs/update",
+    "database": "/data/acs/db/acs.db",
+    "datasets": "/data/acs/datasets",
+    "recordings": "/data/acs/recordings",
+    "artifacts": "/data/acs/artifacts",
+    "backups": "/data/acs/backups",
+    "workspaces": "/data/acs/workspaces",
+    "vm_system": "/data/acs/vm",
+    "vm_data": "/data/acs/vm-data",
+    "hub_vm_storage_config": "/etc/acs-hub/vm-storage.json"
+  },
+  "local_services": {
+    "vps": "node server.js",
+    "sandboxd": "python sandboxd/acs_sandboxd.py",
+    "combined_mcs_entrypoint": "/data/acs/launcher/start.sh"
+  },
+  "persistent_data_in_release": false,
+  "remote_workers": {
+    "managed_by_vps": true,
+    "runs_on_separate_hosts": true,
+    "outbound_only": true
+  },
+  "persistent_launcher": true,
+  "github_auto_update": true,
+  "fresh_install": {
+    "supported": true,
+    "entrypoint": "INSTALL_FRESH_VPS.sh",
+    "database_backup_before_reset": true,
+    "db_schema": 27
+  },
+  "build": 187,
+  "launcher_version": "1.4.6"
+}

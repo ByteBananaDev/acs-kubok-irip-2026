@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<title>ACS — Инженерная панель</title>
+<link href="/assets/theme.css?v=1.8.1.24-lasttest83-otherpages1-b340" rel="stylesheet"/><link rel="stylesheet" href="/assets/theme-light.css?v=1.8.1.24-lasttest83-otherpages1-b340"/><script src="/assets/theme-boot.js?v=1.8.1.24-lasttest83-otherpages1-b340"></script>
+<link href="/assets/shell19.css?v=1.8.1.65-lasttest124-plutomgr1-b388" rel="stylesheet"/>
+<link href="/assets/webadmin.css?v=1.8.1.24-lasttest83-otherpages1-b340" rel="stylesheet"/>
+</head>
+<body class="ux19" data-acs-active="webadmin">
+<header class="top-bar" id="topBar" style="display:none"></header>
+<div class="shell">
+  <aside class="side">
+    <div class="brand-row"><a class="brand" href="/dashboard"><span class="brand-mark"><img alt="" src="/assets/mirea-logo.svg"/></span><span><b>ACS</b><small>GROUND STATION</small></span></a></div>
+    <nav aria-label="Основная навигация" class="side-nav" id="acsShellNav"></nav>
+    <div class="side-foot">
+      <div class="user-card"><span class="user-avatar" id="shellUserAvatar">?</span><span class="user-meta"><span class="user-name" id="shellUserName">—</span><br/><span class="user-role" id="shellUserRole">—</span></span></div>
+      <div class="side-actions"><button class="side-action" id="shellLogout">Выйти</button></div>
+    </div>
+  </aside>
+  <main class="shell-main">
+    <div class="page-head">
+      <div>
+        <div class="crumb">СИСТЕМА / ИНЖЕНЕРНАЯ ПАНЕЛЬ</div>
+        <h1>Инженерная панель</h1>
+        <div class="page-subtitle">VPS → HUB → Mover → ПУН-9. Диагностика, конфигурация, стендовые тесты и обновления.</div>
+      </div>
+      <div class="head-badges"><span class="pill ok">SAFETY LOCKED</span></div>
+    </div>
+    <div class="page-content page webadmin-page">
+      <section class="webadmin-toolbar card" aria-label="Выбор инженерного узла">
+        <div class="webadmin-toolbar-copy">
+          <b>Целевой HUB</b>
+          <span>Панель остаётся доступной даже при отключённом HUB.</span>
+        </div>
+        <div class="head-actions">
+          <select aria-label="Выбор HUB" id="deviceSelect"></select>
+          <button class="btn secondary" id="refreshBtn" type="button">Обновить</button>
+        </div>
+      </section>
+      <div id="globalMsg" aria-live="polite"></div>
+      <section class="topology card" id="topology" aria-label="Состояние цепочки ACS"></section>
+      <nav aria-label="Разделы инженерной панели" class="wa-tabs">
+        <button class="active" data-tab="overview" type="button">Состояние</button>
+        <button data-tab="settings" type="button">Настройки</button>
+        <button data-tab="diagnostics" type="button">Диагностика</button>
+        <button data-tab="monitoring" type="button">Мониторинг</button>
+        <button data-tab="faults" type="button">Тесты отказов</button>
+        <button data-tab="integration" type="button">Интеграция</button>
+        <button data-tab="staging" type="button">Стенд</button>
+        <button data-tab="multihost" type="button">Несколько хостов</button>
+        <button data-tab="hardening" type="button">Защита стенда</button>
+        <button data-tab="audit" type="button">Аудит</button>
+        <button data-tab="recovery" type="button">Восстановление</button>
+        <button data-tab="updates" type="button">Обновления</button>
+      </nav>
+      <section class="wa-tab active" id="tab-overview"></section>
+      <section class="wa-tab" id="tab-settings"></section>
+      <section class="wa-tab" id="tab-diagnostics"></section>
+      <section class="wa-tab" id="tab-monitoring"></section>
+      <section class="wa-tab" id="tab-faults"></section>
+      <section class="wa-tab" id="tab-integration"></section>
+      <section class="wa-tab" id="tab-staging"></section>
+      <section class="wa-tab" id="tab-multihost"></section>
+      <section class="wa-tab" id="tab-hardening"></section>
+      <section class="wa-tab" id="tab-audit"></section>
+      <section class="wa-tab" id="tab-recovery"></section>
+      <section class="wa-tab" id="tab-updates"></section>
+    </div>
+  </main>
+</div>
+<script src="/assets/common.js?v=1.8.1.24-lasttest83-otherpages1-b340"></script>
+<script src="/assets/shell19.js?v=1.8.1.83-lasttest142-fans1-b406"></script>
+<script>(function(){let tries=0;function boot(){tries++;if(window.ACS&&window.ACSShell19&&((ACS.getUser&&ACS.getUser())||tries>12)){ACSShell19.render({active:document.body.dataset.acsActive});return;}setTimeout(boot,80)}boot()})();</script>
+<script src="/assets/webadmin.js?v=1.8.4.8-lasttest177-actiontext1-b441"></script>
+</body>
+</html>

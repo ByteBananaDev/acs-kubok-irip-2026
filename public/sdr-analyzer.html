@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SDR / Спектр — ACS</title>
+<link href="/assets/theme.css?v=255" rel="stylesheet"/><link rel="stylesheet" href="/assets/theme-light.css?v=b277"/><script src="/assets/theme-boot.js?v=b277"></script>
+<link href="/assets/shell19.css?v=1.8.1.65-lasttest124-plutomgr1-b388" rel="stylesheet"/>
+<link href="/assets/sdr-web.css?v=1.8.1.65-lasttest124-plutomgr1-b388" rel="stylesheet"/>
+</head>
+<body class="ux19 sdr-page" data-acs-active="spectrum">
+<header class="top-bar" id="topBar" style="display:none"></header>
+<div class="shell">
+<aside class="side">
+  <div class="brand-row"><a class="brand" href="/dashboard"><span class="brand-mark"><img alt="" src="/assets/mirea-logo.svg"/></span><span><b>ACS</b><small>GROUND STATION</small></span></a></div>
+  <nav class="side-nav" id="acsShellNav" aria-label="Основная навигация"></nav>
+  <div class="side-foot"><div class="user-card"><span class="user-avatar" id="shellUserAvatar">?</span><span class="user-meta"><span class="user-name" id="shellUserName">—</span><br><span class="user-role" id="shellUserRole">—</span></span></div><div class="side-actions"><button class="side-action" id="shellLogout">Выйти</button></div></div>
+</aside>
+<main class="shell-main">
+  <div class="page-head">
+    <div>
+      <div class="crumb">ПРИЁМ ДАННЫХ / SDR</div>
+      <h1>SDR / Спектр</h1>
+      <div class="page-subtitle">Два независимых контура: Pluto RX1/RX2 работают напрямую через HUB; RSPdx / HackRF / RTL-SDR — через Space Compute. Отказ Space не отключает Pluto. Все приёмники работают только на приём. <span id="rxCount"></span></div>
+    </div>
+    <div class="head-badges"><a class="btn secondary" id="sdrAllSpectra" href="/sdr-analyzer" hidden>Все спектры</a><button type="button" class="btn secondary" id="sdrSelftest" hidden title="Проверить цепочку VPS → Relay → Space → шлюз приёмника">Проверить управление</button><a class="btn secondary" href="/sdr-archive">Архив IQ</a><a class="btn secondary" href="/space/meteor">Meteor</a></div>
+  </div>
+  <div class="page-content">
+    <div class="sdr-links" id="sdrLinks" aria-live="polite">
+      <span class="lk" id="lkBrowser"><i></i>Браузер</span><span class="arrow">→</span>
+      <span class="lk" id="lkVps"><i></i>ACS VPS</span><span class="arrow">→</span>
+      <span class="lk" id="lkRelay"><i></i>Space Relay</span><span class="arrow">→</span>
+      <span class="lk" id="lkSpace"><i></i>ACS-Space</span>
+      <span class="spacer"></span>
+      <span class="note" id="lkTransport">—</span>
+    </div>
+    <div class="sdr-banner" id="sdrBanner" hidden></div>
+    <div class="sdr-selftest" id="sdrSelftestOut" hidden></div>
+    <div class="rx-grid" id="rxGrid"></div>
+  </div>
+</main>
+</div>
+<div class="sdr-fs-layer" id="sdrFsLayer" role="dialog" aria-modal="true" aria-label="Приёмник на весь экран" hidden></div>
+<template id="rxTemplate">
+  <section class="rx-card" data-tone="off">
+    <header class="rx-head">
+      <span class="rx-dot"></span>
+      <div class="rx-title"><b class="js-name">—</b><small class="js-sub">—</small></div>
+      <div class="rx-chips js-chips"></div>
+      <div class="rx-headbtns">
+        <button type="button" class="btn start ctl js-start">START</button>
+        <button type="button" class="btn stop ctl js-stop">STOP</button>
+        <button type="button" class="btn secondary ctl js-retry" hidden title="Перечитать runtime и USB, немедленно перезапустить backend">RETRY</button>
+        <a class="btn secondary js-standalone" target="_blank" rel="noopener" title="Открыть отдельное окно спектра и водопада только этого приёмника">↗ Отдельный спектр</a>
+        <button type="button" class="btn secondary js-fs" title="Открыть этот приёмник на весь экран (F, двойной клик по заголовку)" aria-pressed="false">⛶ FULLSCREEN</button>
+        <button type="button" class="btn secondary js-diag-toggle fs-only" title="Диагностика">Диагностика</button>
+        <button type="button" class="btn secondary js-fs-exit fs-only" title="Закрыть полноэкранный режим (Esc, F)">✕ ЗАКРЫТЬ</button>
+      </div>
+    </header>
+    <div class="rx-freqbar">
+      <div class="rx-vfo">
+        <div class="rx-vfo-rx">
+          <span class="rx-tag">RX</span>
+          <input type="text" class="rx-rxfreq js-rx" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="Частота приёма RX, МГц" title="Частота приёма (RX), МГц: Enter — применить, ↑ ↓ или колесо — шаг (Shift ×10). Гетеродин приёмника при этом не перестраивается"/>
+          <span class="rx-unit">MHz</span>
+          <span class="rx-rxoff js-rx-off"></span>
+        </div>
+        <div class="rx-vfo-lo">
+          <span class="rx-tag lo">LO</span>
+          <div class="rx-freq js-freq">—</div>
+          <span class="rx-lock js-lock">—</span>
+          <button type="button" class="btn secondary ctl js-lo2rx" title="Перестроить гетеродин приёмника (LO) на частоту RX">LO → RX</button>
+        </div>
+      </div>
+      <div class="rx-readout"><span>Span <b class="js-span">—</b></span><span class="pk">Пик <b class="js-peak">—</b></span><span>Шум <b class="js-noise">—</b></span></div>
+    </div>
+    <div class="rx-fsbar js-fsbar fs-only"></div>
+    <div class="rx-scope">
+      <canvas class="rx-spectrum js-spectrum"></canvas>
+      <canvas class="rx-waterfall js-waterfall"></canvas>
+      <div class="rx-zoom"><button type="button" class="js-zoom-in" title="Увеличить (+, колесо мыши)">+</button><button type="button" class="js-zoom-out" title="Уменьшить (−)">−</button><button type="button" class="js-hold" title="Peak hold">P</button><button type="button" class="js-pause" title="Пауза водопада (Space). Приёмник продолжает работать">❚❚</button><button type="button" class="js-ylock" title="Зафиксировать шкалу dB (L)">⇕ dB</button></div>
+      <div class="rx-tip js-tip"></div>
+      <div class="rx-overlay js-overlay"><div class="box"><b class="js-ov-title"></b><p class="js-ov-text"></p></div></div>
+    </div>
+    <div class="rx-controls">
+      <div class="rx-viewonly js-viewonly" hidden>Только просмотр — для управления нужно право sdr.tune</div>
+      <div class="rx-row">
+        <label class="rx-field sel rx-plutopreset" hidden title="Готовые настройки приёма для Pluto: частота, дискретизация, полоса RF и усреднение. Усиление не меняется."><span>Пресет</span><select class="ctl js-preset" aria-label="Пресет приёма"><option value="">— выбрать —</option></select></label>
+        <label class="rx-field freq"><span>Частота LO</span>
+          <span class="rx-freq-input"><input type="text" class="ctl js-freq-input" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="137.900000" aria-label="Частота"/><select class="ctl js-freq-unit" aria-label="Единицы"><option value="mhz">MHz</option><option value="khz">kHz</option><option value="hz">Hz</option><option value="ghz">GHz</option></select></span>
+        </label>
+        <label class="rx-field sel"><span>Шаг ← →</span><select class="js-step"><option value="100">100 Hz</option><option value="1000">1 kHz</option><option value="5000">5 kHz</option><option value="10000">10 kHz</option><option value="25000" selected>25 kHz</option><option value="100000">100 kHz</option><option value="1000000">1 MHz</option></select></label>
+        <div class="rx-field sel rx-ms-control" title="Скорость дискретизации IQ в MS/s, НЕ ширина RF-фильтра. У одного физического Pluto RX1/RX2 имеют общий sample rate."><span>Дискретизация · MS/s</span><span class="rx-rate-inline"><select class="ctl js-ms-select" aria-label="Скорость дискретизации SDR, MS/s" disabled><option value="">Нет данных</option></select><button type="button" class="btn secondary ctl js-ms-max" title="Установить максимальную подтверждённую скорость MS/s для этого SDR с учётом Ethernet и числа RX" disabled>MAX</button></span></div>
+        <div class="rx-field sel rx-bandwidth-control" title="Аппаратная полоса RF/IF-фильтра SDR, независимая от скорости дискретизации. Это не масштаб спектра."><span>Ширина канала RF · МГц</span><span class="rx-rate-inline"><select class="ctl js-rffilter" aria-label="Ширина канала RF-фильтра, МГц" disabled><option value="">Нет данных</option></select><button type="button" class="btn secondary ctl js-rf-max" title="Установить максимальную поддерживаемую полосу аппаратного RF/IF-фильтра при текущем MS/s" disabled>MAX</button></span></div>
+        <button type="button" class="btn ctl js-tune">Перестроить LO</button>
+        <label class="rx-field sel"><span>Клик по спектру</span><select class="js-clickmode" title="Что делает клик и перетаскивание по спектру и водопаду. Alt — наоборот"><option value="rx">RX — частота приёма</option><option value="lo">LO — перестройка приёмника</option></select></label>
+      </div>
+      <div class="rx-row rx-audio js-audio">
+        <button type="button" class="btn secondary js-listen" aria-pressed="false" title="Слушать канал: звук демодулирует ACS-Space, приёмник не перестраивается. Alt+клик по спектру — выбрать частоту звука">🔊 Слушать</button>
+        <label class="rx-field sel"><span>Режим</span><select class="js-amode" aria-label="Режим демодуляции"><option value="nfm">NFM</option><option value="am">AM</option><option value="wfm">WFM</option><option value="usb">USB</option><option value="lsb">LSB</option><option value="iq">IQ (I — левый, Q — правый)</option></select></label>
+        <label class="rx-field abw"><span>Полоса <output class="js-abw-v"></output></span><span class="range"><input type="range" class="js-abw" aria-label="Полоса пропускания"/></span></label>
+        <span class="rx-tau js-tau-box"><label class="rx-toggle" title="Частотная коррекция FM (де-эмфазис, τ)"><input type="checkbox" class="js-tau"/>τ</label><select class="js-tau-us" aria-label="Постоянная времени τ"><option value="50">50 мкс</option><option value="75">75 мкс</option><option value="530">530 мкс</option><option value="750">750 мкс</option></select></span>
+        <button type="button" class="btn secondary js-acenter" title="RX на частоту гетеродина (LO)">RX = LO</button>
+        <label class="rx-field sel"><span>Шумоподавитель</span><select class="js-asq" aria-label="Шумоподавитель"><option value="">выкл</option><option value="-100">−100 дБ</option><option value="-90">−90 дБ</option><option value="-80">−80 дБ</option><option value="-70">−70 дБ</option><option value="-60">−60 дБ</option><option value="-50">−50 дБ</option><option value="-40">−40 дБ</option><option value="-30">−30 дБ</option></select></label>
+        <label class="rx-field avol"><span>Громкость</span><span class="range"><input type="range" class="js-avol" min="0" max="1.5" step="0.05" value="0.8" aria-label="Громкость"/></span></label>
+        <span class="rx-alevel" aria-hidden="true"><i class="js-alevel"></i></span>
+        <span class="rx-astate js-astate">Звук выключен</span>
+      </div>
+      <div class="rx-row js-radio"></div>
+      <div class="rx-row rx-actions">
+        <button type="button" class="btn secondary js-reset" title="Полная полоса, сброс масштаба">RESET VIEW</button>
+        <button type="button" class="btn secondary js-clear">Очистить водопад</button>
+        <label class="rx-field sel rx-avg"><span>Усреднение</span><select class="js-avg-sec" title="Усреднение спектра по времени (по мощности)"><option value="0">выкл</option><option value="0.25">0,25 с</option><option value="0.5">0,5 с</option><option value="1">1 с</option><option value="2">2 с</option><option value="5">5 с</option><option value="10">10 с</option><option value="30">30 с</option></select></label>
+        <label class="rx-toggle" title="Водопад тоже рисуется усреднённым спектром"><input type="checkbox" class="js-avg-wf"/>и водопад</label>
+        <span class="rx-rec js-rec-box" hidden>
+          <select class="js-rec-dur" title="Длительность записи IQ на ACS-Space"><option value="30">30 с</option><option value="60" selected>1 мин</option><option value="120">2 мин</option><option value="300">5 мин</option><option value="600">10 мин</option></select>
+          <button type="button" class="btn secondary js-rec" title="Записать IQ текущей настройки на ACS-Space (SigMF). Перестройка во время записи завершит её">● REC</button>
+          <span class="rx-rec-state js-rec-state"></span>
+        </span>
+        <span class="rx-rec js-lab-rec-box" hidden>
+          <select class="js-lab-rec-dur" title="Длина сохраняемого IQ-фрагмента">
+            <option value="5">5 с</option>
+            <option value="10">10 с</option>
+            <option value="15" selected>15 с</option>
+            <option value="30">30 с</option>
+            <option value="60">60 с</option>
+          </select>
+          <select class="js-lab-rec-format" title="Формат IQ-файла">
+            <option value="sigmf" selected>SigMF IQ16 · готовый · без потерь</option>
+            <option value="raw16">RAW16 LE · точный · без потерь</option>
+            <option value="iq12">IQ12 packed · 12 бит без потерь</option>
+            <option value="cu8">CU8 · 8 бит (совместимость)</option>
+          </select>
+          <button type="button" class="btn secondary js-lab-rec" title="Скачать выбранный IQ-фрагмент напрямую с HUB">● ЗАПИСАТЬ</button>
+          <span class="rx-rec-state js-lab-rec-state"></span>
+        </span>
+        <span class="rx-msg js-msg"></span>
+      </div>
+      <details class="rx-display">
+        <summary>Шкалы, водопад и FFT</summary>
+        <div class="rx-row">
+          <label class="rx-toggle"><input type="checkbox" class="js-autoscale" checked/>AUTO RANGE</label>
+          <label class="rx-field num"><span>MIN dB</span><input type="text" inputmode="numeric" class="js-ymin"/></label>
+          <label class="rx-field num"><span>MAX dB</span><input type="text" inputmode="numeric" class="js-ymax"/></label>
+          <span class="rx-sep"></span>
+          <label class="rx-toggle" title="Когда шкала dB зафиксирована (кнопка ⇕ dB или L), цвета водопада идут в той же шкале: цвет = уровень сигнала"><input type="checkbox" class="js-wf-link" checked/>Водопад по шкале dB</label>
+          <label class="rx-toggle"><input type="checkbox" class="js-wf-auto" checked/>Авто-уровни водопада</label>
+          <label class="rx-field"><span>Водопад min</span><span class="range"><input type="range" class="js-floor" min="-160" max="-10" step="1"/><output class="js-floor-v"></output></span></label>
+          <label class="rx-field"><span>Водопад max</span><span class="range"><input type="range" class="js-ceil" min="-140" max="10" step="1"/><output class="js-ceil-v"></output></span></label>
+          <label class="rx-field"><span>Контраст</span><span class="range"><input type="range" class="js-contrast" min="0.4" max="2.5" step="0.05"/><output class="js-contrast-v"></output></span></label>
+          <label class="rx-field sel"><span>Скорость</span><select class="js-wf-speed"><option value="1">1×</option><option value="2">½</option><option value="4">¼</option><option value="8">⅛</option></select></label>
+        </div>
+        <div class="rx-row">
+          <label class="rx-field sel"><span>FFT</span><select class="ctl js-fft-size"><option value="1024">1024</option><option value="2048">2048</option><option value="4096">4096</option></select></label>
+          <label class="rx-field sel"><span>Кадров/с</span><select class="ctl js-fft-fps"><option value="5">5</option><option value="10">10</option><option value="15">15</option><option value="20">20</option><option value="25">25</option></select></label>
+          <label class="rx-field sel"><span>Усреднение</span><select class="ctl js-fft-avg"><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option><option value="8">8×</option></select></label>
+        </div>
+      </details>
+    </div>
+    <div class="rx-stats js-stats"></div>
+    <details class="rx-diag"><summary>Диагностика</summary><table><tbody class="js-diag"></tbody></table></details>
+    <div class="rx-hint">RX — частота приёма (гетеродин не трогается), LO — частота гетеродина приёмника · клик/перетаскивание — RX или LO (см. «Клик по спектру», Alt — наоборот) · LO → RX — перестроить приёмник на RX · маркеры RX (синий) и LO можно тянуть · двойной клик — центр · колесо — масштаб · Shift/ПКМ+перетаскивание — сдвиг вида · ← → шаг (Shift ×10) · Space — пауза водопада · F или двойной клик по заголовку — во весь экран (Esc — закрыть) · R — RETRY</div>
+  </section>
+</template>
+<script src="/assets/common.js?v=255"></script>
+<script src="/assets/shell19.js?v=1.8.1.83-lasttest142-fans1-b406"></script>
+<script>(function boot(){if(window.ACS&&ACS.getUser&&ACS.getUser()){const lab=new URLSearchParams(location.search).get('lab')==='1';ACSShell19.render({active:lab?'lab':'spectrum'});return;}setTimeout(boot,80)})();</script>
+<script src="/assets/sdr-core.js?v=b371"></script>
+<script src="/assets/sdr-audio.js?v=255"></script>
+<script src="/assets/sdr-analyzer.js?v=1.8.1.65-lasttest124-plutomgr1-b388"></script>
+</body>
+</html>

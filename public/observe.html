@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+
+<html lang="ru">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<title>Наблюдения · ACS</title>
+<link href="/assets/theme.css?v=1.8.1.24-lasttest83-otherpages1-b340" rel="stylesheet"/><link rel="stylesheet" href="/assets/theme-light.css?v=1.8.1.24-lasttest83-otherpages1-b340"/><script src="/assets/theme-boot.js?v=1.8.1.24-lasttest83-otherpages1-b340"></script>
+<link href="/assets/shell19.css?v=1.8.1.65-lasttest124-plutomgr1-b388" rel="stylesheet"/>
+<style>
+  .observe-posts{display:flex;gap:8px;margin:0 0 14px}
+  .observe-post{border:1px solid var(--border);background:var(--bg-soft);color:var(--text-soft);border-radius:9px;padding:9px 14px;font-weight:800;cursor:pointer}
+  .observe-post[aria-selected="true"]{border-color:var(--blue);color:var(--blue-deep);box-shadow:0 0 0 1px color-mix(in srgb,var(--blue) 35%,transparent)}
+  .tabs { display: flex; gap: 4px; margin-bottom: 18px; border-bottom: 1px solid var(--border); }
+  .tab {
+    padding: 10px 18px; border: none; background: none;
+    color: var(--text-soft); font-family: inherit; font-size: 13px; font-weight: 700;
+    cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px;
+  }
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--blue-deep); border-bottom-color: var(--blue); }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .ctrl-grid { display: grid; grid-template-columns: 1fr 360px; gap: 18px; }
+  @media (max-width: 980px) { .ctrl-grid { grid-template-columns: 1fr; } }
+  .preview-box {
+    background: var(--bg-soft); border: 1px solid var(--border);
+    border-radius: 10px; padding: 14px 16px; margin-bottom: 12px;
+    font-family: ui-monospace, monospace; font-size: 13px;
+  }
+  .preview-box .label {
+    font-size: 10px; font-weight: 800; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--text-mute); margin-bottom: 4px;
+  }
+  .preview-box .value { font-size: 15px; color: var(--text); }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .session-list { font-family: ui-monospace, monospace; font-size: 12px; }
+  .session-list .row { display: flex; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--border); }
+  .session-list .row:last-child { border-bottom: none; }
+</style>
+</head>
+<body class="ux19" data-acs-active="observe">
+<header class="top-bar" id="topBar" style="display:none"></header><div class="shell">
+<aside class="side"><div class="brand-row"><a class="brand" href="/dashboard"><span class="brand-mark"><img alt="" src="/assets/mirea-logo.svg"/></span><span><b>ACS</b><small>GROUND STATION</small></span></a></div><nav aria-label="Основная навигация" class="side-nav" id="acsShellNav"></nav><div class="side-foot"><div class="user-card"><span class="user-avatar" id="shellUserAvatar">?</span><span class="user-meta"><span class="user-name" id="shellUserName">—</span><br/><span class="user-role" id="shellUserRole">—</span></span></div><div class="side-actions"><button class="side-action" id="shellLogout">Выйти</button></div></div></aside>
+<main class="shell-main" id="main">
+<div class="page-head"><div><div class="crumb">ОПЕРАТОР / НАБЛЮДЕНИЯ</div><h1>Наблюдения</h1><div class="page-subtitle">3D-положение, трекинг и сканирование через HUB → embedded mover → ПК антенны</div></div></div>
+<div class="observe-posts" role="tablist" aria-label="Антенна">
+<button class="observe-post" type="button" data-observe-post="post1" aria-selected="true">Антенна 1</button>
+<button class="observe-post" type="button" data-observe-post="post2" aria-selected="false">Антенна 2</button>
+</div>
+<div id="msg"></div><div class="status-line" id="motionGate" style="margin:0 0 14px"></div>
+<!-- Live 3D antenna view -->
+<div class="card" id="antenna3dCard" style="padding:0;overflow:hidden;position:relative;margin-bottom:16px;">
+<div style="position:absolute;top:12px;left:14px;z-index:2;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-mute);">Положение антенны · 3D · <span id="antenna3dPost">Антенна 1</span></div>
+<div id="antenna3dState" style="position:absolute;top:10px;right:14px;z-index:2;font-family:ui-monospace,monospace;font-size:12px;padding:4px 10px;border-radius:6px;background:var(--bg-soft);border:1px solid var(--border);color:var(--text-soft);">—</div>
+<div id="antenna3dAzEl" style="position:absolute;bottom:10px;left:14px;z-index:2;font-family:ui-monospace,monospace;font-size:18px;color:var(--blue-deep);">AZ —  EL —</div>
+<div style="position:absolute;bottom:10px;right:14px;z-index:2;font-size:10px;color:var(--text-mute);">drag — поворот · колесо — зум</div>
+<canvas id="antenna3d" style="width:100%;height:300px;display:block;"></canvas>
+</div>
+<div class="tabs">
+<button class="tab active" data-tab="tracking" data-post-scope="post1">Трекинг</button>
+<button class="tab" data-tab="scanning" data-post-scope="post1">Сканирование</button>
+<button class="tab" data-tab="sdr" data-post-scope="post2">Приёмник (SDR · Антенна 2)</button>
+</div>
+<!-- Tracking -->
+<div class="panel active" id="panel-tracking">
+<div class="ctrl-grid">
+<div>
+<div class="card">
+<h2>Целеуказание</h2>
+<div id="trackErr"></div>
+<div class="form-grid" style="margin-bottom: 14px;">
+<div class="preview-box">
+<div class="label">Солнце сейчас</div>
+<div class="value" id="sunPreview">—</div>
+</div>
+<div class="preview-box">
+<div class="label">Луна сейчас</div>
+<div class="value" id="moonPreview">—</div>
+</div>
+</div>
+<div class="form-row">
+<label>Цель</label>
+<select id="tTarget">
+<option value="sun">Солнце</option>
+<option value="moon">Луна</option>
+<option value="fixed">Фиксированная точка</option>
+</select>
+</div>
+<div id="fixedFields" style="display: none;">
+<div class="form-grid">
+<div class="form-row"><label>AZ</label><input id="tFixedAz" max="350" min="0" step="0.1" type="number" value="180"/></div>
+<div class="form-row"><label>EL</label><input id="tFixedEl" max="90" min="0" step="0.1" type="number" value="45"/></div>
+</div>
+</div>
+<div class="form-grid">
+<div class="form-row"><label>Длительность, сек</label><input id="tDuration" max="86400" min="30" type="number" value="3600"/></div>
+<div class="form-row"><label>Шаг, сек</label><input id="tStep" max="60" min="1" type="number" value="5"/></div>
+</div>
+<button class="btn" id="btnTrackStart" disabled>Запустить трекинг</button>
+</div>
+</div>
+<div>
+<div class="card">
+<h2>Текущая сессия</h2>
+<div id="trackCurrent" style="font-family: ui-monospace, monospace; font-size: 13px; color: var(--text-soft);">нет активной сессии</div>
+<button class="btn danger" id="btnTrackStop" style="margin-top: 12px; display: none;">Остановить</button>
+</div>
+<div class="card">
+<h2>Последние сессии</h2>
+<div class="session-list" id="trackHistory"></div>
+</div>
+</div>
+</div>
+</div>
+<!-- Scanning -->
+<div class="panel" id="panel-scanning">
+<div class="ctrl-grid">
+<div>
+<div class="card">
+<h2>Параметры сетки</h2>
+<div id="scanErr"></div>
+<div class="form-grid">
+<div class="form-row"><label>Центр AZ, °</label><input id="sCenterAz" max="350" min="0" step="0.1" type="number" value="180"/></div>
+<div class="form-row"><label>Центр EL, °</label><input id="sCenterEl" max="90" min="0" step="0.1" type="number" value="45"/></div>
+<div class="form-row"><label>Ширина, °</label><input id="sWidth" max="90" min="0.1" step="0.1" type="number" value="10"/></div>
+<div class="form-row"><label>Высота, °</label><input id="sHeight" max="90" min="0.1" step="0.1" type="number" value="10"/></div>
+<div class="form-row"><label>Шаг, °</label><input id="sStep" max="30" min="0.1" step="0.1" type="number" value="2"/></div>
+<div class="form-row"><label>Dwell, сек</label><input id="sDwell" max="600" min="1" type="number" value="5"/></div>
+</div>
+<div class="preview-box" style="margin-top: 12px;">
+<div class="label">Предпросмотр</div>
+<div class="value" id="scanPreviewText">—</div>
+</div>
+<button class="btn" id="btnScanStart" disabled>Запустить сканирование</button>
+</div>
+</div>
+<div>
+<div class="card">
+<h2>Текущий скан</h2>
+<div id="scanCurrent" style="font-family: ui-monospace, monospace; font-size: 13px; color: var(--text-soft);">нет активного скана</div>
+<button class="btn danger" id="btnScanStop" style="margin-top: 12px; display: none;">Остановить</button>
+</div>
+<div class="card">
+<h2>Последние сканы</h2>
+<div class="session-list" id="scanHistory"></div>
+</div>
+</div>
+</div>
+</div>
+<!-- SDR -->
+<div class="panel" id="panel-sdr">
+<div class="ctrl-grid">
+<div>
+<div class="card">
+<h2>Настройка приёмника</h2>
+<div id="sdrErr"></div>
+<div class="form-row">
+<label>Частота, МГц</label>
+<input id="rFreq" max="1700" min="24" step="0.001" type="number" value="1420.4"/>
+<div style="font-size: 11px; color: var(--text-mute); margin-top: 4px;">
+                Линия HI 21 см — 1420.4 МГц. Диапазон RTL-SDR: 24–1700 МГц.
+              </div>
+</div>
+<div class="form-grid">
+<div class="form-row"><label>Sample rate, МГц</label><input id="rSampleRate" max="3.2" min="0.25" step="0.1" type="number" value="2.4"/></div>
+<div class="form-row"><label>Gain, дБ</label><input id="rGain" max="49.6" min="0" step="0.1" type="number" value="20"/></div>
+</div>
+<button class="btn" id="btnSdrTune">Настроить</button>
+<div style="margin: 20px 0 10px; font-size: 12px; font-weight: 800; color: var(--blue); text-transform: uppercase; letter-spacing: 0.08em;">Запись</div>
+<div class="form-grid">
+<div class="form-row"><label>Метка</label><input id="rLabel" placeholder="Название наблюдения"/></div>
+<div class="form-row"><label>Длительность, сек</label><input id="rDuration" max="3600" min="1" type="number" value="60"/></div>
+</div>
+<div style="display: flex; gap: 10px;">
+<button class="btn" id="btnSdrRecStart">Начать запись</button>
+<button class="btn secondary" id="btnSdrRecStop">Остановить</button>
+</div>
+</div>
+</div>
+<div>
+<div class="card">
+<h2>Состояние приёмника</h2>
+<div id="sdrState" style="font-family: ui-monospace, monospace; font-size: 13px; color: var(--text-soft);">нет данных</div>
+</div>
+<div class="card">
+<h2>Записи</h2>
+<div class="session-list" id="recordings"><div style="color: var(--text-mute); font-style: italic; padding: 8px 0;">пусто</div></div>
+</div>
+</div>
+</div>
+</div>
+</main>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="/assets/common.js?v=1.8.1.24-lasttest83-otherpages1-b340"></script>
+<script src="/assets/shell19.js?v=1.8.1.83-lasttest142-fans1-b406"></script>
+<script>
+  const $ = (s) => document.querySelector(s);
+  let selectedPost = new URLSearchParams(location.search).get('post') === 'post2' ? 'post2' : 'post1';
+  const ERR = {
+    no_hub_available: 'Нет активного hub',
+    target_must_be_active_hub: 'Hub не активен',
+    target_type_invalid: 'Неизвестный тип цели',
+    fixed_az_el_required: 'Укажите AZ и EL',
+    step_sec_out_of_range: 'Шаг 1–60 сек',
+    duration_out_of_range: 'Длительность 30 сек – 24 ч',
+    center_az_invalid: 'Центр AZ вне диапазона',
+    center_el_invalid: 'Центр EL вне диапазона',
+    width_out_of_range: 'Ширина 0–90°',
+    height_out_of_range: 'Высота 0–90°',
+    step_out_of_range: 'Шаг 0–30°',
+    dwell_out_of_range: 'Задержка 1–600 сек',
+    too_many_points: 'Слишком много точек (>10000)',
+    freq_hz_out_of_range: 'Частота вне диапазона (24M–1.7G Гц)',
+    sample_rate_out_of_range: 'Sample rate 250k–3.2M',
+    gain_out_of_range: 'Gain 0–49.6 дБ',
+    not_running: 'Сессия не активна',
+    forbidden: 'Нет прав',
+    hub_offline: 'HUB offline',
+    mover_offline: 'Mover не подключён',
+    antenna_pc_offline: 'Нет связи с ПК антенны / СПО СУА',
+    telemetry_stale: 'Телеметрия от ПК антенны устарела',
+    motion_profile_unavailable: 'Механический профиль mover недоступен',
+    stand_not_ready: 'Система антенны не готова к движению',
+    control_locked: 'Движение заблокировано настройками mover',
+    capability_locked: 'Точное наведение не разрешено',
+    scan_outside_motion_envelope: 'Сетка выходит за механические границы',
+    az_outside_motion_envelope: 'AZ вне механических границ',
+    el_outside_motion_envelope: 'УМ вне механических границ',
+  };
+  const errText = (e) => ERR[e?.body?.error] || e?.body?.error || e.message || 'Ошибка';
+  const msg = (text, cls, holder) => {
+    const el = $('#' + (holder || 'msg'));
+    el.innerHTML = text ? '<div class="msg ' + cls + '">' + text + '</div>' : '';
+  };
+  const fmtTs = (ts) => ts ? new Date(ts * 1000).toLocaleString('ru-RU', { dateStyle: 'short', timeStyle: 'short' }) : '—';
+  const statusColor = (st) => st === 'running' ? 'var(--blue)' :
+                              st === 'completed' ? 'var(--green)' :
+                              st === 'cancelled' ? 'var(--text-mute)' :
+                              st === 'failed' ? 'var(--red)' : 'var(--text)';
+
+  (async () => {
+    const u = await ACS.loadCurrentUser();
+    if (!u) return;
+    ACSShell19.render({ active: 'observe' });
+    document.querySelectorAll('.tab').forEach(b => b.onclick = () => switchTab(b.dataset.tab));
+    document.querySelectorAll('[data-observe-post]').forEach(b => b.onclick = () => selectObservePost(b.dataset.observePost));
+    applyObservePost();
+    $('#tTarget').onchange = () => $('#fixedFields').style.display = ($('#tTarget').value === 'fixed') ? '' : 'none';
+    ['sCenterAz','sCenterEl','sWidth','sHeight','sStep','sDwell'].forEach(id => $('#' + id).oninput = updateScanPreview);
+    bindHandlers();
+    updateScanPreview();
+    setInterval(tick, 2000);
+    tick();
+  })();
+
+  function applyObservePost() {
+    document.querySelectorAll('[data-observe-post]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.observePost === selectedPost)));
+    document.querySelectorAll('.tab').forEach(t => {
+      const show = !t.dataset.postScope || t.dataset.postScope === selectedPost;
+      t.style.display = show ? '' : 'none';
+    });
+    const label = document.getElementById('antenna3dPost');
+    if (label) label.textContent = selectedPost === 'post2' ? 'Антенна 2' : 'Антенна 1';
+    switchTab(selectedPost === 'post2' ? 'sdr' : 'tracking');
+  }
+
+  function selectObservePost(post) {
+    if (!['post1','post2'].includes(post) || post === selectedPost) return;
+    selectedPost = post;
+    const u = new URL(location.href); u.searchParams.set('post', post); history.replaceState({}, '', u);
+    applyObservePost();
+    tick();
+  }
+
+  function switchTab(name) {
+    const allowed = selectedPost === 'post2' ? ['sdr'] : ['tracking','scanning'];
+    if (!allowed.includes(name)) name = allowed[0];
+    document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === name));
+    document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + name));
+  }
+
+  async function tick() {
+    try {
+      const postQ = 'post_id=' + encodeURIComponent(selectedPost);
+      const [sunR, moonR, trCur, trList, scCur, scList, legacyState, mover, controlState] = await Promise.all([
+        selectedPost === 'post1' ? ACS.api('/api/v1/tracking/preview?target_type=sun').catch(() => null) : null,
+        selectedPost === 'post1' ? ACS.api('/api/v1/tracking/preview?target_type=moon').catch(() => null) : null,
+        selectedPost === 'post1' ? ACS.api('/api/v1/tracking/current').catch(() => null) : null,
+        selectedPost === 'post1' ? ACS.api('/api/v1/tracking/sessions?limit=5').catch(() => null) : null,
+        selectedPost === 'post1' ? ACS.api('/api/v1/scanning/current').catch(() => null) : null,
+        selectedPost === 'post1' ? ACS.api('/api/v1/scanning/sessions?limit=5').catch(() => null) : null,
+        selectedPost === 'post2' ? ACS.api('/api/v1/antenna/state').catch(error => ({ __acs_error: error })) : null,
+        selectedPost === 'post1' ? ACS.api('/api/v1/mover/status').catch(error => ({ __acs_error: error })) : null,
+        ACS.api('/api/v2/control/state?' + postQ).catch(error => ({ __acs_error: error })),
+      ]);
+      if (selectedPost === 'post1') renderMotionGate(mover); else renderControlGate(controlState);
+      const state = selectedPost === 'post2' ? legacyState : controlState;
+      if (controlState?.__acs_error) {
+        const availability = ACS.inferDeviceState(controlState.__acs_error);
+        if (availability) {
+          msg('<b>' + ACS.escapeHtml(availability.title) + '</b><br>' + ACS.escapeHtml(availability.text), 'warn');
+        } else {
+          msg(ACS.escapeHtml(ACS.errorText(controlState.__acs_error)), 'err');
+        }
+      } else {
+        msg('', '');
+      }
+      if (sunR)  $('#sunPreview').textContent  = 'az=' + sunR.az + '° el=' + sunR.el + '°' + (sunR.above_horizon ? '' : ' (за горизонтом)');
+      if (moonR) $('#moonPreview').textContent = 'az=' + moonR.az + '° el=' + moonR.el + '°' + (moonR.above_horizon ? '' : ' (за горизонтом)');
+      renderTracking(trCur, trList);
+      renderScanning(scCur, scList);
+      if (selectedPost === 'post2') renderSdr(legacyState?.__acs_error ? null : legacyState);
+      if (window.__antenna3dUpdate) {
+        const cs = controlState && !controlState.__acs_error ? controlState : null;
+        const az = cs?.axes?.az?.position_arcsec;
+        const el = cs?.axes?.el?.position_arcsec;
+        window.__antenna3dUpdate(
+          { az: Number.isFinite(az) ? az/3600 : null, el: Number.isFinite(el) ? el/3600 : null,
+            fault: !!(cs?.axes?.az?.fault || cs?.axes?.el?.fault) },
+          cs?.post?.emergency ? 'EMERGENCY' : (cs?.operation?.status || 'OPERATIONAL'),
+          !!cs?.post?.online
+        );
+      }
+    } catch (_) {}
+  }
+
+  function motionPill(text, type='') {
+    return '<span class="pill '+type+'">'+ACS.escapeHtml(text)+'</span>';
+  }
+
+  function renderControlGate(data) {
+    if (!data || data.__acs_error) {
+      $('#motionGate').innerHTML = motionPill('АНТЕННА 2 НЕДОСТУПНА', 'bad');
+      return;
+    }
+    const az = data.axes?.az || {}, el = data.axes?.el || {};
+    const axisOk = a => a.policy_enabled === true && a.armed !== false &&
+      a.drive_online !== false && a.drive_ready !== false && !a.fault &&
+      !(Array.isArray(a.blockers) && a.blockers.length);
+    $('#motionGate').innerHTML = [
+      motionPill(data.hub?.online ? 'HUB ONLINE' : 'HUB OFFLINE', data.hub?.online ? 'ok' : 'bad'),
+      motionPill(data.post?.online ? 'АНТЕННА 2 ONLINE' : 'АНТЕННА 2 OFFLINE', data.post?.online ? 'ok' : 'bad'),
+      motionPill(axisOk(az) ? 'AZ OK' : 'AZ BLOCK', axisOk(az) ? 'ok' : 'warn'),
+      motionPill(axisOk(el) ? 'УМ OK' : 'УМ BLOCK', axisOk(el) ? 'ok' : 'warn'),
+      motionPill('SDR · АНТЕННА 2', 'ok'),
+    ].join('');
+  }
+
+  function renderMotionGate(data) {
+    if (!data || data.__acs_error) {
+      $('#motionGate').innerHTML = motionPill('MOVER STATUS НЕДОСТУПЕН', 'bad');
+      $('#btnTrackStart').disabled = true;
+      $('#btnScanStart').disabled = true;
+      return;
+    }
+    const pc = data.antenna_pc || data.pun9 || {};
+    const safe = data.safety || {};
+    const auth = data.control_authorization || pc.control_capabilities || {};
+    const ready = !!data.hub_online && !!data.mover_connected && !!pc.controller_connected &&
+      !!safe.telemetry_fresh && !!safe.stand_ready && !!auth.write_authorized && !!auth.allow?.target;
+    $('#motionGate').innerHTML = [
+      motionPill(data.hub_online ? 'HUB ONLINE' : 'HUB OFFLINE', data.hub_online ? 'ok' : 'bad'),
+      motionPill(data.mover_connected ? 'MOVER ONLINE' : 'MOVER OFFLINE', data.mover_connected ? 'ok' : 'bad'),
+      motionPill(pc.controller_connected ? 'ПК АНТЕННЫ ONLINE' : 'ПК АНТЕННЫ OFFLINE', pc.controller_connected ? 'ok' : 'bad'),
+      motionPill(safe.telemetry_fresh ? 'ТЕЛЕМЕТРИЯ OK' : 'ТЕЛЕМЕТРИЯ STALE', safe.telemetry_fresh ? 'ok' : 'bad'),
+      motionPill(ready ? 'ДВИЖЕНИЕ РАЗРЕШЕНО' : 'ДВИЖЕНИЕ ЗАБЛОКИРОВАНО', ready ? 'ok' : 'warn'),
+    ].join('');
+    $('#btnTrackStart').disabled = !ready;
+    $('#btnScanStart').disabled = !ready;
+    const p = data.coordinate_profile || {};
+    const apply = (id, min, max) => {
+      const el = $('#'+id);
+      if (Number.isFinite(Number(min))) el.min = Number(min);
+      if (Number.isFinite(Number(max))) el.max = Number(max);
+    };
+    apply('tFixedAz', p.az_mechanical_min_deg, p.az_mechanical_max_deg);
+    apply('sCenterAz', p.az_mechanical_min_deg, p.az_mechanical_max_deg);
+    apply('tFixedEl', p.el_min_deg, p.el_max_deg);
+    apply('sCenterEl', p.el_min_deg, p.el_max_deg);
+  }
+
+  function renderTracking(cur, list) {
+    const s = cur?.session;
+    if (s) {
+      const ago = Math.floor((Date.now()/1000) - s.started_at);
+      const left = Math.max(0, s.duration_sec - ago);
+      $('#trackCurrent').innerHTML =
+        '#' + s.id + '<br>цель: <b>' + s.target_type + '</b>' +
+        (s.target_params ? ' ' + JSON.stringify(s.target_params) : '') +
+        '<br>прошло: ' + ago + 'с · осталось: ' + left + 'с' +
+        '<br>шаг: ' + s.step_sec + ' сек';
+      $('#btnTrackStop').style.display = '';
+      $('#btnTrackStop').dataset.sid = s.id;
+    } else {
+      $('#trackCurrent').textContent = 'нет активной сессии';
+      $('#btnTrackStop').style.display = 'none';
+    }
+    if (list?.sessions) {
+      $('#trackHistory').innerHTML = list.sessions.map(s =>
+        '<div class="row"><span style="color: var(--text-mute); min-width:120px;">' + fmtTs(s.started_at) + '</span>' +
+        '<span style="min-width:50px;">' + s.target_type + '</span>' +
+        '<span style="color: ' + statusColor(s.status) + ';">' + s.status + '</span></div>'
+      ).join('') || '<div style="color: var(--text-mute); font-style: italic;">пусто</div>';
+    }
+  }
+
+  function renderScanning(cur, list) {
+    const s = cur?.session;
+    if (s) {
+      const pct = Math.round(s.completed_points / s.total_points * 100);
+      $('#scanCurrent').innerHTML =
+        '#' + s.id + '<br>прогресс: <b>' + s.completed_points + ' / ' + s.total_points + '</b> (' + pct + '%)' +
+        '<br>центр: az=' + s.center_az + '° el=' + s.center_el + '°' +
+        '<br>сетка: ' + s.width + '×' + s.height + '° шаг ' + s.step + '°' +
+        '<br>dwell: ' + s.dwell_sec + ' сек';
+      $('#btnScanStop').style.display = '';
+      $('#btnScanStop').dataset.sid = s.id;
+    } else {
+      $('#scanCurrent').textContent = 'нет активного скана';
+      $('#btnScanStop').style.display = 'none';
+    }
+    if (list?.sessions) {
+      $('#scanHistory').innerHTML = list.sessions.map(s =>
+        '<div class="row"><span style="color: var(--text-mute); min-width:120px;">' + fmtTs(s.started_at) + '</span>' +
+        '<span style="min-width:80px;">' + s.completed_points + '/' + s.total_points + '</span>' +
+        '<span style="color: ' + statusColor(s.status) + ';">' + s.status + '</span></div>'
+      ).join('') || '<div style="color: var(--text-mute); font-style: italic;">пусто</div>';
+    }
+  }
+
+  function renderSdr(state) {
+    const sdr = state?.state?.sdr;
+    if (!sdr) { $('#sdrState').textContent = 'нет данных от приёмника'; return; }
+    $('#sdrState').innerHTML =
+      'freq: <b>' + (sdr.freq_hz / 1e6).toFixed(3) + ' МГц</b>' +
+      '<br>sample rate: ' + (sdr.sample_rate / 1e6).toFixed(2) + ' МГц' +
+      '<br>gain: ' + sdr.gain + ' дБ' +
+      '<br>recording: ' + (sdr.recording ? '<span class="pill ok">REC</span> ' + (sdr.record_label || '') : '<span class="pill">idle</span>');
+  }
+
+  async function updateScanPreview() {
+    const ps = ['sCenterAz','sCenterEl','sWidth','sHeight','sStep'].map(id => Number($('#' + id).value));
+    const q = `center_az=${ps[0]}&center_el=${ps[1]}&width=${ps[2]}&height=${ps[3]}&step=${ps[4]}`;
+    try {
+      const r = await ACS.api('/api/v1/scanning/preview?' + q);
+      const dwell = Number($('#sDwell').value);
+      $('#scanPreviewText').textContent = r.point_count + ' точек · ~' + Math.ceil(r.point_count * dwell / 60) + ' мин';
+    } catch (e) { $('#scanPreviewText').textContent = 'не вычислить'; }
+  }
+
+  function bindHandlers() {
+    $('#btnTrackStart').onclick = async () => {
+      msg('', '', 'trackErr');
+      const body = { target_type: $('#tTarget').value, duration_sec: Number($('#tDuration').value), step_sec: Number($('#tStep').value) };
+      if (body.target_type === 'fixed') body.target_params = { az: Number($('#tFixedAz').value), el: Number($('#tFixedEl').value) };
+      try { await ACS.api('/api/v1/tracking/start', { method: 'POST', body: JSON.stringify(body) }); msg('Запущен', 'ok', 'trackErr'); tick(); }
+      catch (e) { msg(errText(e), 'err', 'trackErr'); }
+    };
+    $('#btnTrackStop').onclick = async () => {
+      const sid = $('#btnTrackStop').dataset.sid; if (!sid) return;
+      try { await ACS.api('/api/v1/tracking/sessions/' + sid + '/stop', { method: 'POST' }); tick(); }
+      catch (e) { msg(errText(e), 'err', 'trackErr'); }
+    };
+    $('#btnScanStart').onclick = async () => {
+      msg('', '', 'scanErr');
+      const body = {
+        center_az: Number($('#sCenterAz').value), center_el: Number($('#sCenterEl').value),
+        width: Number($('#sWidth').value), height: Number($('#sHeight').value),
+        step: Number($('#sStep').value), dwell_sec: Number($('#sDwell').value),
+      };
+      try { await ACS.api('/api/v1/scanning/start', { method: 'POST', body: JSON.stringify(body) }); msg('Запущен', 'ok', 'scanErr'); tick(); }
+      catch (e) { msg(errText(e), 'err', 'scanErr'); }
+    };
+    $('#btnScanStop').onclick = async () => {
+      const sid = $('#btnScanStop').dataset.sid; if (!sid) return;
+      try { await ACS.api('/api/v1/scanning/sessions/' + sid + '/stop', { method: 'POST' }); tick(); }
+      catch (e) { msg(errText(e), 'err', 'scanErr'); }
+    };
+    $('#btnSdrTune').onclick = async () => {
+      msg('', '', 'sdrErr');
+      const body = { post_id: 'post2', freq_hz: Number($('#rFreq').value) * 1e6, sample_rate: Number($('#rSampleRate').value) * 1e6, gain: Number($('#rGain').value) };
+      try { await ACS.api('/api/v1/sdr/tune', { method: 'POST', body: JSON.stringify(body) }); msg('Команда отправлена', 'ok', 'sdrErr'); tick(); }
+      catch (e) { msg(errText(e), 'err', 'sdrErr'); }
+    };
+    $('#btnSdrRecStart').onclick = async () => {
+      msg('', '', 'sdrErr');
+      const body = { post_id: 'post2', duration_sec: Number($('#rDuration').value), label: $('#rLabel').value.trim() || null };
+      try { await ACS.api('/api/v1/sdr/record/start', { method: 'POST', body: JSON.stringify(body) }); msg('Запись начата', 'ok', 'sdrErr'); tick(); }
+      catch (e) { msg(errText(e), 'err', 'sdrErr'); }
+    };
+    $('#btnSdrRecStop').onclick = async () => {
+      msg('', '', 'sdrErr');
+      try { await ACS.api('/api/v1/sdr/record/stop', { method: 'POST', body: JSON.stringify({post_id:'post2'}) }); msg('Остановлена', 'ok', 'sdrErr'); tick(); }
+      catch (e) { msg(errText(e), 'err', 'sdrErr'); }
+    };
+  }
+  </script>
+<script>
+  // ── Live 3D antenna view (driven by /api/v1/antenna/state az/el) ──
+  (function(){
+    const canvas = document.getElementById('antenna3d');
+    if (!canvas || !window.THREE) return;
+    const D2R = Math.PI/180;
+    let azTarget = 180, elTarget = 45, azCur = 180, elCur = 45, fault = false;
+
+    const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true});
+    renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+    const scene = new THREE.Scene();
+    const cam = new THREE.PerspectiveCamera(45, 2, 0.1, 100);
+
+    scene.add(new THREE.AmbientLight(0x6080a0, 0.85));
+    const key = new THREE.DirectionalLight(0xbfe4ff, 1.0); key.position.set(5,8,4); scene.add(key);
+
+    const grid = new THREE.GridHelper(16, 16, 0x2c5f99, 0x16314e); scene.add(grid);
+
+    // Compass: ACS convention is AZ=0° → North (+Z), AZ=90° → East (+X), EL=0° horizon, EL=90° zenith.
+    function label(text, x, z){
+      const cnv=document.createElement('canvas'); cnv.width=180; cnv.height=60;
+      const ctx=cnv.getContext('2d'); ctx.fillStyle='rgba(8,18,32,.72)'; ctx.fillRect(0,0,180,60);
+      ctx.strokeStyle='rgba(77,163,255,.65)'; ctx.strokeRect(1,1,178,58);
+      ctx.fillStyle='#d6ecff'; ctx.font='bold 24px system-ui'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(text,90,30);
+      const tex=new THREE.CanvasTexture(cnv);
+      const spr=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true}));
+      spr.position.set(x,0.05,z); spr.scale.set(1.25,.42,1); scene.add(spr);
+    }
+    label('N · AZ 0°',0,5.2); label('E · 90°',5.2,0); label('S · 180°',0,-5.2); label('W · 270°',-5.2,0);
+    const northArrow = new THREE.ArrowHelper(new THREE.Vector3(0,0,1), new THREE.Vector3(0,0.08,0), 3.8, 0x4da3ff, .45, .25); scene.add(northArrow);
+    const eastArrow = new THREE.ArrowHelper(new THREE.Vector3(1,0,0), new THREE.Vector3(0,0.08,0), 3.2, 0x89c4ff, .35, .2); scene.add(eastArrow);
+
+    const M = (c,o={})=>new THREE.MeshStandardMaterial({color:c,metalness:.5,roughness:.5,...o});
+
+    const base=new THREE.Mesh(new THREE.CylinderGeometry(1.0,1.35,0.4,32),M(0x274a68)); base.position.y=0.2; scene.add(base);
+    const col=new THREE.Mesh(new THREE.CylinderGeometry(0.4,0.5,1.5,24),M(0x315a7d)); col.position.y=1.05; scene.add(col);
+    const azG=new THREE.Group(); azG.position.y=1.8; scene.add(azG);
+    const yoke=new THREE.Mesh(new THREE.BoxGeometry(1.6,0.28,0.46),M(0x3a6a90)); azG.add(yoke);
+    const aL=new THREE.Mesh(new THREE.BoxGeometry(0.18,0.95,0.18),M(0x3a6a90)); aL.position.set(-0.66,0.48,0); azG.add(aL);
+    const aR=aL.clone(); aR.position.x=0.66; azG.add(aR);
+    const elG=new THREE.Group(); elG.position.y=0.95; azG.add(elG);
+
+    // shallower parabola (realistic dish, not a bucket). y = a*x^2, a=0.26
+    const A=0.26, RD=1.7;
+    const pts=[]; for(let i=0;i<=24;i++){const x=i/24*RD; pts.push(new THREE.Vector2(x, A*x*x));}
+    const dish=new THREE.Mesh(new THREE.LatheGeometry(pts,56), M(0xd6ecff,{metalness:.4,roughness:.3,side:THREE.DoubleSide}));
+    dish.rotation.x=Math.PI/2; elG.add(dish);                  // open face → +Z
+    const depth=A*RD*RD;                                       // rim plane offset
+    const focus=1/(4*A);                                       // parabola focal length
+    const rim=new THREE.Mesh(new THREE.TorusGeometry(RD,0.03,12,64), M(0x4da3ff,{emissive:0x1a5fb0,emissiveIntensity:.45}));
+    rim.position.z=depth; elG.add(rim);
+    // feed sits at the focus, on a tripod-ish arm from the dish vertex
+    const fArm=new THREE.Mesh(new THREE.CylinderGeometry(0.03,0.03,focus,8),M(0xacc4d8)); fArm.rotation.x=Math.PI/2; fArm.position.z=focus/2; elG.add(fArm);
+    const feed=new THREE.Mesh(new THREE.ConeGeometry(0.14,0.3,16),M(0x4da3ff,{emissive:0x1a5fb0,emissiveIntensity:.5})); feed.position.z=focus; feed.rotation.x=-Math.PI/2; elG.add(feed);
+    const aimLine=new THREE.Line(
+      new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,0,0.1), new THREE.Vector3(0,0,3.6)]),
+      new THREE.LineBasicMaterial({color:0x4da3ff,transparent:true,opacity:.65})
+    );
+    elG.add(aimLine);
+
+    function setColor(hex){ dish.material.color.setHex(hex); }
+
+    // orbit camera (drag + wheel)
+    let drag=false,px=0,py=0,theta=-0.65,phi=0.82,rad=8.8;
+    canvas.addEventListener('mousedown',e=>{drag=true;px=e.clientX;py=e.clientY;});
+    addEventListener('mouseup',()=>drag=false);
+    addEventListener('mousemove',e=>{if(!drag)return;theta-=(e.clientX-px)*0.008;phi-=(e.clientY-py)*0.008;phi=Math.max(0.15,Math.min(1.4,phi));px=e.clientX;py=e.clientY;});
+    canvas.addEventListener('wheel',e=>{e.preventDefault();rad=Math.max(5,Math.min(15,rad+e.deltaY*0.01));},{passive:false});
+
+    function size(){const w=canvas.clientWidth,h=canvas.clientHeight; if(!w||!h)return; renderer.setSize(w,h,false); cam.aspect=w/h; cam.updateProjectionMatrix();}
+    addEventListener('resize',size);
+
+    function loop(){
+      requestAnimationFrame(loop); size();
+      // smooth interpolation toward telemetry target
+      const lerpAng=(c,t)=>{let d=((t-c+540)%360)-180; return c+d*0.12;};
+      azCur=lerpAng(azCur,azTarget); elCur+=(elTarget-elCur)*0.12;
+      azG.rotation.y=azCur*D2R; elG.rotation.x=-elCur*D2R;
+      cam.position.set(rad*Math.sin(phi)*Math.sin(theta),rad*Math.cos(phi)+1.2,rad*Math.sin(phi)*Math.cos(theta));
+      cam.lookAt(0,1.7,0);
+      renderer.render(scene,cam);
+    }
+    size(); loop();
+
+    // expose updater for the page's tick()
+    window.__antenna3dUpdate = function(state, systemState, online){
+      const az = state && typeof state.az === 'number' ? state.az : null;
+      const el = state && typeof state.el === 'number' ? state.el : null;
+      fault = !!(state && state.fault);
+      const badge = document.getElementById('antenna3dState');
+      const azel = document.getElementById('antenna3dAzEl');
+      if (az!=null && el!=null){
+        azTarget=az; elTarget=el;
+        azel.textContent='AZ '+az.toFixed(1)+'°  EL '+el.toFixed(1)+'°';
+      } else {
+        azel.textContent='AZ —  EL —';
+      }
+      if (!online){ badge.textContent='OFFLINE'; badge.style.color='var(--text-mute)'; setColor(0x6a7a88); }
+      else if (fault){ badge.textContent='АВАРИЯ'; badge.style.color='var(--red)'; setColor(0xff6b6b); }
+      else if (systemState==='MOVING'||systemState==='SLEWING'){ badge.textContent='ДВИЖЕНИЕ'; badge.style.color='var(--blue)'; setColor(0xffd24b); }
+      else { badge.textContent=systemState||'OK'; badge.style.color='var(--blue-deep)'; setColor(0xd6ecff); }
+    };
+  })();
+  </script>
+</body>
+</html>

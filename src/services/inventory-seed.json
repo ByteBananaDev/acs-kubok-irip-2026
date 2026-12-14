@@ -1,0 +1,2835 @@
+{
+"source":"Реестр оборудования ACS, 30.11.2026",
+"items":[
+{
+"number":"ACS-RK-001",
+"name":"Серверная стойка №1",
+"state":"active",
+"sticker":"rack",
+"place":"",
+"needs_check":1,
+"note":"Сколько всего стоек?"
+},
+{
+"number":"ACS-RK-002",
+"name":"Серверная стойка №2",
+"state":"active",
+"sticker":"rack",
+"place":"",
+"needs_check":1,
+"note":"Убрать, если стойка одна"
+},
+{
+"number":"ACS-NT-001",
+"name":"HUB — сервер станции",
+"state":"active",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-NT-002",
+"name":"RD450X «rd450x1» — GPU-сервер Security AI",
+"state":"active",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-NT-003",
+"name":"Видеокарта Tesla V100 (в RD450X)",
+"state":"active",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-NT-004",
+"name":"Диск NAS (том /data/acs-nas на HUB)",
+"state":"active",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-NT-005",
+"name":"Коммутатор сети станции",
+"state":"active",
+"sticker":"device",
+"place":"",
+"needs_check":1,
+"note":"Модель и сколько их"
+},
+{
+"number":"ACS-RF-001",
+"name":"Pluto SDR «QFH 137»",
+"state":"active",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":"LRPT 137,9 МГц"
+},
+{
+"number":"ACS-RF-002",
+"name":"Pluto SDR «ТНА 2.4»",
+"state":"active",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":"HRPT 1700 МГц"
+},
+{
+"number":"ACS-RF-003",
+"name":"Облучатель ТНА 2.4П, 1,7 ГГц",
+"state":"active",
+"sticker":"device",
+"place":"Крыша",
+"needs_check":1,
+"note":"Если МШУ отдельный — ему свой номер RF"
+},
+{
+"number":"ACS-AN-001",
+"name":"ТНА 2.4П — антенна 2,4 м с ОПУ (Post2)",
+"state":"active",
+"sticker":"rack",
+"place":"Крыша",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-AN-002",
+"name":"ТНА 3.5Г — антенна 3,5 м",
+"state":"active",
+"sticker":"rack",
+"place":"Крыша",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-AN-003",
+"name":"Антенна QFH 137 МГц",
+"state":"active",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-AN-004",
+"name":"«Приваренная антенна»",
+"state":"active",
+"sticker":"rack",
+"place":"Крыша",
+"needs_check":1,
+"note":"Название по камере CH02"
+},
+{
+"number":"ACS-AN-005",
+"name":"«Распиленная антенна 1»",
+"state":"active",
+"sticker":"rack",
+"place":"Крыша",
+"needs_check":1,
+"note":"Название по камере CH04"
+},
+{
+"number":"ACS-AN-006",
+"name":"«Распиленная антенна 2»",
+"state":"active",
+"sticker":"rack",
+"place":"Крыша",
+"needs_check":1,
+"note":"Название по камере CH05"
+},
+{
+"number":"ACS-AN-007",
+"name":"Антенна 0,8 м ACS-G160 — зеркало с облучателем",
+"state":"active",
+"sticker":"rack",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-AN-008",
+"name":"Механизм вращения антенны 0,8 м (КД Д08)",
+"state":"active",
+"sticker":"rack",
+"place":"",
+"needs_check":0,
+"note":"В изготовлении"
+},
+{
+"number":"ACS-AN-009",
+"name":"Антенна HRPT 1,2 м — зеркало (КД Д12)",
+"state":"active",
+"sticker":"rack",
+"place":"",
+"needs_check":0,
+"note":"В изготовлении"
+},
+{
+"number":"ACS-AN-010",
+"name":"ОПУ антенны 1,2 м (Д12.03, Изм.1)",
+"state":"active",
+"sticker":"rack",
+"place":"",
+"needs_check":0,
+"note":"В изготовлении"
+},
+{
+"number":"ACS-KM-001",
+"name":"Камера CH01 — Крыша (ЮЗ)",
+"state":"active",
+"sticker":"device",
+"place":"Крыша",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-KM-002",
+"name":"Камера CH02 — Приваренная антенна",
+"state":"active",
+"sticker":"device",
+"place":"Крыша",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-KM-003",
+"name":"Камера CH03 — ТНА 3.5Г (С)",
+"state":"active",
+"sticker":"device",
+"place":"Крыша",
+"needs_check":1,
+"note":"Канал недоступен"
+},
+{
+"number":"ACS-KM-004",
+"name":"Камера CH04 — Распиленная антенна 1",
+"state":"active",
+"sticker":"device",
+"place":"Крыша",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-KM-005",
+"name":"Камера CH05 — Распиленная антенна 2",
+"state":"active",
+"sticker":"device",
+"place":"Крыша",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-KM-006",
+"name":"Камера CH06 — Крыша (В, PTZ)",
+"state":"active",
+"sticker":"device",
+"place":"Крыша",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-KM-007",
+"name":"Камера CH07 — ТНА 2.4П",
+"state":"active",
+"sticker":"device",
+"place":"Крыша",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-KM-008",
+"name":"Камера CH08 — ТНА 3.5Г (С, PTZ)",
+"state":"active",
+"sticker":"device",
+"place":"Крыша",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-KM-009",
+"name":"Камера CH09 — Б-419-1",
+"state":"active",
+"sticker":"device",
+"place":"Б-419",
+"needs_check":1,
+"note":"Канал недоступен"
+},
+{
+"number":"ACS-KM-010",
+"name":"Камера CH10 — Б-419-2",
+"state":"active",
+"sticker":"device",
+"place":"Б-419",
+"needs_check":1,
+"note":"Канал недоступен"
+},
+{
+"number":"ACS-KM-011",
+"name":"Камера CH11 — аппаратная, с микрофоном",
+"state":"active",
+"sticker":"device",
+"place":"Аппаратная",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-KM-012",
+"name":"Камера CH12",
+"state":"active",
+"sticker":"device",
+"place":"",
+"needs_check":1,
+"note":"Где стоит?"
+},
+{
+"number":"ACS-KM-013",
+"name":"Видеорегистратор NVR, 16 каналов",
+"state":"active",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-IZ-001",
+"name":"Мультиметр №1",
+"state":"active",
+"sticker":"device",
+"place":"",
+"needs_check":1,
+"note":"Модель? Сколько всего мультиметров?"
+},
+{
+"number":"ACS-IZ-002",
+"name":"Мультиметр №2",
+"state":"active",
+"sticker":"device",
+"place":"",
+"needs_check":1,
+"note":"Убрать, если мультиметр один"
+},
+{
+"number":"ACS-CB-001",
+"name":"Кабель: Pluto «QFH 137» → антенна QFH",
+"state":"active",
+"sticker":"flag",
+"place":"",
+"needs_check":1,
+"note":"Тип кабеля и длина"
+},
+{
+"number":"ACS-CB-002",
+"name":"Кабель: Pluto «ТНА 2.4» → облучатель ТНА 2.4П",
+"state":"active",
+"sticker":"flag",
+"place":"",
+"needs_check":1,
+"note":"Тип кабеля и длина"
+},
+{
+"number":"ACS-IZ-003",
+"name":"Мультиметр №3",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-IZ-004",
+"name":"Осциллограф",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-IZ-005",
+"name":"Генератор сигналов",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-IZ-006",
+"name":"Анализатор спектра",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-IZ-007",
+"name":"Векторный анализатор NanoVNA",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-IZ-008",
+"name":"Измеритель КСВ и мощности",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-IZ-009",
+"name":"Частотомер",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-IZ-010",
+"name":"LCR-метр",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-IZ-011",
+"name":"Токовые клещи",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-IZ-012",
+"name":"Логический анализатор",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-IZ-013",
+"name":"USB-тестер",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-IZ-014",
+"name":"Тепловизор",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-IZ-015",
+"name":"Мультиметр №4",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-IZ-016",
+"name":"Осциллограф №2",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-IZ-017",
+"name":"Измеритель мощности ВЧ",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-IZ-018",
+"name":"Инклинометр (угломер)",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-IZ-019",
+"name":"Электронный уровень",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-IZ-020",
+"name":"Лазерный дальномер",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-IZ-021",
+"name":"Анемометр ручной",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-IZ-022",
+"name":"Тестер кабеля RJ45",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-IZ-023",
+"name":"Мегаомметр",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-IZ-024",
+"name":"Измеритель заземления",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-IZ-025",
+"name":"Мультиметр №5",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-IZ-026",
+"name":"Мультиметр №6",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-IZ-027",
+"name":"Осциллограф №3",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-IZ-028",
+"name":"Генератор сигналов №2",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-IZ-029",
+"name":"Анализатор спектра №2",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-IZ-030",
+"name":"Векторный анализатор NanoVNA №2",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-IZ-031",
+"name":"Измеритель КСВ и мощности №2",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-IZ-032",
+"name":"Токовые клещи №2",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-IZ-033",
+"name":"Тестер кабеля RJ45 №2",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-IZ-034",
+"name":"Инклинометр №2",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-IZ-035",
+"name":"Лазерный дальномер №2",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-IZ-036",
+"name":"USB-тестер №2",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-IZ-037",
+"name":"Логический анализатор №2",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-IZ-038",
+"name":"Термометр с термопарой",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-IZ-039",
+"name":"Компас (буссоль)",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-IZ-040",
+"name":"Тепловизор №2",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-TL-001",
+"name":"Паяльная станция",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-TL-002",
+"name":"Термофен",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-TL-003",
+"name":"Паяльник",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-TL-004",
+"name":"Шуруповёрт",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-TL-005",
+"name":"Дрель",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-TL-006",
+"name":"Набор отвёрток",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-TL-007",
+"name":"Обжимка RJ45",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-TL-008",
+"name":"Обжимка коаксиальная",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-TL-009",
+"name":"Стриппер",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-TL-010",
+"name":"Штангенциркуль",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-TL-011",
+"name":"Динамометрический ключ",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-TL-012",
+"name":"Набор ключей и головок",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-TL-013",
+"name":"Клеевой пистолет",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-TL-014",
+"name":"Микроскоп",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-TL-015",
+"name":"Лампа-лупа",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-TL-016",
+"name":"Тиски",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-TL-017",
+"name":"3D-принтер",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-TL-018",
+"name":"Гравер",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-TL-019",
+"name":"Страховочная привязь",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-TL-020",
+"name":"Каска",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-TL-021",
+"name":"Стремянка",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-TL-022",
+"name":"УШМ (болгарка)",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-TL-023",
+"name":"Заклёпочник",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-TL-024",
+"name":"Набор свёрл",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-TL-025",
+"name":"Паяльная станция №2",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-TL-026",
+"name":"Паяльная станция №3",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-TL-027",
+"name":"Термофен №2",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-TL-028",
+"name":"Паяльник №2",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-TL-029",
+"name":"Паяльник №3",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-TL-030",
+"name":"Шуруповёрт №2",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-TL-031",
+"name":"Дрель №2",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-TL-032",
+"name":"Набор отвёрток №2",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-TL-033",
+"name":"Набор отвёрток №3",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-TL-034",
+"name":"Обжимка RJ45 №2",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-TL-035",
+"name":"Стриппер №2",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-TL-036",
+"name":"Штангенциркуль №2",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-TL-037",
+"name":"Набор ключей и головок №2",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-TL-038",
+"name":"Клеевой пистолет №2",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-TL-039",
+"name":"Страховочная привязь №2",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-TL-040",
+"name":"Страховочная привязь №3",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-TL-041",
+"name":"Каска №2",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-TL-042",
+"name":"Каска №3",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-TL-043",
+"name":"Стремянка №2",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-TL-044",
+"name":"Лестница приставная",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-TL-045",
+"name":"Тележка",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-TL-046",
+"name":"Набор бит",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-TL-047",
+"name":"Набор пинцетов",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-TL-048",
+"name":"Держатель плат",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-PW-001",
+"name":"БП 36 В 10 А · ШУ антенны 1,2 м",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-PW-002",
+"name":"БП 24 В 2,5 А · ШУ антенны 1,2 м",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-PW-003",
+"name":"БП 54 В 120 Вт PoE · ШУ антенны 1,2 м",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-PW-004",
+"name":"Лабораторный БП №1",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-PW-005",
+"name":"Лабораторный БП №2",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-PW-006",
+"name":"ИБП №1",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-PW-007",
+"name":"ИБП №2",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-PW-008",
+"name":"Сетевой фильтр №1",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-PW-009",
+"name":"Сетевой фильтр №2",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-PW-010",
+"name":"Сетевой фильтр №3",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-PW-011",
+"name":"Удлинитель на катушке",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-PW-012",
+"name":"Блок розеток стойки (PDU)",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-PW-013",
+"name":"БП камер 12 В",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-PW-014",
+"name":"PoE-инжектор",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-PW-015",
+"name":"Зарядное устройство шуруповёрта",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-PW-016",
+"name":"Аккумулятор 12 В",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-PW-017",
+"name":"ЛАТР",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-PW-018",
+"name":"Удлинитель №2",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-PW-019",
+"name":"Лабораторный БП №3",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-PW-020",
+"name":"Лабораторный БП №4",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-PW-021",
+"name":"ИБП №3",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-PW-022",
+"name":"Сетевой фильтр №4",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-PW-023",
+"name":"Сетевой фильтр №5",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-PW-024",
+"name":"Сетевой фильтр №6",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-PW-025",
+"name":"Удлинитель №3",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-PW-026",
+"name":"Удлинитель №4",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-PW-027",
+"name":"Удлинитель на катушке №2",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-PW-028",
+"name":"Блок розеток стойки (PDU) №2",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-PW-029",
+"name":"PoE-инжектор №2",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-PW-030",
+"name":"PoE-инжектор №3",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-PW-031",
+"name":"БП камер 12 В №2",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-PW-032",
+"name":"Аккумулятор 12 В №2",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-PW-033",
+"name":"Зарядное устройство №2",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-PW-034",
+"name":"БП 12 В №1",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-PW-035",
+"name":"БП 12 В №2",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-PW-036",
+"name":"БП 5 В USB",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-PC-001",
+"name":"Raspberry Pi 5 · SatDump, антенна 1,2 м",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-PC-002",
+"name":"Ноутбук №1",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-PC-003",
+"name":"Ноутбук №2",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-PC-004",
+"name":"ПК оператора",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-PC-005",
+"name":"Монитор №1",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-PC-006",
+"name":"Монитор №2",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-PC-007",
+"name":"Мини-ПК",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-PC-008",
+"name":"Принтер",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-PC-009",
+"name":"Планшет",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-PC-010",
+"name":"Внешний диск №1",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-PC-011",
+"name":"Внешний диск №2",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-PC-012",
+"name":"Веб-камера",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-PC-013",
+"name":"Загрузочная флешка",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-PC-014",
+"name":"Клавиатура и мышь",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-PC-015",
+"name":"Проектор",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-PC-016",
+"name":"Ноутбук №3",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-PC-017",
+"name":"Ноутбук №4",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-PC-018",
+"name":"ПК оператора №2",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-PC-019",
+"name":"Монитор №3",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-PC-020",
+"name":"Монитор №4",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-PC-021",
+"name":"Мини-ПК №2",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-PC-022",
+"name":"Raspberry Pi №2",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-PC-023",
+"name":"Raspberry Pi №3",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-PC-024",
+"name":"Внешний диск №3",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-PC-025",
+"name":"Веб-камера №2",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-PC-026",
+"name":"Клавиатура и мышь №2",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-PC-027",
+"name":"Загрузочная флешка №2",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-PC-028",
+"name":"Загрузочная флешка №3",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-PC-029",
+"name":"Планшет №2",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-PC-030",
+"name":"Принтер №2",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-NT-006",
+"name":"Коммутатор PoE 5 портов · ШУ антенны 1,2 м",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-NT-007",
+"name":"Роутер",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-NT-008",
+"name":"Точка доступа Wi-Fi",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-NT-009",
+"name":"Сервер (резерв)",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-NT-010",
+"name":"Видеокарта №2",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-NT-011",
+"name":"Видеокарта №3",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-NT-012",
+"name":"Диск (резерв NAS)",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-NT-013",
+"name":"KVM-переключатель",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-NT-014",
+"name":"Коммутатор №2",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-NT-015",
+"name":"Патч-панель",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-NT-016",
+"name":"Медиаконвертер",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-NT-017",
+"name":"USB-хаб с питанием",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-NT-018",
+"name":"Мини-роутер WireGuard",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-NT-019",
+"name":"Коммутатор №3",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-NT-020",
+"name":"Коммутатор PoE №2",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-NT-021",
+"name":"Роутер №2",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-NT-022",
+"name":"Точка доступа Wi-Fi №2",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-NT-023",
+"name":"Сервер (резерв) №2",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-NT-024",
+"name":"Видеокарта №4",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-NT-025",
+"name":"Видеокарта №5",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-NT-026",
+"name":"Диск (резерв NAS) №2",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-NT-027",
+"name":"Диск (резерв NAS) №3",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-NT-028",
+"name":"Диск (резерв NAS) №4",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-NT-029",
+"name":"Патч-панель №2",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-NT-030",
+"name":"Медиаконвертер №2",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-NT-031",
+"name":"USB-хаб с питанием №2",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-NT-032",
+"name":"KVM-переключатель №2",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-RF-004",
+"name":"Pluto+ · антенна 1,2 м",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-RF-005",
+"name":"МШУ 1,7 ГГц · антенна 1,2 м",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-RF-006",
+"name":"Инжектор питания bias-tee · антенна 1,2 м",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-RF-007",
+"name":"Облучатель антенны 1,2 м · Д12.02",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-RF-008",
+"name":"RTL-SDR №1",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-RF-009",
+"name":"RTL-SDR №2",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-RF-010",
+"name":"МШУ 137 МГц",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-RF-011",
+"name":"Фильтр 137 МГц",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-RF-012",
+"name":"Набор аттенюаторов",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-RF-013",
+"name":"Нагрузка 50 Ом",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-RF-014",
+"name":"Делитель мощности",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-RF-015",
+"name":"Pluto (резерв)",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-RF-016",
+"name":"Фильтр режекторный FM 88–108 МГц",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-RF-017",
+"name":"Фильтр 1,7 ГГц",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-RF-018",
+"name":"МШУ L-диапазона",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-RF-019",
+"name":"Набор переходников SMA / N",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-RF-020",
+"name":"Кабельная сборка N–SMA",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-RF-021",
+"name":"Опорный генератор (GPSDO)",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-RF-022",
+"name":"Pluto (резерв) №2",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-RF-023",
+"name":"RTL-SDR №3",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-RF-024",
+"name":"RTL-SDR №4",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-RF-025",
+"name":"МШУ 137 МГц №2",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-RF-026",
+"name":"МШУ 1,7 ГГц №2",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-RF-027",
+"name":"Фильтр 137 МГц №2",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-RF-028",
+"name":"Фильтр 1,7 ГГц №2",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-RF-029",
+"name":"Инжектор питания bias-tee №2",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-RF-030",
+"name":"Инжектор питания bias-tee №3",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-RF-031",
+"name":"Нагрузка 50 Ом №2",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-RF-032",
+"name":"Нагрузка 50 Ом №3",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-RF-033",
+"name":"Аттенюатор 10 дБ",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-RF-034",
+"name":"Аттенюатор 20 дБ",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-RF-035",
+"name":"Аттенюатор 30 дБ",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-RF-036",
+"name":"Делитель мощности №2",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-RF-037",
+"name":"Набор переходников SMA / N №2",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-RF-038",
+"name":"Кабельная сборка N–SMA №2",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-RF-039",
+"name":"Кабельная сборка N–SMA №3",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-KM-014",
+"name":"Камера CH13",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-KM-015",
+"name":"Камера CH14",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-KM-016",
+"name":"Камера CH15",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-KM-017",
+"name":"Камера CH16",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-KM-018",
+"name":"Микрофон",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-KM-019",
+"name":"Диск видеорегистратора",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-KM-020",
+"name":"Камера (резерв) №1",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-KM-021",
+"name":"Камера (резерв) №2",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-KM-022",
+"name":"Камера (резерв) №3",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-KM-023",
+"name":"Камера (резерв) №4",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-KM-024",
+"name":"Камера PTZ (резерв)",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-KM-025",
+"name":"Микрофон №2",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-KM-026",
+"name":"Диск видеорегистратора №2",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-KM-027",
+"name":"Кронштейн камеры №1",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-KM-028",
+"name":"Кронштейн камеры №2",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-KM-029",
+"name":"Гермокоробка камеры №1",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-KM-030",
+"name":"Гермокоробка камеры №2",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-KM-031",
+"name":"Видеорегистратор (резерв)",
+"state":"reserve",
+"sticker":"device",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-AN-011",
+"name":"Мачта ACS.M09 · пост антенный",
+"state":"reserve",
+"sticker":"rack",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-AN-012",
+"name":"Постамент антенны 1,2 м · Д12.04",
+"state":"reserve",
+"sticker":"rack",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-AN-013",
+"name":"Антенна УКВ 2 м / 70 см",
+"state":"reserve",
+"sticker":"rack",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-AN-014",
+"name":"Антенна ADS-B 1090 МГц",
+"state":"reserve",
+"sticker":"rack",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-AN-015",
+"name":"Антенна AIS 162 МГц",
+"state":"reserve",
+"sticker":"rack",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-AN-016",
+"name":"Антенна L-диапазона 1,5 ГГц",
+"state":"reserve",
+"sticker":"rack",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-AN-017",
+"name":"Облучатель 1420 МГц (водородная линия)",
+"state":"reserve",
+"sticker":"rack",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-AN-018",
+"name":"Антенна QFH 137 МГц №2",
+"state":"reserve",
+"sticker":"rack",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-AN-019",
+"name":"Антенна ADS-B 1090 МГц №2",
+"state":"reserve",
+"sticker":"rack",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-AN-020",
+"name":"Антенна дискоконусная",
+"state":"reserve",
+"sticker":"rack",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-AN-021",
+"name":"Мачта телескопическая",
+"state":"reserve",
+"sticker":"rack",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-AN-022",
+"name":"Штатив антенный",
+"state":"reserve",
+"sticker":"rack",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-RK-003",
+"name":"Шкаф управления антенны 1,2 м · IP65",
+"state":"reserve",
+"sticker":"rack",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-RK-004",
+"name":"Стеллаж №1",
+"state":"reserve",
+"sticker":"rack",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-RK-005",
+"name":"Шкаф с приборами",
+"state":"reserve",
+"sticker":"rack",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-RK-006",
+"name":"Ящик с инструментом",
+"state":"reserve",
+"sticker":"rack",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-RK-007",
+"name":"Ящик с ЗИП",
+"state":"reserve",
+"sticker":"rack",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-RK-008",
+"name":"Шкаф управления ТНА 2.4П",
+"state":"reserve",
+"sticker":"rack",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-RK-009",
+"name":"Шкаф управления ТНА 3.5Г",
+"state":"reserve",
+"sticker":"rack",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-RK-010",
+"name":"Шкаф управления антенны 0,8 м",
+"state":"reserve",
+"sticker":"rack",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-RK-011",
+"name":"Стеллаж №2",
+"state":"reserve",
+"sticker":"rack",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-RK-012",
+"name":"Шкаф с приборами №2",
+"state":"reserve",
+"sticker":"rack",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-RK-013",
+"name":"Ящик с инструментом №2",
+"state":"reserve",
+"sticker":"rack",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-RK-014",
+"name":"Ящик с ЗИП №2",
+"state":"reserve",
+"sticker":"rack",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-CB-003",
+"name":"Кабель: Д12 W1 · МШУ → Pluto+ · LMR-240, 0,8 м",
+"state":"reserve",
+"sticker":"flag",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-CB-004",
+"name":"Кабель: Д12 W2.1 · двигатель АЗ · 4×0,75, 4 м",
+"state":"reserve",
+"sticker":"flag",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-CB-005",
+"name":"Кабель: Д12 W2.2 · двигатель УМ · 4×0,75, 4 м",
+"state":"reserve",
+"sticker":"flag",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-CB-006",
+"name":"Кабель: Д12 W3 · энкодер АЗ · 4 м",
+"state":"reserve",
+"sticker":"flag",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-CB-007",
+"name":"Кабель: Д12 W3 · энкодер УМ · 4 м",
+"state":"reserve",
+"sticker":"flag",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-CB-008",
+"name":"Кабель: Д12 W3 · датчик нуля АЗ · 4 м",
+"state":"reserve",
+"sticker":"flag",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-CB-009",
+"name":"Кабель: Д12 W5 · Ethernet кровля → аппаратная",
+"state":"reserve",
+"sticker":"flag",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-CB-010",
+"name":"Кабель: Д12 W6 · ~230 В на кровлю",
+"state":"reserve",
+"sticker":"flag",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-CB-011",
+"name":"Кабель: Д12 W7 · заземление поста",
+"state":"reserve",
+"sticker":"flag",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-CB-012",
+"name":"Кабель: Д12 W8 · PoE через азимут · Cat6, 4 м",
+"state":"reserve",
+"sticker":"flag",
+"place":"",
+"needs_check":0,
+"note":""
+},
+{
+"number":"ACS-CB-013",
+"name":"Кабель: Д12 W9 · анемометр · 2 м",
+"state":"reserve",
+"sticker":"flag",
+"place":"",
+"needs_check":0,
+"note":""
+}
+],
+"parts":{
+"ACS-NT-001":[
+"БП 1",
+"БП 2",
+"Салазки Л",
+"Салазки П",
+"Крышка",
+"Диск 1",
+"Диск 2",
+"Кабель пит. 1",
+"Кабель пит. 2"
+],
+"ACS-NT-002":[
+"БП 1",
+"БП 2",
+"Салазки Л",
+"Салазки П",
+"Крышка",
+"Диск 1",
+"Диск 2",
+"Диск 3",
+"Диск 4",
+"Райзер GPU",
+"Кабель пит. 1",
+"Кабель пит. 2"
+],
+"ACS-RK-001":[
+"Дверь",
+"Боковина Л",
+"Боковина П",
+"Полка 1",
+"Полка 2",
+"Вентиляторы",
+"Ключ"
+],
+"ACS-RK-003":[
+"Драйвер АЗ",
+"Драйвер УМ",
+"Контроллер",
+"DC-DC 5 В",
+"PoE-сплиттер",
+"Термостат",
+"Обогреватель",
+"Вентилятор",
+"УЗИП",
+"Грозозащита 1",
+"Грозозащита 2",
+"Автомат 6 А",
+"Аварийный стоп"
+],
+"ACS-AN-010":[
+"Привод АЗ SE5",
+"Привод УМ SE3",
+"Мотор АЗ",
+"Мотор УМ",
+"Энкодер АЗ",
+"Энкодер УМ",
+"Датчик нуля АЗ",
+"Бокс SDR",
+"Анемометр",
+"Противовес"
+],
+"ACS-AN-008":[
+"Мотор АЗ",
+"Мотор УМ",
+"Датчик нуля АЗ",
+"Датчик нуля УМ",
+"Шкив 90T",
+"Шкив 108T",
+"Противовес"
+],
+"ACS-AN-011":[
+"Секция С1",
+"Секция С2",
+"Секция СУ 1",
+"Штанга ШО",
+"Стрела 700",
+"Лебёдка 1 т",
+"Таль 0,75 т",
+"Лоток 1",
+"Лоток 2",
+"Лоток 3",
+"Лоток 4"
+]
+}
+}

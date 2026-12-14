@@ -1,0 +1,16 @@
+[Unit]
+Description=ACS Worker Launcher
+After=network-online.target docker.service
+Wants=network-online.target
+Requires=docker.service
+[Service]
+Type=simple
+User=acs-worker
+Group=acs-worker
+SupplementaryGroups=docker
+ExecStart=/usr/bin/python3 /opt/acs-worker/launcher/acs_worker_launcher.py
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+[Install]
+WantedBy=multi-user.target

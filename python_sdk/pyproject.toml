@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "acs-sdk"
+version = "0.9.0.13"
+description = "Typed Python SDK and wire protocol helpers for ACS"
+readme = "docs/current/README.md"
+requires-python = ">=3.11"
+license = {text = "Proprietary - ACS project"}
+authors = [{name = "ACS project"}]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+]
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+py-modules = ["acs_client"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["acs_sdk*"]
+
+[tool.setuptools.package-data]
+acs_sdk = ["schemas/*.json"]

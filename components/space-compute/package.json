@@ -1,0 +1,26 @@
+{
+  "name": "acs-space-distributed",
+  "version": "0.3.1-b185",
+  "private": true,
+  "description": "ACS Space Compute 0.3.1+B185 — VPS clock and cached CelesTrak transport",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/*.test.js",
+    "check": "node scripts/check.js",
+    "bench": "node scripts/bench.js",
+    "compute": "node compute-node.js",
+    "relay": "node relay.js",
+    "bench:distributed": "node scripts/bench-distributed.js",
+    "web": "node web-preview.js",
+    "bench:capacity": "node scripts/bench-capacity.js"
+  },
+  "dependencies": {
+    "astronomy-engine": "2.1.19",
+    "satellite.js": "6.0.1",
+    "ws": "8.22.0"
+  }
+}

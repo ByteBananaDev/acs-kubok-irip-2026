@@ -1,0 +1,28 @@
+[Unit]
+Description=ACS VPS 1.7.7.7 FASTUPDATE1
+After=network-online.target
+Wants=network-online.target
+
+# This unit is an example for hosts not using MCSManager. MCS installations may use RUN_MCS_LOCAL.sh from the current release.
+[Service]
+Type=simple
+User=acs
+Group=acs
+WorkingDirectory=/opt/acs/current
+EnvironmentFile=/etc/acs/acs.env
+ExecStartPre=/usr/bin/node tools/production_check.js
+ExecStart=/usr/bin/node --no-warnings server.js
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=15
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+# Add every custom persistent mount used in acs.env when hardening with systemd.
+ReadWritePaths=-/var/lib/acs -/var/log/acs -/var/backups/acs
+UMask=0027
+LimitNOFILE=65536
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<title>HTTP API · ACS</title>
+<link href="/assets/theme.css?v=1.8.1.24-lasttest83-otherpages1-b340" rel="stylesheet"/><link rel="stylesheet" href="/assets/theme-light.css?v=1.8.1.24-lasttest83-otherpages1-b340"/><script src="/assets/theme-boot.js?v=1.8.1.24-lasttest83-otherpages1-b340"></script>
+<link href="/assets/shell19.css?v=1.8.1.65-lasttest124-plutomgr1-b388" rel="stylesheet"/>
+<style>
+.api-page{max-width:1320px;margin:0 auto;padding:22px 22px 70px}
+.hero{border:1px solid var(--border);border-radius:20px;padding:24px;background:linear-gradient(135deg,var(--bg-card),var(--blue-soft));box-shadow:0 16px 48px rgba(15,37,69,.06)}
+.hero h1{margin:0 0 9px;font-size:36px;letter-spacing:-.035em}.hero p{max-width:920px;margin:0;color:var(--text-soft);line-height:1.65;font-size:13px}
+.badges,.actions,.chips{display:flex;gap:7px;flex-wrap:wrap}.badges{margin-top:14px}.badge,.chip{border:1px solid var(--border);background:var(--bg-card);border-radius:999px;padding:5px 9px;font:800 10px/1.3 ui-monospace,monospace}
+.actions{margin-top:15px}.actions a{padding:8px 11px;border:1px solid var(--border);background:var(--bg-card);border-radius:9px;text-decoration:none;color:var(--text);font-weight:800;font-size:12px}.actions a.primary{background:var(--blue);color:#fff;border-color:var(--blue)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:15px}.panel{border:1px solid var(--border);background:var(--bg-card);border-radius:15px;padding:17px}.panel h2{font-size:15px;margin:0 0 8px}.panel p,.panel li{font-size:12.5px;line-height:1.6;color:var(--text-soft)}
+pre{position:relative;background:var(--bg-soft);border:1px solid var(--border);border-radius:10px;padding:13px;overflow:auto;font:11.5px/1.55 ui-monospace,monospace;color:var(--text);white-space:pre;margin:9px 0}.copy{position:absolute;right:7px;top:7px;border:1px solid var(--border);border-radius:7px;background:var(--bg-card);font-size:10px;padding:4px 7px;cursor:pointer;color:var(--text-soft)}
+.toolbar{position:sticky;top:0;z-index:8;display:flex;gap:9px;align-items:center;flex-wrap:wrap;background:var(--bg);padding:13px 0 10px;margin-top:18px}.toolbar input,.toolbar select{border:1px solid var(--border);background:var(--bg-card);color:var(--text);border-radius:9px;padding:10px 11px;font-size:12px}.toolbar input{flex:1;min-width:250px}.count{font-size:11px;color:var(--text-mute)}
+.group{margin:18px 0 24px}.group-head{display:flex;justify-content:space-between;gap:12px;align-items:end;margin-bottom:8px}.group h2{margin:0;font-size:17px}.group p{margin:4px 0 0;color:var(--text-soft);font-size:12px}
+.ep{border:1px solid var(--border);border-radius:11px;background:var(--bg-card);margin-bottom:7px;overflow:hidden}.ep summary{list-style:none;cursor:pointer;padding:10px 12px;display:grid;grid-template-columns:60px minmax(200px,1fr) auto;gap:10px;align-items:center}.ep summary::-webkit-details-marker{display:none}
+.method{font:900 10px/1 ui-monospace,monospace;text-align:center;border-radius:6px;padding:5px 3px}.GET{background:rgba(46,160,90,.14);color:#1f8a4c}.POST{background:rgba(74,158,255,.15);color:var(--blue-deep)}.PATCH,.PUT{background:rgba(245,166,35,.15);color:#9a6a00}.DELETE{background:rgba(255,91,91,.14);color:#c0392b}
+.path{font:700 12px/1.3 ui-monospace,monospace}.summary{font-size:11px;color:var(--text-soft);margin-top:3px;font-family:inherit}.ep-meta{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}.tag{border:1px solid var(--border);border-radius:999px;padding:4px 7px;font-size:9px;font-weight:800;white-space:nowrap}.tag.physical,.tag.critical{border-color:rgba(220,70,70,.38);color:#b63030}.tag.sensitive{border-color:rgba(215,150,20,.4);color:#8a6200}.tag.sdk{color:var(--blue-deep)}
+.ep-body{border-top:1px solid var(--border);padding:12px}.ep-body p{font-size:12px;color:var(--text-soft);line-height:1.55;margin:4px 0}.kv{display:grid;grid-template-columns:140px 1fr;gap:5px 12px;font-size:11px;margin:7px 0}.kv b{color:var(--text-mute)}code{font-family:ui-monospace,monospace;color:var(--blue-deep)}
+.alert{border:1px solid rgba(220,70,70,.28);background:rgba(220,70,70,.06);border-radius:10px;padding:10px 12px;font-size:11px;line-height:1.55;margin-top:8px}
+.empty{display:none;padding:25px;text-align:center;color:var(--text-mute)}
+@media(max-width:820px){.grid2{grid-template-columns:1fr}.ep summary{grid-template-columns:52px 1fr}.ep-meta{grid-column:2;justify-content:flex-start}.api-page{padding:14px 12px 55px}.hero h1{font-size:30px}}
+</style>
+</head>
+<body class="ux19" data-acs-active="api">
+<header class="top-bar" id="topBar" style="display:none"></header>
+<div class="shell">
+<aside class="side">
+<div class="brand-row"><a class="brand" href="/dashboard"><span class="brand-mark"><img alt="" src="/assets/mirea-logo.svg"/></span><span><b>ACS</b><small>GROUND STATION</small></span></a></div>
+<nav aria-label="Основная навигация" class="side-nav" id="acsShellNav"></nav>
+<div class="side-foot"><div class="user-card"><span class="user-avatar" id="shellUserAvatar">?</span><span class="user-meta"><span class="user-name" id="shellUserName">—</span><br/><span class="user-role" id="shellUserRole">—</span></span></div><div class="side-actions"><button class="side-action" id="shellLogout">Выйти</button></div></div>
+</aside>
+<main class="shell-main">
+<div class="page-head"><div><div class="crumb">РАЗРАБОТЧИКАМ / HTTP API</div><h1>HTTP API</h1><div class="page-subtitle">Актуальный каталог пользовательского и сервисного API ACS для браузера, VPS и автоматизации.</div></div><div class="head-badges"></div></div>
+<div class="page-content api-page">
+
+<section class="hero">
+<h1>HTTP API ACS</h1>
+<p>Каталог синхронизирован с ACS 1.7.11.14. Все 298 операций пользовательского и сервисного API имеют именованный метод Python SDK 0.9.0.13. Для интерактивного входа используйте cookie-сессию + обязательную e-mail 2FA. Для systemd, cron, VPS и внешних скриптов используйте API-ключ: он наследует RBAC владельца и дополнительно ограничивается областью доступа.</p>
+<div class="badges"><span class="badge">Cookie-сессия + 2FA</span><span class="badge">Bearer API-ключ</span><span class="badge">области read/control/stream</span><span class="badge">X-Request-ID</span><span class="badge">Idempotency-Key</span><span class="badge">SDK 0.9.0.13</span><span class="badge">298/298 mapped</span></div>
+<div class="actions"><a class="primary" href="/python-sdk">Python SDK</a><a href="/sdk/releases/latest.json">Манифест SDK</a><a href="/sdk/releases/latest.whl">Актуальный wheel</a><a href="/docs">Документация</a></div>
+</section>
+
+<div class="grid2">
+<section class="panel">
+<h2>VPS / systemd / cron: API-ключ</h2>
+<p>Не храните пароль пользователя в автоматизации. Создайте API-ключ в ACS, ограничьте области доступа и список разрешённых устройств, затем сохраните ключ в файле, доступном только root.</p>
+<pre><button class="copy">копировать</button>sudo install -d -m 700 /etc/acs-client
+sudo install -m 600 /dev/null /etc/acs-client/api.key
+sudo sh -c 'printf "%s\n" "PASTE_API_KEY" > /etc/acs-client/api.key'
+
+export ACS_BASE="https://radio.rtymirea.ru"
+export ACS_API_KEY_FILE="/etc/acs-client/api.key"
+
+curl -sS "$ACS_BASE/api/status" \
+  -H "Authorization: Bearer $(cat "$ACS_API_KEY_FILE")"</pre>
+<p><b>Области доступа:</b> <code>read</code> — безопасные чтения; <code>control</code> — чтение и методы, изменяющие состояние; <code>stream</code> — GET-запросы потоков и скачиваний.</p>
+</section>
+
+<section class="panel">
+<h2>Python SDK прямо с ACS</h2>
+<p>Wheel публикуется самим VPS и резервным веб-интерфейсом HUB и соответствует текущей серверной версии.</p>
+<pre><button class="copy">копировать</button>python3 -m venv .venv
+. .venv/bin/activate
+python3 -m pip install \
+  "https://radio.rtymirea.ru/sdk/releases/latest.whl"
+
+export ACS_BASE="https://radio.rtymirea.ru"
+export ACS_API_KEY_FILE="/etc/acs-client/api.key"
+
+python - &lt;&lt;'PY'
+from acs_sdk import ACSClient
+acs = ACSClient.from_env(require_api_key=True)
+print(acs.status())
+print(acs.control_posts())
+PY</pre>
+<p>Точный файл, версия и SHA256 доступны в <code>/sdk/releases/latest.json</code>.</p>
+</section>
+
+<section class="panel">
+<h2>Интерактивная cookie-сессия</h2>
+<pre><button class="copy">копировать</button>curl -sS -c cookie.txt -X POST "$ACS_BASE/api/login" \
+  -H 'Content-Type: application/json' \
+  -d '{"username":"YOUR_USER","password":"YOUR_PASSWORD"}'
+
+curl -sS -b cookie.txt -c cookie.txt -X POST "$ACS_BASE/api/login/verify" \
+  -H 'Content-Type: application/json' \
+  -d '{"challenge_id":"...","code":"..."}'</pre>
+<p>Все обычные аккаунты используют e-mail 2FA. Исключение — только одноразовый bootstrap до смены пароля и привязки e-mail.</p>
+</section>
+
+<section class="panel">
+<h2>Физическое управление</h2>
+<p>Control V2 использует реальные посты станции: <b>post1 = антенна 3,5 м (ремонт)</b>, <b>post2 = антенна 2,4 м (рабочая)</b>.</p>
+<pre><button class="copy">копировать</button>from acs_sdk import ACSClient
+acs = ACSClient.from_env(require_api_key=True)
+
+print(acs.control_state(post_id="post2"))
+acs.control_take(post_id="post2")
+try:
+    acs.control_move_degrees(
+        post_id="post2", az=120, el=35,
+        speed_percent=20
+    )
+finally:
+    acs.control_stop_all(post_id="post2")
+    acs.control_release(post_id="post2")</pre>
+<div class="alert">SDK/API не обходят режим ремонта, право управления, межблокировки, блокировки осей, RBAC и аварийные ограничения.</div>
+</section>
+</div>
+
+<div class="toolbar">
+<input id="q" placeholder="Поиск: Wi‑Fi, /api/v2/control, NVR, VM, резервная копия, метод SDK..."/>
+<select id="cat"><option value="">Все разделы</option></select>
+<select id="verb"><option value="">Все методы</option><option>GET</option><option>POST</option><option>PATCH</option><option>PUT</option><option>DELETE</option></select>
+<select id="risk"><option value="">Любой риск</option><option value="normal">обычный</option><option value="sensitive">чувствительный</option><option value="physical">физический</option><option value="critical">критический</option></select>
+<span class="count" id="count">загрузка…</span>
+</div>
+
+<div id="catalog"></div>
+<div class="empty" id="empty">Ничего не найдено.</div>
+</div>
+</main>
+</div>
+
+<script src="/assets/common.js?v=1.8.1.24-lasttest83-otherpages1-b340"></script>
+<script src="/assets/shell19.js?v=1.8.1.83-lasttest142-fans1-b406"></script>
+<script>
+(async()=>{try{await ACS.loadCurrentUser();ACSShell19.render({active:'api'});ACS.renderTopBar();}catch(_){}})();
+document.querySelectorAll('.copy').forEach(btn=>btn.addEventListener('click',async()=>{const pre=btn.closest('pre');const x=pre.cloneNode(true);x.querySelector('.copy')?.remove();try{await navigator.clipboard.writeText(x.textContent.trim());btn.textContent='готово';setTimeout(()=>btn.textContent='копировать',1000);}catch(_){}}));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const authRu={public:'публичный',session_only:'только пользовательская сессия',session_or_api_key:'сессия или API-ключ'};
+const riskRu={normal:'обычный',sensitive:'чувствительный',physical:'физическая операция',critical:'критический'};
+const permissionRu=p=>p||'RBAC текущего пользователя или владельца API-ключа';
+const q=document.getElementById('q'),cat=document.getElementById('cat'),verb=document.getElementById('verb'),risk=document.getElementById('risk'),root=document.getElementById('catalog'),count=document.getElementById('count'),empty=document.getElementById('empty');
+let catalog=null;
+function curlExample(ep){
+ const base='$ACS_BASE';
+ const auth=ep.auth==='public'?'':' -H "Authorization: Bearer $ACS_API_KEY"';
+ const body=['POST','PATCH','PUT'].includes(ep.method)?" -H 'Content-Type: application/json' -d '{}'":'';
+ return 'curl -sS -X '+ep.method+' "'+base+ep.path+'"'+auth+body;
+}
+function render(){
+ if(!catalog)return;
+ const needle=q.value.trim().toLowerCase(),cv=cat.value,vv=verb.value,rv=risk.value;let shown=0,html='';
+ for(const group of catalog.categories){
+  const rows=group.endpoints.filter(ep=>{const hay=(ep.method+' '+ep.path+' '+ep.summary+' '+(ep.sdk||'')+' '+group.title).toLowerCase();return(!needle||hay.includes(needle))&&(!cv||group.id===cv)&&(!vv||ep.method===vv)&&(!rv||ep.danger===rv);});
+  if(!rows.length)continue;
+  html+='<section class="group"><div class="group-head"><div><h2>'+esc(group.title)+'</h2><p>'+esc(group.description)+'</p></div><span class="count">'+rows.length+' endpoint</span></div>';
+  for(const ep of rows){
+   shown++;
+   const tags=['<span class="tag">'+esc(authRu[ep.auth]||ep.auth)+'</span>',ep.sdk?'<span class="tag sdk">SDK: '+esc(ep.sdk)+'()</span>':'',ep.danger!=='normal'?'<span class="tag '+esc(ep.danger)+'">'+esc(riskRu[ep.danger]||ep.danger)+'</span>':'',ep.step_up?'<span class="tag critical">повторное подтверждение</span>':''].join('');
+   html+='<details class="ep"><summary><span class="method '+ep.method+'">'+ep.method+'</span><div><div class="path">'+esc(ep.path)+'</div><div class="summary">'+esc(ep.summary)+'</div></div><div class="ep-meta">'+tags+'</div></summary><div class="ep-body">';
+   html+='<div class="kv"><b>Авторизация</b><span>'+esc(authRu[ep.auth]||ep.auth)+'</span><b>Разрешение</b><span>'+esc(permissionRu(ep.permission))+'</span><b>SDK</b><span>'+(ep.sdk?'<code>acs.'+esc(ep.sdk)+'(...)</code>':'<span>именованный метод SDK</span>')+'</span></div>';
+   html+='<pre>'+esc(curlExample(ep))+'</pre>';
+   if(ep.danger==='physical'||ep.danger==='critical')html+='<div class="alert">Операция изменяет физическое или административное состояние. Серверные блокировки, права и ограничения безопасности остаются обязательными.</div>';
+   html+='</div></details>';
+  }
+  html+='</section>';
+ }
+ root.innerHTML=html;count.textContent=shown+' операций';empty.style.display=shown?'none':'block';
+}
+async function boot(){const r=await fetch('/api-catalog.json',{credentials:'same-origin',cache:'no-store'});if(!r.ok)throw new Error('catalog '+r.status);catalog=await r.json();for(const g of catalog.categories){const o=document.createElement('option');o.value=g.id;o.textContent=g.title;cat.appendChild(o);}render();}
+[q,cat,verb,risk].forEach(x=>x.addEventListener(x===q?'input':'change',render));
+boot().catch(e=>{count.textContent='ошибка';root.innerHTML='<div class="alert">Не удалось загрузить каталог API: '+esc(e.message)+'</div>';});
+</script>
+</body>
+</html>

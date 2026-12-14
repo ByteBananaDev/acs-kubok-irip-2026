@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+
+<html lang="ru">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<title>API-ключи · ACS</title>
+<link href="/assets/theme.css?v=1.8.1.24-lasttest83-otherpages1-b340" rel="stylesheet"/><link rel="stylesheet" href="/assets/theme-light.css?v=1.8.1.24-lasttest83-otherpages1-b340"/><script src="/assets/theme-boot.js?v=1.8.1.24-lasttest83-otherpages1-b340"></script><link href="/assets/shell19.css?v=1.8.1.65-lasttest124-plutomgr1-b388" rel="stylesheet"/>
+<style>
+  /* KEYTABS1: Unreal keys (scope space only) have their own tab /space-key. */
+  .key-tabs { display: flex; gap: 6px; margin-bottom: 16px; flex-wrap: wrap; }
+  body .key-tabs a, body .key-tabs a:visited { padding: 8px 14px; border: 1px solid var(--border); border-radius: 8px; color: var(--text-soft); text-decoration: none; font-size: 13px; font-weight: 600; }
+  body .key-tabs a.active { color: var(--text); border-color: var(--accent, #4da3ff); background: rgba(77,163,255,.12); }
+  .key-tabs .n { margin-left: 6px; color: var(--text-mute); font-weight: 500; }
+  .toolbar { display: flex; gap: 10px; align-items: center; margin-bottom: 16px; flex-wrap: wrap; }
+  .toolbar .spacer { flex: 1; }
+
+  .key-row {
+    display: grid;
+    grid-template-columns: minmax(140px, 1.5fr) minmax(140px, 1.2fr) 120px 100px 90px 140px 120px;
+    gap: 12px;
+    align-items: center;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .key-row.head {
+    font-size: 11px; color: var(--text-mute);
+    text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700;
+    border-bottom: 2px solid var(--border); background: var(--bg-soft);
+  }
+  .key-row.disabled { opacity: 0.55; }
+
+  .key-prefix { font-family: ui-monospace, monospace; font-weight: 700; font-size: 13px; }
+  .key-label { color: var(--text); font-weight: 600; }
+  .key-scopes { display: flex; gap: 4px; flex-wrap: wrap; }
+  .key-actions { display: flex; gap: 6px; justify-content: flex-end; }
+  .key-actions .btn { height: 28px; padding: 0 10px; font-size: 11px; }
+
+  @media (max-width: 1100px) {
+    .key-row { grid-template-columns: 1fr 1fr; gap: 6px 12px; }
+    .key-row.head { display: none; }
+    .key-actions { grid-column: 1 / -1; justify-content: flex-start; }
+  }
+
+  .modal-bg {
+    position: fixed; inset: 0;
+    background: rgba(15, 37, 69, 0.5);
+    backdrop-filter: blur(4px);
+    z-index: 100; display: none;
+    align-items: flex-start; justify-content: center;
+    padding: 40px 16px; overflow-y: auto;
+  }
+  [data-theme="dark"] .modal-bg { background: rgba(0,0,0,0.6); }
+  .modal-bg.show { display: flex; }
+  .modal {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    max-width: 600px; width: 100%;
+    padding: 24px 28px;
+    box-shadow: 0 32px 80px rgba(15,37,69,0.25);
+    position: relative;
+  }
+  .modal h2 { font-size: 20px; font-weight: 800; margin-bottom: 4px; }
+  .modal-sub { color: var(--text-soft); margin-bottom: 18px; font-size: 13px; }
+  .modal-close {
+    position: absolute; top: 14px; right: 14px;
+    width: 30px; height: 30px;
+    background: none; border: none; cursor: pointer;
+    color: var(--text-mute); font-size: 20px;
+    border-radius: 6px;
+  }
+  .modal-close:hover { background: var(--bg-hover); color: var(--text); }
+  .modal-section { margin-top: 20px; }
+  .modal-section h3 {
+    font-size: 12px; font-weight: 800;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--blue); margin-bottom: 10px;
+  }
+
+  .scope-checks { display: flex; gap: 12px; flex-wrap: wrap; padding: 6px 0; }
+  .scope-checks label {
+    display: flex; gap: 6px; align-items: center;
+    padding: 6px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  .scope-checks label:hover { background: var(--bg-soft); }
+  .scope-checks input[type="checkbox"] {
+    width: 16px; height: 16px;
+    accent-color: var(--blue);
+  }
+
+  .secret-block {
+    background: var(--bg-soft);
+    border: 1px solid var(--amber);
+    border-left: 4px solid var(--amber);
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin-bottom: 14px;
+  }
+  .secret-block h4 {
+    color: var(--amber);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .secret-value {
+    font-family: ui-monospace, monospace;
+    font-size: 12.5px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 8px 10px;
+    word-break: break-all;
+    user-select: all;
+    margin-bottom: 8px;
+  }
+  .secret-actions { display: flex; gap: 6px; }
+  .secret-actions .btn { height: 28px; padding: 0 10px; font-size: 11px; }
+  .secret-notice { font-size: 11px; color: var(--text-soft); margin-top: 6px; }
+</style>
+</head>
+<body class="ux19" data-acs-active="apikeys">
+<header class="top-bar" id="topBar" style="display:none"></header>
+<div class="shell"><aside class="side"><div class="brand-row"><a class="brand" href="/dashboard"><span class="brand-mark"><img alt="" src="/assets/mirea-logo.svg"/></span><span><b>ACS</b><small>GROUND STATION</small></span></a></div><nav aria-label="Основная навигация" class="side-nav" id="acsShellNav"></nav><div class="side-foot"><div class="user-card"><span class="user-avatar" id="shellUserAvatar">?</span><span class="user-meta"><span class="user-name" id="shellUserName">—</span><br/><span class="user-role" id="shellUserRole">—</span></span></div><div class="side-actions"><button class="side-action" id="shellLogout">Выйти</button></div></div></aside><main class="shell-main"><div class="page-head"><div><div class="crumb">СИСТЕМА / API-КЛЮЧИ</div><h1>API-ключи</h1><div class="page-subtitle">Программный доступ к ACS и управление ключами текущей учётной записи.</div></div><div class="head-badges"></div></div><div class="page-content page">
+
+
+<nav class="key-tabs" aria-label="Ключи"><a class="active" href="/apikeys" aria-current="page">API-ключи<span class="n" id="tabApiN"></span></a><a href="/space-key">Ключи Unreal<span class="n" id="tabSpaceN"></span></a></nav>
+<div id="msg"></div>
+<div class="toolbar">
+<button class="btn" id="btnAdd">+ Создать ключ</button>
+<div class="spacer"></div>
+<span class="mono" id="counter" style="color: var(--text-mute); font-size: 12px;"></span>
+</div>
+<div class="card" style="padding: 0;">
+<div class="key-row head">
+<div>Метка</div>
+<div>Префикс</div>
+<div>Владелец</div>
+<div>Scopes</div>
+<div>RPM</div>
+<div>Посл. использование</div>
+<div></div>
+</div>
+<div id="keyList"></div>
+</div>
+<div class="card" style="margin-top: 22px;">
+<h2 style="font-size: 14px; margin-bottom: 8px;">Как использовать ключ</h2>
+<p style="color: var(--text-soft); font-size: 13px;">
+        Передавайте полный ключ в заголовке <code>Authorization: Bearer &lt;ключ&gt;</code> при обращении к <code>/api/v1/*</code>.
+        Полный ключ показывается только один раз при создании и при ротации — сохраните его сразу.
+        Ключ для 3D-клиента ACS Space (Unreal) делается на вкладке <a href="/space-key">«Ключи Unreal»</a>:
+        там сразу готовые команды запуска.
+      </p>
+</div>
+</div></main></div>
+<!-- Create modal -->
+<div class="modal-bg" id="createBg">
+<div class="modal" role="dialog">
+<button class="modal-close" data-close="create">×</button>
+<h2>Новый API-ключ</h2>
+<div class="modal-sub">Заполните параметры. После создания полный ключ покажется один раз.</div>
+<div id="createErr"></div>
+<div id="createSecretBlock"></div>
+<form id="createForm">
+<div class="form-row">
+<label>Метка (для чего нужен)</label>
+<input autocomplete="off" id="cLabel" placeholder="Например: дашборд группы" required=""/>
+</div>
+<div class="form-row">
+<label>Scopes (что разрешено)</label>
+<div class="scope-checks">
+<label><input checked="" data-scope="read" type="checkbox"/> read</label>
+<label><input data-scope="control" type="checkbox"/> control</label>
+<label><input data-scope="stream" type="checkbox"/> stream</label>
+<label title="Только чтение ACS Space для 3D-клиента Unreal. Проще - страница «Ключ для Unreal»"><input data-scope="space" type="checkbox"/> space</label>
+</div>
+</div>
+<div class="form-row">
+<label>Rate limit (запросов в минуту)</label>
+<input id="cRate" max="6000" min="1" type="number" value="60"/>
+</div>
+<div class="form-row" id="cOwnerRow" style="display: none;">
+<label>Владелец</label>
+<select id="cOwner"></select>
+</div>
+<div style="display: flex; gap: 10px; margin-top: 18px;">
+<button class="btn" id="cSubmit" type="submit">Создать</button>
+<button class="btn secondary" data-close="create" type="button">Закрыть</button>
+</div>
+</form>
+</div>
+</div>
+<!-- Edit modal -->
+<div class="modal-bg" id="editBg">
+<div class="modal" role="dialog">
+<button class="modal-close" data-close="edit">×</button>
+<h2 id="editTitle">Ключ</h2>
+<div class="modal-sub" id="editSub"></div>
+<div id="editErr"></div>
+<div id="editSecretBlock"></div>
+<div class="modal-section">
+<h3>Параметры</h3>
+<div class="form-row">
+<label>Метка</label>
+<input autocomplete="off" id="eLabel"/>
+</div>
+<div class="form-row">
+<label>Scopes</label>
+<div class="scope-checks" id="eScopes">
+<label><input data-scope="read" type="checkbox"/> read</label>
+<label><input data-scope="control" type="checkbox"/> control</label>
+<label><input data-scope="stream" type="checkbox"/> stream</label>
+<label title="Только чтение ACS Space для 3D-клиента Unreal. Проще - страница «Ключ для Unreal»"><input data-scope="space" type="checkbox"/> space</label>
+</div>
+</div>
+<div class="form-row">
+<label>Rate limit (запросов в минуту)</label>
+<input id="eRate" max="6000" min="1" type="number"/>
+</div>
+<div class="form-row">
+<label>Статус</label>
+<select id="eEnabled">
+<option value="1">Активен</option>
+<option value="0">Заблокирован</option>
+</select>
+</div>
+<button class="btn secondary" id="eSave">Сохранить</button>
+</div>
+<div class="modal-section">
+<h3>Ротация секрета</h3>
+<p style="font-size: 12.5px; color: var(--text-soft); margin-bottom: 10px;">
+          Выдать новый секрет. Старый перестанет работать немедленно.
+        </p>
+<button class="btn secondary" id="eRotate">Сгенерировать новый ключ</button>
+</div>
+<div class="modal-section">
+<h3>Опасная зона</h3>
+<button class="btn danger" id="eDelete">Удалить ключ</button>
+</div>
+</div>
+</div>
+<script src="/assets/common.js?v=1.8.1.24-lasttest83-otherpages1-b340"></script><script src="/assets/shell19.js?v=1.8.1.83-lasttest142-fans1-b406"></script><script>(function(){let tries=0;function boot(){tries++;if(window.ACS&&window.ACSShell19&&((ACS.getUser&&ACS.getUser())||tries>12)){ACSShell19.render({active:document.body.dataset.acsActive});return;}setTimeout(boot,80)}boot()})();</script>
+<script>
+  let canManageAll = false;
+
+  (async () => {
+    const u = await ACS.loadCurrentUser();
+    if (!u) return;
+    if (!ACS.hasPermission('apikeys.manage_own') && !ACS.hasPermission('apikeys.manage_all')) {
+      document.querySelector('main').innerHTML = '<div class="msg err">У вас нет прав на управление API-ключами.</div>';
+      ACS.renderTopBar();
+      return;
+    }
+    ACS.renderTopBar();
+    await refreshList();
+    if (canManageAll) await loadOwners();
+  })();
+
+  const $ = (sel) => document.querySelector(sel);
+
+  const ERR = {
+    label_required: 'Укажите метку',
+    scopes_invalid: 'Неверный формат scopes',
+    scope_invalid: 'Неизвестный scope',
+    rate_limit_invalid: 'Rate limit должен быть числом',
+    rate_limit_out_of_range: 'Rate limit вне диапазона (1–6000)',
+    expires_at_invalid: 'Дата истечения некорректна',
+    owner_not_found: 'Владелец не найден',
+    cannot_assign_other_owner: 'Только админ может выдавать ключи другим юзерам',
+    not_found: 'Ключ не найден',
+    forbidden: 'Нет прав',
+  };
+  const errText = (e) => ERR[e?.body?.error] || e?.body?.error || e.message || 'Ошибка';
+
+  function fmtTs(ts) {
+    if (!ts) return '—';
+    return new Date(ts * 1000).toLocaleString('ru-RU', { dateStyle: 'short', timeStyle: 'short' });
+  }
+  function msg(text, cls, holder) {
+    const el = $('#' + (holder || 'msg'));
+    el.innerHTML = text ? '<div class="msg ' + cls + '">' + text + '</div>' : '';
+  }
+
+  async function refreshList() {
+    msg('', '');
+    let r;
+    try { r = await ACS.api('/api/apikeys'); } catch (e) { msg(errText(e), 'err'); return; }
+    canManageAll = r.can_manage_all;
+    $('#cOwnerRow').style.display = canManageAll ? '' : 'none';
+
+    const list = $('#keyList');
+    list.innerHTML = '';
+    // SPACEACCESS1 B383: an Unreal key = "space" plus, optionally, its extra rights
+    const isSpaceKey = (k) => Array.isArray(k.scopes) && k.scopes.includes('space') && k.scopes.every((x) => ['space', 'space.antenna', 'space.camera', 'space.cluster'].includes(x));
+    const spaceKeys = r.keys.filter((k) => isSpaceKey(k) && !k.revoked);
+    const keys = r.keys.filter((k) => !isSpaceKey(k));
+    $('#tabSpaceN').textContent = String(spaceKeys.length);
+    $('#tabApiN').textContent = String(keys.filter((k) => !k.revoked).length);
+    if (!keys.length) list.innerHTML = '<div class="key-row"><div style="color: var(--text-mute);">Других ключей нет. Ключи для Unreal - на вкладке «Ключи Unreal».</div></div>';
+    for (const k of keys) {
+      const row = document.createElement('div');
+      row.className = 'key-row' + (k.enabled ? '' : ' disabled');
+      const scopes = k.scopes.map(s => '<span class="pill">' + ACS.escapeHtml(s) + '</span>').join(' ');
+      const owner  = k.owner_username ? ACS.escapeHtml(k.owner_username) : '<span style="color: var(--text-mute);">—</span>';
+      row.innerHTML =
+        '<div class="key-label">' + ACS.escapeHtml(k.label || '—') + (k.enabled ? '' : ' <span class="pill err">OFF</span>') + '</div>' +
+        '<div class="key-prefix">' + k.key_prefix + '_***</div>' +
+        '<div>' + owner + '</div>' +
+        '<div class="key-scopes">' + scopes + '</div>' +
+        '<div class="mono" style="font-size: 12px;">' + k.rate_limit_rpm + '</div>' +
+        '<div style="font-size: 11px; color: var(--text-mute); font-family: ui-monospace, monospace;">' + fmtTs(k.last_used_at) + '</div>' +
+        '<div class="key-actions"><button class="btn secondary" data-edit="' + k.id + '">Открыть</button></div>';
+      list.appendChild(row);
+    }
+    $('#counter').textContent = keys.length + ' ключей';
+    list.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => openEdit(Number(b.dataset.edit)));
+  }
+
+  async function loadOwners() {
+    try {
+      const r = await ACS.api('/api/users');
+      const sel = $('#cOwner');
+      sel.innerHTML = r.users.map(u => '<option value="' + Number(u.id) + '">' + ACS.escapeHtml(u.username) + '</option>').join('');
+      sel.value = ACS.getUser().id;
+    } catch (_) {}
+  }
+
+  function openModal(name)  { $('#' + name + 'Bg').classList.add('show'); }
+  function closeModal(name) { $('#' + name + 'Bg').classList.remove('show'); }
+  document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => closeModal(b.dataset.close));
+
+  function getCheckedScopes(scopeContainer) {
+    return [...scopeContainer.querySelectorAll('input[data-scope]:checked')].map(i => i.dataset.scope);
+  }
+  function setScopeChecks(scopeContainer, list) {
+    scopeContainer.querySelectorAll('input[data-scope]').forEach(i => {
+      i.checked = list.includes(i.dataset.scope);
+    });
+  }
+
+  function makeSecretBlock(secret, title) {
+    return '<div class="secret-block">' +
+      '<h4>⚠ ' + title + '</h4>' +
+      '<div class="secret-value" id="secValue">' + secret + '</div>' +
+      '<div class="secret-actions">' +
+        '<button class="btn secondary" type="button" onclick="navigator.clipboard.writeText(document.getElementById(\'secValue\').textContent).then(()=>this.textContent=\'Скопировано ✓\')">Скопировать</button>' +
+      '</div>' +
+      '<div class="secret-notice">Сохраните ключ в безопасном месте. Повторно получить его нельзя.</div>' +
+    '</div>';
+  }
+
+  // ── Create ─────────────────────────────────────────
+  $('#btnAdd').onclick = () => {
+    $('#createForm').reset();
+    $('#createForm').style.display = '';
+    setScopeChecks($('#createForm .scope-checks'), ['read']);
+    $('#cRate').value = 60;
+    msg('', '', 'createErr');
+    $('#createSecretBlock').innerHTML = '';
+    openModal('create');
+  };
+
+  $('#createForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    msg('', '', 'createErr');
+    const body = {
+      label: $('#cLabel').value.trim(),
+      scopes: getCheckedScopes($('#createForm .scope-checks')),
+      rate_limit_rpm: Number($('#cRate').value),
+    };
+    if (canManageAll) {
+      const o = $('#cOwner').value;
+      if (o) body.owner_user_id = Number(o);
+    }
+    $('#cSubmit').disabled = true;
+    try {
+      const r = await ACS.api('/api/apikeys', { method: 'POST', body: JSON.stringify(body) });
+      $('#createForm').style.display = 'none';
+      $('#createSecretBlock').innerHTML = makeSecretBlock(r.api_key, 'Ваш API-ключ (показывается один раз)');
+      await refreshList();
+    } catch (e) {
+      msg(errText(e), 'err', 'createErr');
+    } finally {
+      $('#cSubmit').disabled = false;
+    }
+  });
+
+  // ── Edit ───────────────────────────────────────────
+  let editing = null;
+
+  async function openEdit(id) {
+    let r;
+    try { r = await ACS.api('/api/apikeys/' + id); }
+    catch (e) { msg(errText(e), 'err'); return; }
+    editing = r.key;
+
+    $('#editTitle').textContent = editing.label || ('Ключ #' + editing.id);
+    $('#editSub').textContent = editing.key_prefix + '_*** · владелец: ' + (editing.owner_username || '—') + ' · создан ' + fmtTs(editing.created_at);
+    $('#eLabel').value = editing.label || '';
+    $('#eRate').value = editing.rate_limit_rpm;
+    setScopeChecks($('#eScopes'), editing.scopes);
+    $('#eEnabled').value = editing.enabled ? '1' : '0';
+    $('#editSecretBlock').innerHTML = '';
+    msg('', '', 'editErr');
+    openModal('edit');
+  }
+
+  $('#eSave').onclick = async () => {
+    if (!editing) return;
+    msg('', '', 'editErr');
+    const body = {
+      label: $('#eLabel').value.trim(),
+      scopes: getCheckedScopes($('#eScopes')),
+      rate_limit_rpm: Number($('#eRate').value),
+      enabled: $('#eEnabled').value === '1',
+    };
+    try {
+      const r = await ACS.api('/api/apikeys/' + editing.id, { method: 'PATCH', body: JSON.stringify(body) });
+      editing = r.key;
+      msg('Сохранено', 'ok', 'editErr');
+      await refreshList();
+    } catch (e) { msg(errText(e), 'err', 'editErr'); }
+  };
+
+  $('#eRotate').onclick = async () => {
+    if (!editing) return;
+    if (!confirm('Сгенерировать новый секрет? Старый перестанет работать.')) return;
+    msg('', '', 'editErr');
+    try {
+      const r = await ACS.api('/api/apikeys/' + editing.id + '/rotate', { method: 'POST' });
+      $('#editSecretBlock').innerHTML = makeSecretBlock(r.api_key, 'Новый API-ключ');
+      await refreshList();
+    } catch (e) { msg(errText(e), 'err', 'editErr'); }
+  };
+
+  $('#eDelete').onclick = async () => {
+    if (!editing) return;
+    if (!confirm('Удалить ключ "' + (editing.label || editing.key_prefix) + '"?')) return;
+    msg('', '', 'editErr');
+    try {
+      await ACS.api('/api/apikeys/' + editing.id, { method: 'DELETE' });
+      closeModal('edit');
+      msg('Ключ удалён', 'ok');
+      await refreshList();
+    } catch (e) { msg(errText(e), 'err', 'editErr'); }
+  };
+  </script>
+</body>
+</html>

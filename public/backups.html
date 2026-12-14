@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+
+<html lang="ru">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Бэкапы — ACS</title>
+<link href="/assets/theme.css?v=1.8.1.24-lasttest83-otherpages1-b340" rel="stylesheet"/><link rel="stylesheet" href="/assets/theme-light.css?v=1.8.1.24-lasttest83-otherpages1-b340"/><script src="/assets/theme-boot.js?v=1.8.1.24-lasttest83-otherpages1-b340"></script><link href="/assets/shell19.css?v=1.8.1.65-lasttest124-plutomgr1-b388" rel="stylesheet"/>
+<style>
+  .stat-row { display:flex; gap:24px; flex-wrap:wrap; margin-bottom:16px; }
+  .stat { background:var(--surface-2); border:1px solid var(--border); border-radius:9px; padding:10px 14px; min-width:120px; }
+  .stat .v { font-size:20px; font-weight:800; }
+  .stat .l { font-size:11px; color:var(--text-mute); text-transform:uppercase; letter-spacing:.05em; }
+  .bk { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 12px; border:1px solid var(--border); border-radius:9px; margin-bottom:7px; }
+  .bk .nm { font-family:ui-monospace,monospace; font-size:13px; }
+  .bk .meta { font-size:12px; color:var(--text-mute); }
+  .bk-actions { display:flex; gap:6px; }
+  .bk-actions .btn { height:28px; padding:0 10px; font-size:11px; }
+  .hint { font-size:12px; color:var(--text-mute); margin:4px 0 14px; }
+</style>
+</head>
+<body class="ux19" data-acs-active="backups">
+<header class="top-bar" id="topBar" style="display:none"></header>
+<div class="shell"><aside class="side"><div class="brand-row"><a class="brand" href="/dashboard"><span class="brand-mark"><img alt="" src="/assets/mirea-logo.svg"/></span><span><b>ACS</b><small>GROUND STATION</small></span></a></div><nav aria-label="Основная навигация" class="side-nav" id="acsShellNav"></nav><div class="side-foot"><div class="user-card"><span class="user-avatar" id="shellUserAvatar">?</span><span class="user-meta"><span class="user-name" id="shellUserName">—</span><br/><span class="user-role" id="shellUserRole">—</span></span></div><div class="side-actions"><button class="side-action" id="shellLogout">Выйти</button></div></div></aside><main class="shell-main"><div class="page-head"><div><div class="crumb">ДАННЫЕ / БЭКАПЫ</div><h1>Резервные копии базы</h1><div class="page-subtitle">Полные сжатые снимки базы VPS: автоматические ночные копии и ручное создание.</div></div><div class="head-badges"></div></div><div class="page-content"><div class="hint" id="hint" style="display:none">Полные сжатые снимки всей базы VPS. Автоматически — ночью; можно создать и вручную.</div>
+<div id="msg"></div>
+<div class="stat-row" id="stats"></div>
+<div style="margin-bottom:16px;">
+<button class="btn" id="btnCreate">Создать бэкап сейчас</button>
+</div>
+<div class="client-fallback" id="list"><div class="page-state page-state-loading"><div class="page-state-icon">◌</div><div class="page-state-title">Загрузка резервных копий…</div><div class="page-state-text">Если этот экран не изменится, обновите страницу без кеша.</div></div></div>
+</div></main></div>
+<script src="/assets/common.js?v=1.8.1.24-lasttest83-otherpages1-b340"></script><script src="/assets/shell19.js?v=1.8.1.83-lasttest142-fans1-b406"></script><script>(function bootShell(){if(window.ACS&&ACS.getUser&&ACS.getUser()){ACSShell19.render({active:document.body.dataset.acsActive});return;}setTimeout(bootShell,80);})();</script>
+<script src="/assets/backups.js?v=1.8.1.24-lasttest83-otherpages1-b340"></script>
+</body>
+</html>

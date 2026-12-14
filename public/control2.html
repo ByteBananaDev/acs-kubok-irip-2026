@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+
+<html lang="ru">
+<head>
+<meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
+<title>Точное управление · ACS</title>
+<link href="/assets/theme.css?v=1.8.1.24-lasttest83-otherpages1-b340" rel="stylesheet"/><link rel="stylesheet" href="/assets/theme-light.css?v=1.8.1.24-lasttest83-otherpages1-b340"/><script src="/assets/theme-boot.js?v=1.8.1.24-lasttest83-otherpages1-b340"></script><link href="/assets/shell19.css?v=1.8.1.65-lasttest124-plutomgr1-b388" rel="stylesheet"/><link href="/assets/control2-ux19.css?v=1.8.1.24-lasttest83-otherpages1-b340" rel="stylesheet"/>
+</head>
+<body class="ux19" data-acs-active="control">
+<header class="top-bar" id="topBar" style="display:none"></header><div class="shell">
+<aside class="side"><div class="brand-row"><a class="brand" href="/dashboard"><span class="brand-mark"><img alt="" src="/assets/mirea-logo.svg"/></span><span><b>ACS</b><small>GROUND STATION</small></span></a></div><nav aria-label="Основная навигация" class="side-nav" id="acsShellNav"></nav><div class="side-foot"><div class="user-card"><span class="user-avatar" id="shellUserAvatar">?</span><span class="user-meta"><span class="user-name" id="shellUserName">—</span><br/><span class="user-role" id="shellUserRole">—</span></span></div><div class="side-actions"><button class="side-action" id="shellLogout">Выйти</button></div></div></aside>
+<main class="shell-main" id="main">
+<div class="page-head"><div><div class="crumb">ОПЕРАТОР / ТОЧНОЕ УПРАВЛЕНИЕ</div><h1>Точное управление</h1><div class="page-subtitle">Команды идут только через HUB → embedded mover → ПК антенны / СПО СУА; шкаф управления остаётся за границей ACS</div></div><div class="control-toolbar"><button class="btn secondary" id="takeControl">Взять управление</button><button class="btn secondary" id="releaseControl">Освободить</button></div></div>
+<div id="pageMsg"></div><div class="control-statusbar" id="statusbar"></div>
+<div class="precision-grid">
+<div>
+<section class="card">
+<div class="position-grid"><div class="position"><div class="axis">АЗИМУТ</div><div class="dms" id="azDms">—</div><div class="raw" id="azRaw">—</div></div><div class="position"><div class="axis">УГОЛ МЕСТА</div><div class="dms" id="elDms">—</div><div class="raw" id="elRaw">—</div></div></div>
+<button class="btn danger danger-stop" id="stopBtn">STOP · Остановить и подтвердить</button>
+<div class="control-section"><h3>Минутные шаги</h3><div class="step-grid" id="steps"></div></div>
+<div class="control-section"><h3>Короткий JOG</h3><div class="jog-controls"><label>Скорость <select id="jogSpeed"><option>1</option><option>2</option><option>3</option></select> %</label><label>Импульс <select id="jogDuration"><option value="100">100 мс</option><option selected="" value="200">200 мс</option><option value="300">300 мс</option><option value="500">500 мс</option></select></label></div><div class="jog-grid"><button class="btn secondary jog" data-axis="az" data-direction="-1">AZ −</button><button class="btn secondary jog" data-axis="az" data-direction="1">AZ +</button><button class="btn secondary jog" data-axis="el" data-direction="-1">УМ −</button><button class="btn secondary jog" data-axis="el" data-direction="1">УМ +</button></div></div>
+<div class="control-section"><h3>Тестовый джойстик</h3><div class="joystick-wrap"><div class="joystick-pad" id="joystickPad" role="application" aria-label="Тестовый джойстик движения антенны"><div class="joystick-axis joy-up">УМ +</div><div class="joystick-axis joy-down">УМ −</div><div class="joystick-axis joy-left">AZ −</div><div class="joystick-axis joy-right">AZ +</div><div class="joystick-cross"></div><div class="joystick-knob" id="joystickKnob"></div></div><div class="joystick-meta"><b id="joystickState">ЦЕНТР · STOP</b><span>Удерживай и веди мышью/пальцем. Движение идёт короткими JOG-импульсами; отпускание всегда отправляет STOP.</span></div></div></div>
+<div class="control-section"><h3>Точная цель</h3><div class="target-grid"><b>AZ</b><div><label>градусы</label><input id="azDeg" type="number"/></div><div><label>минуты</label><input id="azMin" max="59" min="0" type="number"/></div><div><label>секунды</label><input id="azSec" max="59" min="0" type="number"/></div><b>УМ</b><div><label>градусы</label><input id="elDeg" type="number"/></div><div><label>минуты</label><input id="elMin" max="59" min="0" type="number"/></div><div><label>секунды</label><input id="elSec" max="59" min="0" type="number"/></div></div><div class="target-actions"><button class="btn target" data-target="both">Навести обе оси</button><button class="btn secondary target" data-target="az">Навести AZ</button><button class="btn secondary target" data-target="el">Навести УМ</button></div></div>
+</section>
+</div>
+<aside>
+<section class="card"><h2>Разрешение управления</h2><div class="notice" id="protocolNotice">JOG и точное наведение разрешаются только после подтверждения кодирования направления и разрешения записи для протокола МИРЭА. До этого mover остаётся fail-closed.</div><div class="gate-list" id="gate"></div></section>
+<section class="card"><h2>Текущая операция</h2><div class="operation" id="operation">Операций нет</div></section>
+<section class="card"><h2>Механические границы</h2><div class="gate-list" id="limits"></div></section>
+</aside>
+</div>
+</main>
+</div>
+<script src="/assets/common.js?v=1.8.1.24-lasttest83-otherpages1-b340"></script><script src="/assets/shell19.js?v=1.8.1.83-lasttest142-fans1-b406"></script><script src="/assets/control2.js?v=1.8.1.24-lasttest83-otherpages1-b340"></script>
+</body></html>

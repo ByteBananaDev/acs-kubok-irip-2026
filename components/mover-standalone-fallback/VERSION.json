@@ -1,0 +1,9 @@
+{
+  "version": "1.7.12.5",
+  "component": "mover-fallback",
+  "build": 187,
+  "update_code": "SPACEVIS1",
+  "channel": "stable",
+  "deployment": "disabled-by-default",
+  "protocol_compatibility": "hub-embedded-mover-1"
+}

@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+
+<html lang="ru">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<title>Сервисные ключи · ACS</title>
+<link href="/assets/theme.css?v=1.8.1.24-lasttest83-otherpages1-b340" rel="stylesheet"/><link rel="stylesheet" href="/assets/theme-light.css?v=1.8.1.24-lasttest83-otherpages1-b340"/><script src="/assets/theme-boot.js?v=1.8.1.24-lasttest83-otherpages1-b340"></script><link href="/assets/shell19.css?v=1.8.1.65-lasttest124-plutomgr1-b388" rel="stylesheet"/>
+<style>
+  .toolbar { display:flex; gap:10px; align-items:center; margin-bottom:16px; flex-wrap:wrap; }
+  .toolbar .spacer { flex:1; }
+  .key-row { display:grid; grid-template-columns:1fr 120px 110px 1fr 90px; gap:12px; align-items:center;
+    padding:11px 14px; border-bottom:1px solid var(--border); }
+  .key-row.head { font-size:11px; color:var(--text-mute); text-transform:uppercase; letter-spacing:.06em;
+    font-weight:700; border-bottom:2px solid var(--border); background:var(--bg-soft); }
+  .key-row .kid { font-family:ui-monospace,monospace; font-size:13px; }
+  .lvl { font-weight:700; font-size:11px; padding:3px 8px; border-radius:12px; display:inline-block; }
+  .lvl.SERVICE { background:rgba(74,158,255,.16); color:var(--blue-deep); }
+  .lvl.ROOT_A, .lvl.ROOT_B { background:rgba(245,166,35,.16); color:#9a6a00; }
+  .revoked { opacity:.5; }
+  .badge-rev { font-size:10px; color:var(--red); font-weight:700; }
+  @media (max-width:900px){ .key-row{grid-template-columns:1fr 1fr;} .key-row.head{display:none;} }
+  .modal-bg { position:fixed; inset:0; background:rgba(15,37,69,.5); backdrop-filter:blur(4px); z-index:100;
+    display:none; align-items:flex-start; justify-content:center; padding:40px 16px; overflow-y:auto; }
+  .modal-bg.show{display:flex;}
+  .modal{ background:var(--bg-card); border:1px solid var(--border); border-radius:12px; max-width:540px;
+    width:100%; padding:24px 28px; position:relative; }
+  .modal h2{font-size:20px;font-weight:800;margin-bottom:6px;}
+  .modal-close{position:absolute;top:14px;right:14px;width:30px;height:30px;background:none;border:none;
+    cursor:pointer;color:var(--text-mute);font-size:20px;border-radius:6px;}
+  .hint{font-size:12px;color:var(--text-mute);margin-bottom:14px;line-height:1.5;}
+  .fp-box{background:var(--bg-soft);border:1px solid var(--border);border-radius:8px;padding:10px 12px;
+    font-size:12px;color:var(--text-soft);margin:10px 0;line-height:1.5;}
+  code{font-family:ui-monospace,monospace;background:var(--bg-soft);padding:1px 5px;border-radius:4px;font-size:12px;}
+</style>
+</head>
+<body class="ux19" data-acs-active="keys">
+<header class="top-bar" id="topBar" style="display:none"></header>
+<div class="shell"><aside class="side"><div class="brand-row"><a class="brand" href="/dashboard"><span class="brand-mark"><img alt="" src="/assets/mirea-logo.svg"/></span><span><b>ACS</b><small>GROUND STATION</small></span></a></div><nav aria-label="Основная навигация" class="side-nav" id="acsShellNav"></nav><div class="side-foot"><div class="user-card"><span class="user-avatar" id="shellUserAvatar">?</span><span class="user-meta"><span class="user-name" id="shellUserName">—</span><br/><span class="user-role" id="shellUserRole">—</span></span></div><div class="side-actions"><button class="side-action" id="shellLogout">Выйти</button></div></div></aside><main class="shell-main"><div class="page-head"><div><div class="crumb">СИСТЕМА / СЕРВИСНЫЕ КЛЮЧИ</div><h1>Сервисные ключи</h1><div class="page-subtitle">Реестр USB-ключей обслуживания и проверка на hub, где вставлен носитель.</div></div><div class="head-badges"></div></div><div class="page-content page">
+
+
+<div id="msg"></div>
+<div class="toolbar">
+<button class="btn" id="btnAdd">+ Выдать ключ</button>
+<div class="spacer"></div>
+<span class="mono" id="counter" style="color:var(--text-mute);font-size:12px;"></span>
+</div>
+<div class="card" style="padding:0;">
+<div class="key-row head"><div>key_id / владелец</div><div>уровень</div><div>пара</div><div>права</div><div></div></div>
+<div id="list"></div>
+</div>
+<div class="card" style="margin-top:18px;">
+<h2 style="font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--blue-deep);margin:0 0 10px;">Как это работает</h2>
+<div class="hint" style="margin:0;">
+        Ключ — это <b>пропуск к операции обслуживания</b>, а не замок на стенде. Обычная работа
+        (управление, наблюдения, калибровка Admin) ключей не требует.<br/><br/>
+<b>SERVICE</b> (1 USB + пароль): запись лимитов AZ/EL, PID, скоростей, оффсетов.<br/>
+<b>ROOT A+B</b> (два ключа у <b>двух разных людей</b> + два пароля): смена IP/порта
+        контроллера, управление этим реестром. Это правило «четырёх глаз».<br/><br/>
+        Реестр реплицируется на hub, поэтому проверка работает и без связи с VPS.
+        Отозванный ключ перестаёт действовать после ближайшей синхронизации hub.
+      </div>
+</div>
+</div></main></div>
+<div class="modal-bg" id="bg">
+<div class="modal">
+<button class="modal-close" data-close="">×</button>
+<h2>Выдать сервисный ключ</h2>
+<div class="hint">Запись в реестр. Физическую флешку с <code>ACS_SERVICE_KEY/acs_key.json</code>
+        готовите отдельно; отпечаток носителя получаете на hub (<code>fingerprint</code> ниже).</div>
+<div id="formErr"></div>
+<form id="form">
+<div class="form-row"><label>key_id</label><input id="fId" placeholder="svc-anna-01 / acs-root-a-georgy-01"/></div>
+<div class="form-row"><label>Владелец</label><input id="fOwner" placeholder="Имя человека"/></div>
+<div class="form-row"><label>Уровень</label>
+<select id="fLevel"><option value="SERVICE">SERVICE</option><option value="ROOT_A">ROOT_A</option><option value="ROOT_B">ROOT_B</option></select>
+</div>
+<div class="form-row" id="pairRow" style="display:none;"><label>pair_id (общий для A и B)</label><input id="fPair" placeholder="georgy-kafedra-pair-01"/></div>
+<div class="form-row"><label>Разрешённые hub (через запятую)</label><input id="fHubs" placeholder="hub-01"/></div>
+<div class="form-row"><label>Отпечаток носителя (sha256, с hub)</label><input id="fFp" placeholder="можно оставить пустым на этапе настройки"/></div>
+<div class="form-row"><label>Пароль ключа (мин. 6)</label><input id="fPw" placeholder="пароль, который вводят при вставке" type="text"/></div>
+<div class="form-row"><label>Права (через запятую)</label><input id="fPerms" placeholder="antenna.limits.write, antenna.pid.write"/></div>
+<div style="display:flex;gap:10px;margin-top:16px;">
+<button class="btn" type="submit">Выдать</button>
+<button class="btn secondary" data-close="" type="button">Отмена</button>
+</div>
+</form>
+</div>
+</div>
+<script src="/assets/common.js?v=1.8.1.24-lasttest83-otherpages1-b340"></script><script src="/assets/shell19.js?v=1.8.1.83-lasttest142-fans1-b406"></script><script>(function(){let tries=0;function boot(){tries++;if(window.ACS&&window.ACSShell19&&((ACS.getUser&&ACS.getUser())||tries>12)){ACSShell19.render({active:document.body.dataset.acsActive});return;}setTimeout(boot,80)}boot()})();</script>
+<script>
+  const $ = s => document.querySelector(s);
+  const ERR = { key_id_invalid:'Неверный key_id', owner_required:'Укажите владельца',
+    level_invalid:'Неверный уровень', password_min_6:'Пароль минимум 6 символов',
+    pair_id_required_for_root:'Для ROOT нужен pair_id', key_id_taken:'key_id уже занят',
+    not_found:'Не найдено' };
+  const errText = e => ERR[e?.body?.error] || e?.body?.error || e.message || 'Ошибка';
+  const msg = (t,c,h) => { $('#'+(h||'msg')).innerHTML = t ? '<div class="msg '+c+'">'+t+'</div>' : ''; };
+
+  (async () => {
+    const u = await ACS.loadCurrentUser(); if (!u) return;
+    if (!ACS.hasPermission('keys.manage')) {
+      document.querySelector('main').innerHTML='<div class="msg err">Нужно право <code>keys.manage</code>.</div>'; ACS.renderTopBar(); return;
+    }
+    ACS.renderTopBar();
+    $('#btnAdd').onclick = openModal;
+    document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$('#bg').classList.remove('show'));
+    $('#fLevel').onchange = () => { $('#pairRow').style.display = $('#fLevel').value.startsWith('ROOT') ? 'block':'none'; };
+    $('#form').onsubmit = submit;
+    refresh();
+  })();
+
+  async function refresh() {
+    try {
+      const r = await ACS.api('/api/v1/keys');
+      if (!r.keys.length) { $('#list').innerHTML='<div style="padding:24px;text-align:center;color:var(--text-mute);">ключей пока нет</div>'; $('#counter').textContent=''; return; }
+      $('#list').innerHTML = r.keys.map(k => {
+        const perms = (k.permissions||[]).join(', ') || '<span style="color:var(--text-mute);">—</span>';
+        return '<div class="key-row '+(k.revoked?'revoked':'')+'">'+
+          '<div><div class="kid">'+k.key_id+'</div><div style="font-size:12px;color:var(--text-soft);">'+k.owner+(k.revoked?' <span class="badge-rev">ОТОЗВАН</span>':'')+'</div></div>'+
+          '<div><span class="lvl '+k.level+'">'+k.level+'</span></div>'+
+          '<div style="font-size:12px;color:var(--text-mute);font-family:ui-monospace,monospace;">'+(k.pair_id||'—')+'</div>'+
+          '<div style="font-size:11px;color:var(--text-soft);">'+perms+'</div>'+
+          '<div style="text-align:right;">'+
+            (k.revoked
+              ? '<button class="btn secondary" style="height:26px;padding:0 8px;font-size:11px;" data-unrev="'+k.key_id+'">Вернуть</button>'
+              : '<button class="btn secondary" style="height:26px;padding:0 8px;font-size:11px;" data-rev="'+k.key_id+'">Отозвать</button>')+
+          '</div></div>';
+      }).join('');
+      $('#counter').textContent = r.keys.length+' ключей';
+      $('#list').querySelectorAll('[data-rev]').forEach(b=>b.onclick=()=>revoke(b.dataset.rev,true));
+      $('#list').querySelectorAll('[data-unrev]').forEach(b=>b.onclick=()=>revoke(b.dataset.unrev,false));
+    } catch(e){ msg(errText(e),'err'); }
+  }
+
+  function openModal(){ $('#form').reset(); $('#pairRow').style.display='none'; msg('','','formErr'); $('#bg').classList.add('show'); }
+
+  // Step-up 2FA: on step_up_required, email a code, ask for it, then retry once.
+  async function stepUp(purpose){
+    let start;
+    try { start = await ACS.api('/api/2fa/step-up/start',{method:'POST',body:JSON.stringify({purpose})}); }
+    catch(e){ msg('Не удалось запросить код подтверждения','err','formErr'); return false; }
+    if (start.auto) return true;
+    const where = start.test_mode ? '\n(тест-режим: код см. в логе сервера)' : (start.email_hint ? '\nКод отправлен на '+start.email_hint : '');
+    const code = window.prompt('Операция с ключами требует подтверждения.\nВведите 6-значный код из письма:'+where);
+    if (!code) return false;
+    try {
+      await ACS.api('/api/2fa/step-up/verify',{method:'POST',body:JSON.stringify({challenge_id:start.challenge_id, code:code.trim(), purpose})});
+      return true;
+    } catch(e){
+      msg(e.body?.error==='code_invalid'?'Неверный код':(e.body?.error||'Ошибка подтверждения'),'err','formErr');
+      return false;
+    }
+  }
+
+  // Run an operation; if the server demands step-up, do it and retry once.
+  async function withStepUp(fn){
+    try { return await fn(); }
+    catch(err){
+      if (err.body?.error === 'step_up_required') {
+        const ok = await stepUp(err.body.purpose || 'keys.write');
+        if (ok) return await fn();
+        throw err;
+      }
+      throw err;
+    }
+  }
+
+  async function submit(e){
+    e.preventDefault(); msg('','','formErr');
+    const body = {
+      key_id: $('#fId').value.trim(), owner: $('#fOwner').value.trim(),
+      level: $('#fLevel').value,
+      pair_id: $('#fPair').value.trim() || null,
+      allowed_hubs: $('#fHubs').value.split(',').map(s=>s.trim()).filter(Boolean),
+      fingerprint_hash: $('#fFp').value.trim() || null,
+      password: $('#fPw').value,
+      permissions: $('#fPerms').value.split(',').map(s=>s.trim()).filter(Boolean),
+    };
+    try {
+      await withStepUp(() => ACS.api('/api/v1/keys',{method:'POST',body:JSON.stringify(body)}));
+      $('#bg').classList.remove('show'); msg('Ключ выдан','ok'); refresh();
+    } catch(err){ msg(errText(err),'err','formErr'); }
+  }
+
+  async function revoke(id, on){
+    if (!confirm(on?('Отозвать ключ '+id+'?'):('Вернуть ключ '+id+'?'))) return;
+    try { await withStepUp(() => ACS.api('/api/v1/keys/'+id+'/'+(on?'revoke':'unrevoke'),{method:'POST'})); refresh(); }
+    catch(e){ msg(errText(e),'err'); }
+  }
+  </script>
+</body>
+</html>

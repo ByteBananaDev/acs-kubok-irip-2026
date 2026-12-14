@@ -1,0 +1,200 @@
+{
+  "protocol": "ACS-SPACE-COMPUTE-RUNTIME-1.0",
+  "suite_version": "1.7.12.52",
+  "update_code": "SDRUI1",
+  "build": 236,
+  "component": "space-compute",
+  "platform": "windows-x86_64",
+  "engine_version": "0.4.1",
+  "live_catalog": {
+    "auto_sync_default": true,
+    "source": "ACS VPS cache backed by CelesTrak GP",
+    "query_group": "active",
+    "format": "OMM JSON",
+    "endpoint": "https://celestrak.org/NORAD/elements/gp.php",
+    "minimum_refresh_seconds": 7200,
+    "persistent_cache": "SQLite",
+    "disable_override": "ACS_SPACE_SYNC_GROUPS=none",
+    "transport": "Fleet over WireGuard"
+  },
+  "propagation": "SGP4",
+  "fleet": {
+    "component": "space-compute",
+    "platform": "windows-x86_64",
+    "channel": "stable",
+    "protocol": "ACS-FLEET-1",
+    "status_protocol": "ACS-FLEET-STATUS-1.0",
+    "persistent_launcher": true,
+    "sha256_required": true,
+    "rollback_required": true,
+    "health_gate": "/health"
+  },
+  "version": "1.7.12.52",
+  "clock_sync": {
+    "source": "VPS Fleet HTTP Date",
+    "interval_seconds": 60,
+    "changes_windows_system_clock": false
+  },
+  "rtl_gateway": {
+    "version": "0.6.0",
+    "protocol": "ACS-RTL-GATEWAY-1.0",
+    "enabled_by_default": true,
+    "manual_priority": true,
+    "independent_receivers": true,
+    "receivers": {
+      "rtl_sdr": {
+        "persistent_config": "rtl-gateway.json",
+        "physical_owner": "rtl_tcp",
+        "backend_endpoint": "127.0.0.1:1234",
+        "manual_endpoint": "127.0.0.1:1235",
+        "acs_endpoint": "127.0.0.1:1236",
+        "status_endpoint": "127.0.0.1:1237",
+        "monitor_endpoint": "127.0.0.1:1238",
+        "hub_mirror_endpoint": "10.70.0.3:17355",
+        "hub_bus_output": "10.70.0.3:17365"
+      },
+      "rspdx": {
+        "persistent_config": "sdrplay-gateway.json",
+        "physical_owner": "rsp_tcp",
+        "backend_endpoint": "127.0.0.1:1244",
+        "manual_endpoint": "127.0.0.1:1245",
+        "acs_endpoint": "127.0.0.1:1246",
+        "status_endpoint": "127.0.0.1:1247",
+        "monitor_endpoint": "127.0.0.1:1248",
+        "hub_mirror_endpoint": "10.70.0.3:17356",
+        "hub_bus_output": "10.70.0.3:17366"
+      },
+      "hackrf": {
+        "persistent_config": "hackrf-gateway.json",
+        "physical_owner": "hackrf_transfer (RX only)",
+        "backend_endpoint": "stdout pipe",
+        "manual_endpoint": "127.0.0.1:1255",
+        "acs_endpoint": "127.0.0.1:1256",
+        "status_endpoint": "127.0.0.1:1257",
+        "monitor_endpoint": "127.0.0.1:1258",
+        "hub_mirror_endpoint": "10.70.0.3:17357",
+        "hub_bus_output": "10.70.0.3:17367",
+        "hub_mirror_default": false,
+        "capture_default": false,
+        "rx_only": true
+      },
+      "pluto": {
+        "persistent_config": "pluto-gateway.json",
+        "physical_owner": "iio_readdev (RX only; shared RX1/RX2 capture)",
+        "manual_endpoint": "127.0.0.1:1265",
+        "acs_endpoint": "127.0.0.1:1266",
+        "status_endpoint": "127.0.0.1:1267",
+        "monitor_endpoint": "127.0.0.1:1268",
+        "rx2_link_endpoint": "127.0.0.1:1269",
+        "transport": "network iiod",
+        "rx_only": true
+      },
+      "pluto_rx2": {
+        "persistent_config": "pluto-rx2-gateway.json",
+        "physical_owner": "ACS-PLUTO-LINK-1 from pluto",
+        "manual_endpoint": "127.0.0.1:1275",
+        "acs_endpoint": "127.0.0.1:1276",
+        "status_endpoint": "127.0.0.1:1277",
+        "monitor_endpoint": "127.0.0.1:1278",
+        "shared_tuning_with": "pluto",
+        "rx_only": true
+      }
+    },
+    "hub_mirror": {
+      "enabled_by_default": true,
+      "transport": "outbound-wireguard",
+      "endpoint": "10.70.0.3:17355",
+      "format": "raw-cu8",
+      "fail_open_for_manual": true
+    },
+    "web_control": true,
+    "native_fft": true,
+    "iq_stall_watchdog": true,
+    "manual_endpoint": "127.0.0.1:1235",
+    "spectrum_stream": {
+      "protocol": "ACS-SDR-STREAM-1",
+      "fft_on_space": true,
+      "one_capture_per_receiver": true,
+      "transport": "compute uplink -> relay /api/v1/space/sdr/ws -> VPS /ws/v1/sdr",
+      "browser_frame": "ASF1 binary, u8 bins"
+    },
+    "restart_backoff": {
+      "gateway_ms": [
+        2000,
+        60000
+      ],
+      "backend_ms": [
+        1500,
+        30000
+      ],
+      "missing_runtime_recheck_ms": 30000
+    },
+    "vendor_binaries_shipped": false,
+    "web_retry": true,
+    "missing_runtime_recheck_ms": 30000
+  },
+  "channel": "testing",
+  "space_edge": {
+    "protocol": "ACS-SPACE-EDGE-1.0",
+    "private_relay": "ws://10.70.0.1:40000/internal/space/uplink",
+    "browser_transport": "direct-wss",
+    "authoritative_interval_ms": 1000,
+    "browser_interpolation": true,
+    "main_vps_role": "auth-control-rest-fallback"
+  },
+  "windows_autostart": {
+    "task": "ACS MCS Manager",
+    "trigger": "ONSTART",
+    "run_as": "SYSTEM",
+    "command": "C:\\mcsmanager\\start.bat"
+  },
+  "sdr_receiver_alias_compat": true,
+  "sdr_backend_missing_diagnostic": true,
+  "admin_upload": {
+    "enabled": true,
+    "auth": "HMAC acs-space-admin-upload-v1 + relay bearer",
+    "destination": "C:\\ACS-Space\\installers\\",
+    "max_file_bytes": 209715200,
+    "max_chunk_bytes": 81920,
+    "allowed_extensions": [
+      ".exe",
+      ".msi",
+      ".zip",
+      ".7z",
+      ".cab",
+      ".msix"
+    ],
+    "browser_role": "superadmin",
+    "compute_rpc_allowlist": true,
+    "fix_build": 221
+  },
+  "dualsdr1_b230": true,
+  "sdrruntime1_b231": true,
+  "runtime_setup_helper": {
+    "path": "tools/sdr_runtime_setup.ps1",
+    "downloads_vendor_binaries": false,
+    "stages_operator_provided_runtime": true,
+    "radioconda_names": [
+      "hackrf-0.dll",
+      "libwinpthread-1.dll",
+      "rtl_tcp.exe",
+      "rtlsdr.dll",
+      "libusb-1.0.dll",
+      "iio_readdev.exe",
+      "iio_attr.exe",
+      "iio_info.exe",
+      "libiio.dll"
+    ]
+  },
+  "hackrfradioconda1_b232": true,
+  "sdrcontrolui1_b233": true,
+  "pluto": {
+    "enabled": true,
+    "rx_only": true,
+    "transport": "network_iiod",
+    "default_iiod_port": 30431,
+    "primary_receiver": "pluto",
+    "secondary_receiver": "pluto_rx2",
+    "shared_capture": true
+  }
+}

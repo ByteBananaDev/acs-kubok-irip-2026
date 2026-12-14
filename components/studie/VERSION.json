@@ -1,0 +1,12 @@
+{
+  "component": "studie",
+  "version": "0.4.0",
+  "update_code": "STUDIE5",
+  "build": 309,
+  "channel": "testing",
+  "content_schema": "acs-studie-course-1",
+  "db_schema": 3,
+  "acs_min_version": "1.8.0.0",
+  "acs_sso_protocol": "ACS-STUDIE-SSO-1"
+}
+

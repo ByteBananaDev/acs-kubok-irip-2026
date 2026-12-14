@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+
+<html lang="ru">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<title>Скрипты · ACS</title>
+<link href="/assets/theme.css?v=1.8.1.24-lasttest83-otherpages1-b340" rel="stylesheet"/><link rel="stylesheet" href="/assets/theme-light.css?v=1.8.1.24-lasttest83-otherpages1-b340"/><script src="/assets/theme-boot.js?v=1.8.1.24-lasttest83-otherpages1-b340"></script><link href="/assets/shell19.css?v=1.8.1.65-lasttest124-plutomgr1-b388" rel="stylesheet"/>
+<style>
+  .wrap{display:grid;grid-template-columns:260px 1fr;gap:16px;}
+  @media(max-width:850px){.wrap{grid-template-columns:1fr;}}
+  .list{background:var(--bg-card);border:1px solid var(--border);border-radius:10px;overflow:hidden;}
+  .list-item{padding:11px 14px;border-bottom:1px solid var(--border);cursor:pointer;}
+  .list-item:hover{background:var(--bg-soft);}
+  .list-item.active{background:var(--blue-soft);border-left:3px solid var(--blue);}
+  .list-item .nm{font-weight:600;font-size:14px;}
+  .list-item .meta{font-size:11px;color:var(--text-mute);margin-top:2px;}
+  .list-item .off{color:var(--text-mute);}
+  .editor{background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:16px;}
+  .editor input.name{font-size:16px;font-weight:600;width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:7px;background:var(--bg);color:var(--text);margin-bottom:8px;}
+  .editor textarea.desc{width:100%;padding:7px 10px;border:1px solid var(--border);border-radius:7px;background:var(--bg);color:var(--text-soft);font-size:12px;resize:vertical;min-height:38px;margin-bottom:10px;}
+  .code{width:100%;min-height:340px;font-family:ui-monospace,monospace;font-size:13px;line-height:1.5;padding:12px;border:1px solid var(--border);border-radius:8px;background:#0d1828;color:#d6e6f5;resize:vertical;tab-size:4;}
+  .toolbar{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap;}
+  .spacer{flex:1;}
+  .api-help{background:var(--bg-soft);border:1px solid var(--border);border-radius:8px;padding:11px 13px;margin-top:12px;font-size:12px;line-height:1.7;color:var(--text-soft);}
+  .api-help code{font-family:ui-monospace,monospace;background:var(--bg-card);padding:1px 5px;border-radius:4px;color:var(--blue-deep);font-size:11px;}
+  .versions{margin-top:12px;font-size:12px;}
+  .versions select{padding:6px 9px;border:1px solid var(--border);border-radius:6px;background:var(--bg);color:var(--text);}
+  .badge{font-size:10px;padding:2px 7px;border-radius:10px;background:var(--bg-soft);color:var(--text-mute);}
+  .compute-box{margin:10px 0 12px;padding:12px;border:1px solid var(--ux-border);border-radius:10px;background:var(--ux-panel2)}
+  .compute-box-title{display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:12px;font-weight:800;color:var(--ux-text)}
+  .compute-grid{display:grid;grid-template-columns:repeat(4,minmax(110px,1fr));gap:9px}
+  .compute-field{display:grid;gap:5px}.compute-field label{font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:var(--ux-dim)}.compute-field input,.compute-field select{width:100%;height:36px}
+  .compute-field.wide{grid-column:span 2}@media(max-width:900px){.compute-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.compute-grid{grid-template-columns:1fr}.compute-field.wide{grid-column:auto}}
+</style>
+</head>
+<body class="ux19" data-acs-active="scripts">
+<header class="top-bar" id="topBar" style="display:none"></header>
+<div class="shell"><aside class="side"><div class="brand-row"><a class="brand" href="/dashboard"><span class="brand-mark"><img alt="" src="/assets/mirea-logo.svg"/></span><span><b>ACS</b><small>GROUND STATION</small></span></a></div><nav aria-label="Основная навигация" class="side-nav" id="acsShellNav"></nav><div class="side-foot"><div class="user-card"><span class="user-avatar" id="shellUserAvatar">?</span><span class="user-meta"><span class="user-name" id="shellUserName">—</span><br/><span class="user-role" id="shellUserRole">—</span></span></div><div class="side-actions"><button class="side-action" id="shellLogout">Выйти</button></div></div></aside><main class="shell-main"><div class="page-head"><div><div class="crumb">АВТОМАТИЗАЦИЯ / СКРИПТЫ</div><h1>Скрипты наблюдений</h1><div class="page-subtitle">Сценарии для расписания и автономного режима в безопасной песочнице.</div></div><div class="head-badges"></div></div><div class="page-content page">
+
+
+<div id="msg"></div>
+<div class="wrap">
+<div>
+<button class="btn" id="btnNew" style="width:100%;margin-bottom:10px;">+ Новый скрипт</button>
+<div class="list" id="list"></div>
+</div>
+<div class="editor" id="editor" style="display:none;">
+<input class="name" id="eName" placeholder="Название скрипта"/>
+<div style="display:flex; gap:8px; align-items:center; margin-bottom:8px; flex-wrap:wrap;">
+<select id="eLang" style="height:32px; padding:0 8px; border:1px solid var(--border); border-radius:7px; background:var(--bg); color:var(--text); font-size:13px;">
+<option value="python">Python</option>
+<option value="c">C</option>
+</select>
+<label class="btn secondary" style="height:30px; padding:0 12px; font-size:12px; cursor:pointer; display:inline-flex; align-items:center;">
+            ⬆ Загрузить файл<input accept=".py,.c,.txt" id="eFile" style="display:none;" type="file"/>
+</label>
+<span style="font-size:11px; color:var(--text-mute);">Python/C в Docker sandbox: локально на VPS или на удалённом GPU/CPU worker</span>
+</div>
+<section class="compute-box"><div class="compute-box-title"><span>Ресурсы запуска</span><span id="sandboxState" class="badge">compute: ?</span></div><div class="compute-grid">
+<div class="compute-field"><label for="rCpu">CPU cores</label><input id="rCpu" type="number" min="0.1" step="0.1" value="1"></div>
+<div class="compute-field"><label for="rMem">RAM, MB</label><input id="rMem" type="number" min="64" step="64" value="512"></div>
+<div class="compute-field"><label for="rGpu">GPU</label><input id="rGpu" type="number" min="0" step="1" value="0"></div>
+<div class="compute-field"><label for="rVram">VRAM, MB</label><input id="rVram" type="number" min="0" step="256" value="0"></div>
+<div class="compute-field"><label for="rTimeout">Timeout, sec</label><input id="rTimeout" type="number" min="1" step="10" value="300"></div>
+<div class="compute-field wide"><label for="rTarget">Где считать</label><select id="rTarget"><option value="auto">AUTO</option><option value="local">VPS local</option><option value="remote">любой remote worker</option></select></div>
+<div class="compute-field"><label for="rDatasets">Dataset IDs</label><input id="rDatasets" placeholder="12,15" title="Необязательно: ID файлов из каталога Datasets"></div>
+</div>
+<div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border)">
+<div class="compute-box-title"><span>Поток и данные результата</span><span class="badge">DATAFABRIC1</span></div>
+<div class="compute-grid">
+<div class="compute-field"><label for="eInputMode">Вход</label><select id="eInputMode"><option value="datasets">datasets</option><option value="stream">live stream</option><option value="both">stream + datasets</option><option value="none">без входных данных</option></select></div>
+<div class="compute-field wide"><label for="eStream">Live stream</label><select id="eStream"><option value="">— не выбран —</option></select></div>
+<div class="compute-field wide"><label for="eProject">Проект результата</label><select id="eProject"><option value="">— без проекта —</option></select></div>
+<div class="compute-field"><label for="eVisibility">Данные</label><select id="eVisibility"><option value="private">личные</option><option value="shared">общие по ACL</option></select></div>
+<div class="compute-field"><label for="eOutputKind">Тип результата</label><input id="eOutputKind" placeholder="spectrum / report / processed-iq"></div>
+<div class="compute-field"><label for="eExportTarget">Куда результат</label><select id="eExportTarget"><option value="registry">Data Registry</option><option value="hub">HUB</option><option value="vps">VPS</option><option value="none">не регистрировать</option></select></div>
+<div class="compute-field wide"><label><input id="eRegisterOutputs" type="checkbox" checked> регистрировать выходные файлы в разделе «Данные»</label></div>
+</div>
+</div>
+</section>
+<textarea class="desc" id="eDesc" placeholder="Описание (необязательно)"></textarea>
+<textarea class="code" id="eCode" placeholder="# код сценария наблюдения" spellcheck="false"></textarea>
+<div id="editErr"></div>
+<div class="toolbar">
+<button class="btn" id="btnSave">Сохранить</button>
+<button class="btn" id="btnRun" style="background:var(--green,#2e9e5a);">▶ Запустить</button>
+<label style="font-size:12px;display:flex;align-items:center;gap:6px;"><input id="eEnabled" type="checkbox"/> включён</label>
+<span class="badge" id="ownerBadge"></span>
+<div class="spacer"></div>
+<div class="versions" id="versionsBox"></div>
+<button class="btn secondary" id="btnDelete">Удалить</button>
+</div>
+<div id="runPanel" style="display:none; margin-top:12px;">
+<div style="display:flex; align-items:center; gap:10px; margin-bottom:6px;">
+<b style="font-size:13px;">Вывод</b>
+<span id="runStatus" style="font-size:12px;"></span>
+</div>
+<pre id="runOut" style="background:#0b0f14; color:#cfe3f5; border:1px solid var(--border); border-radius:8px; padding:12px; font-size:12.5px; max-height:360px; overflow:auto; white-space:pre-wrap; word-break:break-word; margin:0;"></pre>
+</div>
+<div class="api-help">
+<b>Compute sandbox</b>: Python/C запускается в одноразовом Docker-контейнере на VPS или зарегистрированном remote worker.<br/>
+<code>/data/data.sqlite</code> — sanitized read-only snapshot ACS · <code>/data/datasets</code> — выбранные datasets read-only · <code>/output</code> — artifacts, которые remote worker возвращает на VPS.<br/>
+<span style="color:var(--text-mute);">Сеть контейнера отключена. Исходники VPS, настоящая ACS DB и Docker socket в контейнер не передаются. GPU выдаётся только при запросе и наличии NVIDIA runtime.</span>
+</div>
+</div>
+</div>
+</div></main></div>
+<script src="/assets/common.js?v=1.8.1.24-lasttest83-otherpages1-b340"></script><script src="/assets/shell19.js?v=1.8.1.83-lasttest142-fans1-b406"></script><script>(function(){let tries=0;function boot(){tries++;if(window.ACS&&window.ACSShell19&&((ACS.getUser&&ACS.getUser())||tries>12)){ACSShell19.render({active:document.body.dataset.acsActive});return;}setTimeout(boot,80)}boot()})();</script>
+<script>
+  const $=s=>document.querySelector(s);
+  let me=null, current=null, scripts=[], canSeeAll=false, streamSources=[], dataProjects=[], currentDataSettings=null;
+  const ERR={name_required:'Укажите название',unsafe_code:'Код содержит запрещённые конструкции',
+    forbidden_not_author:'Править может только автор или старший админ',not_found:'Не найдено',forbidden:'Нет доступа'};
+  const errText=e=>{ if(e?.body?.forbidden) return ERR[e.body.error]+': '+e.body.forbidden.join(', '); return ERR[e?.body?.error]||e?.body?.error||e.message||'Ошибка'; };
+  const msg=(t,c,h)=>{$('#'+(h||'msg')).innerHTML=t?'<div class="msg '+c+'">'+t+'</div>':'';};
+
+  (async()=>{
+    me=await ACS.loadCurrentUser(); if(!me)return;
+    if(!ACS.hasPermission('scripts.manage')){document.querySelector('main').innerHTML='<div class="msg err">Нужно право <code>scripts.manage</code>.</div>';ACS.renderTopBar();return;}
+    ACS.renderTopBar();
+    $('#btnNew').onclick=newScript;
+    $('#btnSave').onclick=save;
+    $('#btnDelete').onclick=del;
+    $('#btnRun').onclick=runScript;
+    if(!ACS.hasPermission('compute.sandbox.run')){$('#btnRun').disabled=true;$('#btnRun').title='Нужно право compute.sandbox.run';}
+    $('#eFile').addEventListener('change',onFile);
+    // Tab inserts spaces in code editor
+    $('#eCode').addEventListener('keydown',e=>{if(e.key==='Tab'){e.preventDefault();const s=e.target.selectionStart;e.target.value=e.target.value.slice(0,s)+'    '+e.target.value.slice(e.target.selectionEnd);e.target.selectionStart=e.target.selectionEnd=s+4;}});
+    await loadDataFabricRefs();
+    load();
+    loadComputeState();
+  })();
+
+
+  async function loadDataFabricRefs(){
+    try{
+      const [sr,pr]=await Promise.all([ACS.api('/api/v1/data/streams'),ACS.api('/api/v1/data/projects')]);
+      streamSources=Array.isArray(sr.streams)?sr.streams:[];
+      dataProjects=Array.isArray(pr.projects)?pr.projects:[];
+    }catch(_){streamSources=[];dataProjects=[];}
+    const ss=$('#eStream'),ps=$('#eProject');
+    if(ss)ss.innerHTML='<option value="">— не выбран —</option>'+streamSources.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name||x.id)+'</option>').join('');
+    if(ps)ps.innerHTML='<option value="">— без проекта —</option>'+dataProjects.map(x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>').join('');
+  }
+
+  function applyDataSettings(ds){
+    currentDataSettings=ds||{input_mode:'datasets',stream_id:null,project_id:null,visibility:'private',output_kind:null,export_target:'registry',register_outputs:true};
+    $('#eInputMode').value=currentDataSettings.input_mode||'datasets';
+    $('#eStream').value=currentDataSettings.stream_id||'';
+    $('#eProject').value=currentDataSettings.project_id==null?'':String(currentDataSettings.project_id);
+    $('#eVisibility').value=currentDataSettings.visibility||'private';
+    $('#eOutputKind').value=currentDataSettings.output_kind||'';
+    $('#eExportTarget').value=currentDataSettings.export_target||'registry';
+    $('#eRegisterOutputs').checked=currentDataSettings.register_outputs!==false;
+  }
+
+  function dataSettingsBody(){
+    return {
+      input_mode:$('#eInputMode').value,
+      stream_id:$('#eStream').value||null,
+      project_id:$('#eProject').value?Number($('#eProject').value):null,
+      visibility:$('#eVisibility').value,
+      output_kind:$('#eOutputKind').value.trim()||null,
+      export_target:$('#eExportTarget').value,
+      register_outputs:$('#eRegisterOutputs').checked,
+      config:{}
+    };
+  }
+
+  async function loadComputeState(){
+    const x=$('#sandboxState'), sel=$('#rTarget'); let parts=[];
+    try{const r=await ACS.api('/api/v1/compute/sandbox');const gpu=r.resources?.gpu;parts.push('VPS '+r.status+(gpu?.available?' GPU'+gpu.count:''));}catch(e){parts.push('VPS off');}
+    try{const r=await ACS.api('/api/v1/compute/workers');const online=(r.workers||[]).filter(w=>w.online);parts.push('remote '+online.length);
+      for(const w of online){const o=document.createElement('option');o.value=w.id;o.textContent=w.name+' ('+w.id+')';sel.appendChild(o);}
+    }catch(e){parts.push('remote ?');}
+    if(x)x.textContent='compute: '+parts.join(' · ');
+  }
+
+  async function load(){
+    try{const r=await ACS.api('/api/v1/scripts');scripts=r.scripts;canSeeAll=r.can_see_all;renderList();}
+    catch(e){msg(errText(e),'err');}
+  }
+  function renderList(){
+    if(!scripts.length){$('#list').innerHTML='<div style="padding:18px;text-align:center;color:var(--text-mute);font-size:13px;">скриптов нет</div>';return;}
+    $('#list').innerHTML=scripts.map(s=>
+      '<div class="list-item '+(current&&current.id===s.id?'active':'')+'" data-id="'+s.id+'">'+
+      '<div class="nm '+(s.enabled?'':'off')+'">'+esc(s.name)+(s.enabled?'':' <span class="badge">выкл</span>')+'</div>'+
+      '<div class="meta">'+(s.owner_name||'—')+' · '+new Date(s.updated_at*1000).toLocaleDateString('ru-RU')+'</div></div>'
+    ).join('');
+    $('#list').querySelectorAll('.list-item').forEach(el=>el.onclick=()=>open(+el.dataset.id));
+  }
+  function esc(s){return (s||'').replace(/</g,'&lt;');}
+
+  async function open(id){
+    try{const r=await ACS.api('/api/v1/scripts/'+id);current=r.script;
+      $('#editor').style.display='block';
+      $('#eName').value=current.name;$('#eDesc').value=current.description||'';$('#eCode').value=current.code||'';
+      $('#eLang').value=current.language||'python';
+      $('#eEnabled').checked=!!current.enabled;
+      $('#runPanel').style.display='none';
+      $('#ownerBadge').textContent='автор: '+(scripts.find(s=>s.id===id)?.owner_name||'—');
+      applyDataSettings(r.data_settings);
+      renderVersions(r.versions);renderList();msg('','','editErr');
+    }catch(e){msg(errText(e),'err');}
+  }
+  function renderVersions(vs){
+    if(!vs||!vs.length){$('#versionsBox').innerHTML='';return;}
+    $('#versionsBox').innerHTML='версия: <select id="verSel">'+vs.map(v=>'<option value="'+v.version+'">v'+v.version+' · '+new Date(v.created_at*1000).toLocaleString('ru-RU')+'</option>').join('')+'</select>';
+    $('#verSel').onchange=async e=>{const v=e.target.value;try{const r=await ACS.api('/api/v1/scripts/'+current.id+'/versions/'+v);$('#eCode').value=r.code;msg('Загружена версия v'+v+' (сохраните, чтобы применить)','ok','editErr');}catch(err){msg(errText(err),'err','editErr');}};
+  }
+
+  function newScript(){current=null;$('#editor').style.display='block';
+    $('#eName').value='';$('#eDesc').value='';$('#eLang').value='python';
+    $('#eCode').value='# Доступ к данным: read-only SQLite "data.sqlite" (вся история, без секретов)\nimport sqlite3\ndb = sqlite3.connect("file:/data/data.sqlite?mode=ro", uri=True)\nfor r in db.execute("SELECT id, device_type, name FROM devices"):\n    print(r)\n';
+    $('#runPanel').style.display='none';
+    applyDataSettings(null);
+    $('#eEnabled').checked=true;$('#ownerBadge').textContent='новый';$('#versionsBox').innerHTML='';
+    renderList();msg('','','editErr');}
+
+  async function save(){
+    msg('','','editErr');
+    const body={name:$('#eName').value.trim(),description:$('#eDesc').value,code:$('#eCode').value,language:$('#eLang').value,enabled:$('#eEnabled').checked};
+    try{
+      if(current){await ACS.api('/api/v1/scripts/'+current.id,{method:'PATCH',body:JSON.stringify(body)});}
+      else{const r=await ACS.api('/api/v1/scripts',{method:'POST',body:JSON.stringify(body)});current=r.script;}
+      await ACS.api('/api/v1/scripts/'+current.id+'/data-settings',{method:'PUT',body:JSON.stringify(dataSettingsBody())});
+      msg('Сохранено','ok','editErr');await load();if(current)open(current.id);
+    }catch(e){msg(errText(e),'err','editErr');}
+  }
+  async function del(){
+    if(!current){$('#editor').style.display='none';return;}
+    if(!confirm('Удалить скрипт «'+current.name+'»?'))return;
+    try{await ACS.api('/api/v1/scripts/'+current.id,{method:'DELETE'});current=null;$('#editor').style.display='none';load();}
+    catch(e){msg(errText(e),'err','editErr');}
+  }
+
+  let _pollTimer=null;
+  async function runScript(){
+    if(!current){msg('Сначала сохраните скрипт','err','editErr');return;}
+    if(_pollTimer){clearInterval(_pollTimer);_pollTimer=null;}
+    $('#runPanel').style.display='block';
+    $('#runStatus').innerHTML='<span style="color:#d9a441;">выполняется…</span>';
+    $('#runOut').textContent='';
+    try{
+      const resources={cpu_cores:+$('#rCpu').value,memory_mb:+$('#rMem').value,gpu_count:+$('#rGpu').value,gpu_memory_mb:+$('#rVram').value,timeout_sec:+$('#rTimeout').value};
+      const target=$('#rTarget').value;
+      const dataset_ids=$('#rDatasets').value.split(',').map(x=>+x.trim()).filter(Number.isFinite);
+      const r=await ACS.api('/api/v1/scripts/'+current.id+'/run',{method:'POST',body:JSON.stringify({resources,target,dataset_ids})});
+      const runId=r.run_id;
+      _pollTimer=setInterval(async()=>{
+        try{
+          const rr=await ACS.api('/api/v1/scripts/runs/'+runId);
+          const run=rr.run;
+          if(['preparing','queued','assigned','running','uploading','worker_lost'].includes(run.status)){ $('#runStatus').textContent=run.status+(run.compute_target?' · '+run.compute_target:''); return; }
+          clearInterval(_pollTimer);_pollTimer=null;
+          const okColors={ok:'#2e9e5a',failed:'#d65a5a',timeout:'#d9a441',compile_error:'#d65a5a',error:'#d65a5a'};
+          const lbl={ok:'успешно',failed:'ошибка выполнения',timeout:'таймаут',compile_error:'ошибка компиляции',error:'ошибка'}[run.status]||run.status;
+          $('#runStatus').innerHTML='<span style="color:'+(okColors[run.status]||'#888')+';">'+lbl+'</span>'+
+            ' · код '+run.exit_code+' · '+(run.duration_ms||0)+' мс · '+(run.cpu_cores||'?')+' CPU / '+(run.memory_mb||'?')+' MB'+((run.gpu_count||0)?' / GPU '+run.gpu_count:'');
+          let out=(run.stdout||'');
+          if(run.stderr&&run.stderr.trim())out+=(out?'\n':'')+'── stderr ──\n'+run.stderr;
+          const arts=rr.compute_job?.artifacts||[];
+          if(arts.length) out+=(out?'\n\n':'')+'── artifacts ──\n'+arts.filter(a=>a.committed).map(a=>a.name+' · '+a.size+' bytes · /api/v1/compute/jobs/'+rr.compute_job.id+'/artifacts/'+encodeURIComponent(a.name)).join('\n');
+          $('#runOut').textContent=out||'(пустой вывод)';
+        }catch(e){clearInterval(_pollTimer);_pollTimer=null;$('#runStatus').textContent='ошибка опроса';}
+      },1000);
+    }catch(e){
+      const er=e?.body;
+      if(er?.error==='forbidden')$('#runStatus').innerHTML='<span style="color:#d65a5a;">нет права compute.sandbox.run</span>';
+      else $('#runStatus').innerHTML='<span style="color:#d65a5a;">'+errText(e)+'</span>';
+    }
+  }
+
+  function onFile(e){
+    const f=e.target.files[0]; if(!f) return;
+    const rd=new FileReader();
+    rd.onload=()=>{
+      $('#eCode').value=rd.result;
+      if(!$('#eName').value.trim()) $('#eName').value=f.name.replace(/\.(py|c|txt)$/i,'');
+      if(/\.c$/i.test(f.name)) $('#eLang').value='c';
+      else if(/\.py$/i.test(f.name)) $('#eLang').value='python';
+      msg('Файл загружен: '+f.name+' — нажмите «Сохранить»','ok','editErr');
+    };
+    rd.readAsText(f);
+    e.target.value='';
+  }
+  </script>
+</body>
+</html>

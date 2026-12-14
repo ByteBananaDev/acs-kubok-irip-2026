@@ -1,0 +1,259 @@
+.meteor-page{display:grid;gap:14px}
+.meteor-head-actions{display:flex;gap:8px;align-items:center}
+.meteor-status-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.status-card,.meteor-note,.meteor-toolbar,.meteor-card,.meteor-loading,.meteor-legend{border:1px solid rgba(124,163,205,.2);background:rgba(7,18,32,.72);border-radius:14px}
+.status-card{padding:13px 14px;min-height:94px;display:flex;flex-direction:column;gap:5px}
+.status-card>span{font-size:9px;font-weight:800;letter-spacing:.13em;color:#708aa8}
+.status-card strong{font-size:15px;color:#edf6ff}
+.status-card small{font-size:11px;color:#8ea4bd;line-height:1.35}
+.meteor-note{padding:12px 14px;display:flex;gap:14px;align-items:flex-start}
+.meteor-note strong{white-space:nowrap;color:#d8eaff}
+.meteor-note span{font-size:12px;color:#8ea4bd;line-height:1.45}
+.meteor-toolbar{padding:10px 12px;display:flex;gap:14px;align-items:end;flex-wrap:wrap}
+.meteor-toolbar label{font-size:10px;color:#7f95ad;font-weight:700;text-transform:uppercase;letter-spacing:.07em}
+.meteor-toolbar select{display:block;margin-top:5px;min-width:130px}
+.meteor-toolbar>span{margin-left:auto;color:#6f849c;font:10px ui-monospace,monospace}
+.meteor-satellites{display:grid;gap:12px}
+.meteor-card{padding:15px}
+.meteor-card-head{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;margin-bottom:12px}
+.meteor-title h2{font-size:18px;margin:0 0 4px}
+.meteor-title small{color:#7890aa;font:10px ui-monospace,monospace}
+.meteor-rule{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.pill{border:1px solid #304761;border-radius:999px;padding:5px 8px;font-size:10px;color:#a6b9cc;background:#0a1828}
+.pill.on{border-color:rgba(70,210,144,.42);color:#75e6ab}
+.pill.off{color:#8496aa}
+.pass-list{display:grid;gap:7px}
+.pass-row{display:grid;grid-template-columns:112px 150px 130px minmax(140px,1fr) 110px;gap:10px;align-items:center;padding:9px 10px;border:1px solid #1d3148;border-radius:10px;background:#081521}
+.pass-row strong{font-size:12px}.pass-row small{font-size:10px;color:#7e93aa}
+.pass-state{font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.pass-row.good .pass-state{color:#6fe4a5}.pass-row.low .pass-state{color:#e8b25f}.pass-row.active{border-color:rgba(71,172,255,.62);box-shadow:0 0 0 1px rgba(71,172,255,.12) inset}
+.pass-row.active .pass-state{color:#69bdff}
+.pass-window{font:10px ui-monospace,monospace;color:#a8bfd6}
+.pass-countdown{font:11px ui-monospace,monospace;color:#d6e8fb}
+.meteor-card-actions{display:flex;justify-content:flex-end;margin-top:10px}
+.meteor-card-actions a{font-size:11px;color:#68baff;text-decoration:none}
+.meteor-loading{padding:25px;text-align:center;color:#849bb4}
+.meteor-error{padding:12px;border:1px solid rgba(255,91,111,.45);background:rgba(95,19,31,.32);border-radius:12px;color:#ff98a7}
+.meteor-legend{padding:10px 12px;display:flex;gap:18px;flex-wrap:wrap;color:#8399b0;font-size:10px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}.dot.good{background:#62da9c}.dot.low{background:#e4aa55}.dot.active{background:#5eb9ff}
+@media(max-width:1100px){.meteor-status-grid{grid-template-columns:1fr 1fr}.pass-row{grid-template-columns:100px 1fr 110px}.pass-window,.pass-countdown{grid-column:auto}.pass-row>:nth-child(4){grid-column:1/3}}
+@media(max-width:700px){.meteor-status-grid{grid-template-columns:1fr}.meteor-note{flex-direction:column;gap:5px}.pass-row{grid-template-columns:1fr 1fr}.pass-row>:nth-child(4){grid-column:1/-1}.meteor-card-head{flex-direction:column}.meteor-rule{justify-content:flex-start}}
+
+.meteor-status-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+.meteor-history{display:grid;gap:10px}
+.section-title{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.section-title h2{margin:0 0 4px;font-size:16px}
+.section-title p{margin:0;color:#7f95ad;font-size:11px}
+.meteor-rule-editor{margin-top:12px;border-top:1px solid rgba(124,163,205,.16);padding-top:10px}
+.meteor-rule-editor summary{cursor:pointer;color:#9fc8ef;font-size:11px;font-weight:700}
+.rule-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:10px}
+.rule-grid label{display:grid;gap:5px;font-size:10px;color:#7f95ad}
+.rule-grid input,.rule-grid select{width:100%}
+.rule-check{display:flex!important;align-items:center;gap:8px;padding-top:18px}
+.rule-check input{width:auto}
+.meteor-card-actions.left{justify-content:flex-start;align-items:center;gap:8px}
+.rule-help{font-size:10px;color:#6f849c}
+.btn.danger,.pill.bad{border-color:rgba(255,92,112,.45);color:#ff8ea0}
+.pill.active{border-color:rgba(94,185,255,.52);color:#6fc0ff}
+.meteor-jobs{display:grid;gap:8px}
+.meteor-job{border:1px solid rgba(124,163,205,.2);background:rgba(7,18,32,.72);border-radius:12px;padding:11px}
+.meteor-job.active{border-color:rgba(94,185,255,.45)}
+.job-main{display:grid;grid-template-columns:minmax(160px,1.4fr) 120px 120px 180px auto;gap:12px;align-items:center}
+.job-main>div{display:grid;gap:3px}
+.job-main small{font-size:10px;color:#7d93aa}
+.job-error{margin-top:8px;padding:7px 9px;border-radius:8px;background:rgba(106,25,39,.25);color:#ff9aab;font:10px ui-monospace,monospace}
+.job-actions{justify-items:end}
+.job-images{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.job-images a{display:block;border:1px solid #263b53;border-radius:8px;overflow:hidden;background:#050d17}
+.job-images img{display:block;width:150px;height:100px;object-fit:cover}
+@media(max-width:1250px){
+  .meteor-status-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .rule-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .job-main{grid-template-columns:1fr 110px 110px}
+  .job-main>:nth-child(4),.job-main>:nth-child(5){grid-column:auto}
+}
+@media(max-width:760px){
+  .meteor-status-grid{grid-template-columns:1fr}
+  .rule-grid{grid-template-columns:1fr}
+  .job-main{grid-template-columns:1fr 1fr}
+  .job-main>:first-child{grid-column:1/-1}
+  .job-images img{width:120px;height:80px}
+}
+
+/* B237 */
+.history-actions{display:flex;gap:8px;align-items:center}
+.job-images .job-more{display:flex;align-items:center;justify-content:center;width:110px;font-size:11px;color:#68baff;text-decoration:none;border:1px dashed #2a4260;border-radius:8px}
+
+/* B238: recording plan + readiness */
+.meteor-readiness{padding:11px 14px;border-radius:12px;font-size:12px;line-height:1.45}
+.meteor-readiness[hidden]{display:none}
+.meteor-readiness.bad{border:1px solid rgba(255,91,111,.45);background:rgba(95,19,31,.32);color:#ffb3bd}
+.meteor-readiness ul{margin:6px 0 0;padding-left:18px}
+.meteor-plan{border:1px solid rgba(124,163,205,.2);background:rgba(7,18,32,.72);border-radius:14px;padding:13px 14px}
+.meteor-plan h2{font-size:15px;margin:0 0 3px}.meteor-plan p{margin:0 0 10px;font-size:11px;color:#8ea4bd}
+.meteor-plan-list{display:grid;gap:6px}
+.plan-row{display:grid;grid-template-columns:170px minmax(140px,1fr) 70px minmax(150px,1fr) 150px;gap:10px;align-items:center;padding:8px 10px;border:1px solid #1d3148;border-radius:10px;background:#081521}
+.plan-row.head{background:transparent;border-color:transparent;padding-top:0;padding-bottom:0;font-size:9px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#708aa8}
+.plan-row b{display:block;font-size:12px;color:#e3effc}.plan-row small{display:block;font-size:10px;color:#7e93aa}
+.plan-row.good .plan-state b{color:#6fe4a5}.plan-row.bad .plan-state b{color:#ff8f9e}.plan-row.active{border-color:rgba(71,172,255,.62)}.plan-row.active .plan-state b{color:#69bdff}
+@media(max-width:900px){.plan-row{grid-template-columns:1fr 1fr}.plan-row.head{display:none}}
+
+/* B278: pass downloads */
+.job-downloads{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 2px}
+.job-downloads .btn.small{padding:5px 10px;font-size:12px;text-decoration:none}
+
+/* B305: plain badge for passes without pictures (replaces the B279 stamps) */
+.pill.job-verdict{margin-left:4px;cursor:help}
+
+
+/* B326: one collapsible pass card with both Meteor radio paths */
+.meteor-pass-group{border:1px solid rgba(124,163,205,.24);background:rgba(7,18,32,.78);border-radius:13px;overflow:hidden}
+.meteor-pass-group.active{border-color:rgba(94,185,255,.48)}
+.meteor-pass-summary{display:grid;grid-template-columns:minmax(160px,1fr) minmax(330px,1.6fr) 150px auto;gap:16px;align-items:center;cursor:pointer;padding:15px;list-style:none}
+.meteor-pass-summary::-webkit-details-marker{display:none}
+.meteor-pass-summary::marker{content:''}
+.meteor-pass-summary:hover{background:rgba(35,65,99,.18)}
+.meteor-pass-identity{display:grid;gap:5px;min-width:0}
+.meteor-pass-identity strong{font-size:14px;color:#eef7ff}
+.meteor-pass-identity small{font-size:10px;color:#8099b4}
+.meteor-pass-identity .meteor-track-state{font-size:10px}
+.meteor-pass-frequencies{display:flex;flex-wrap:wrap;gap:8px}
+.meteor-frequency{display:flex;flex-direction:column;gap:4px;min-width:148px;padding:7px 10px;border:1px solid #263c54;border-radius:9px}
+.meteor-frequency b{font-size:12px;color:#d4e7fb}
+.meteor-frequency small{font-size:10px;color:#8196ae}
+.meteor-frequency.active{border-color:rgba(94,185,255,.65)}
+.meteor-frequency.active small{color:#6fc0ff}
+.meteor-pass-when{font-size:11px;color:#a7bbd2;font-variant-numeric:tabular-nums}
+.meteor-pass-toggle{font-size:11px;color:#70baff;white-space:nowrap}
+.meteor-pass-body{display:grid;gap:10px;padding:0 14px 14px}
+.meteor-tracking-actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:10px 0;border-top:1px solid #22354a}
+.meteor-tracking-actions strong{font-size:11px;font-weight:600}
+.meteor-tracking-actions a{font-size:11px;color:#70baff}
+.meteor-track-state.on{color:#6fe4a5}
+.meteor-track-state.warn{color:#e8ba70}
+.meteor-pass-channel{border:1px solid rgba(124,163,205,.16);background:rgba(8,23,39,.82);border-radius:10px;padding:13px}
+.meteor-pass-channel .job-main{grid-template-columns:minmax(180px,1.4fr) minmax(130px,1fr) 125px minmax(130px,1fr) auto}
+.meteor-pass-channel .job-main>div{min-width:0}
+.meteor-pass-channel .job-diag{margin-top:9px}
+.meteor-pass-channel .job-diag small{font-size:10px;color:#8da6bf}
+.meteor-pass-channel .job-detail{margin-top:10px}
+@media(max-width:1100px){
+  .meteor-pass-summary{grid-template-columns:minmax(150px,1fr) minmax(260px,2fr) auto}
+  .meteor-pass-when{grid-column:2}
+  .meteor-pass-channel .job-main{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:680px){
+  .meteor-pass-summary{grid-template-columns:1fr auto;gap:10px}
+  .meteor-pass-identity{grid-column:1/-1}
+  .meteor-pass-frequencies{grid-column:1/-1}
+  .meteor-pass-when{grid-column:1}
+  .meteor-pass-channel .job-main{grid-template-columns:1fr 1fr}
+  .meteor-pass-channel .job-main>div:first-child{grid-column:1/-1}
+  .meteor-frequency{flex:1;min-width:130px}
+}
+
+
+/* B327: return to the original ACS Meteor history appearance, keeping
+   the B326 two-frequency pass view and expandable controls. */
+.meteor-pass-group.meteor-job {
+  display:block;
+  border:1px solid rgba(124,163,205,.24);
+  background:rgba(7,18,32,.72);
+  border-radius:12px;
+  padding:0;
+  overflow:hidden;
+}
+.meteor-pass-group.meteor-job.active {border-color:rgba(94,185,255,.54)}
+.meteor-pass-summary {
+  grid-template-columns:minmax(200px,1.2fr) minmax(320px,1.7fr) 150px 90px;
+  align-items:center;
+  padding:14px 15px;
+  gap:12px;
+}
+.meteor-pass-summary:hover {background:rgba(21,40,64,.23)}
+.meteor-pass-identity strong {font-size:15px;letter-spacing:.01em}
+.meteor-pass-identity small {font-size:10px;color:#8da5bc}
+.meteor-pass-frequencies {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.meteor-frequency {
+  min-width:0;
+  background:#091b2b;
+  border:1px solid #304761;
+  border-radius:9px;
+  padding:8px 11px;
+}
+.meteor-frequency b {font-size:12px}
+.meteor-frequency small {font-size:10px;color:#94aabe}
+.meteor-pass-when {font-size:11px;line-height:1.4}
+.meteor-pass-toggle {
+  border:1px solid rgba(100,169,230,.55);
+  border-radius:8px;
+  padding:8px 10px;
+  text-align:center;
+  background:rgba(27,63,96,.2);
+}
+.meteor-pass-group[open] .meteor-pass-toggle {border-color:#3f647d}
+.meteor-pass-body {padding:0 14px 14px;gap:10px}
+.meteor-pass-channel {background:#081521}
+.meteor-pass-quick-error {
+  grid-column:1/-1;
+  display:block;
+  padding:8px 10px;
+  border-radius:8px;
+  color:#ee93a4;
+  background:rgba(100,26,46,.24);
+  font:11px ui-monospace,monospace;
+  white-space:normal;
+}
+.meteor-pass-errors {display:grid;gap:5px;color:#eb9ba9;font-size:11px}
+.meteor-delivery-hint {
+  grid-column:1/-1;
+  font-size:11px;
+  color:#91a9c3;
+  background:rgba(18,45,72,.24);
+  border:1px solid rgba(100,149,195,.2);
+  border-radius:8px;
+  padding:9px 11px;
+}
+@media(max-width:1150px) {
+  .meteor-pass-summary{grid-template-columns:minmax(180px,1fr) minmax(270px,1.5fr) auto}
+  .meteor-pass-when{grid-column:1}
+  .meteor-pass-toggle{grid-column:3;grid-row:1}
+}
+@media(max-width:720px) {
+  .meteor-pass-summary{grid-template-columns:1fr auto;gap:9px}
+  .meteor-pass-identity,.meteor-pass-frequencies,.meteor-pass-quick-error{grid-column:1/-1}
+  .meteor-pass-toggle{grid-column:2;grid-row:auto}
+  .meteor-pass-when{grid-column:1;grid-row:auto}
+  .meteor-pass-frequencies{grid-template-columns:1fr 1fr}
+  .meteor-pass-channel .job-main{grid-template-columns:1fr 1fr}
+}
+
+
+/* B328: make post selection and launch constraints visible in Meteor history. */
+.meteor-tracking-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.meteor-track-select {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  color: #a7bfd5;
+  min-width: 220px;
+}
+.meteor-track-select select {
+  min-width: 150px;
+  max-width: 230px;
+  background: #0a2035;
+  border: 1px solid #355471;
+  color: #d6e4f2;
+  border-radius: 7px;
+  padding: 6px 8px;
+}
+.meteor-tracking-actions button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

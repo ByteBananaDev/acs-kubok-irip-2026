@@ -1,0 +1,14 @@
+{
+  "listen_host": "127.0.0.1",
+  "listen_port": 40101,
+  "staging_root": "/data/acs/dataset-staging",
+  "dataset_root": "/data/acs/datasets",
+  "research_staging_root": "/data/acs/research-sync-staging",
+  "research_result_root": "/data/acs/workspaces/research-processors/results",
+  "state_db": "/data/acs/db/dataset-sync.db",
+  "min_free_gb": 20,
+  "max_dataset_bytes": 2199023255552,
+  "max_research_artifact_bytes": 8589934592,
+  "require_same_filesystem": true,
+  "token_fingerprints": {"example-hub-node":"REPLACE_WITH_SHA256_OF_NODE_TOKEN"}
+}

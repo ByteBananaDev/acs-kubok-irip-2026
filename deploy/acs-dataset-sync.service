@@ -1,0 +1,15 @@
+[Unit]
+Description=ACS VPS Dataset Sync Receiver
+After=network-online.target
+Wants=network-online.target
+[Service]
+Type=simple
+User=acs-vps
+Group=acs-vps
+ExecStart=/usr/bin/python3 /opt/acs-vps/dataset-sync/dataset_sync_service.py --config /etc/acs-vps/dataset-sync.json
+Restart=on-failure
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/acs-vps /data/acs-vps
+[Install]
+WantedBy=multi-user.target

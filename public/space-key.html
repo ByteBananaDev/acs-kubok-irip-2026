@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+
+<html lang="ru">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<title>Ключи Unreal · ACS</title>
+<link href="/assets/theme.css?v=1.8.1.24-lasttest83-otherpages1-b340" rel="stylesheet"/><link rel="stylesheet" href="/assets/theme-light.css?v=1.8.1.24-lasttest83-otherpages1-b340"/><script src="/assets/theme-boot.js?v=1.8.1.24-lasttest83-otherpages1-b340"></script><link href="/assets/shell19.css?v=1.8.1.65-lasttest124-plutomgr1-b388" rel="stylesheet"/>
+<style>
+  /* KEYTABS1: Unreal keys live on their own tab, next to «API-ключи». */
+  .key-tabs { display: flex; gap: 6px; margin-bottom: 16px; flex-wrap: wrap; }
+  body .key-tabs a, body .key-tabs a:visited { padding: 8px 14px; border: 1px solid var(--border); border-radius: 8px; color: var(--text-soft); text-decoration: none; font-size: 13px; font-weight: 600; }
+  body .key-tabs a.active { color: var(--text); border-color: var(--accent, #4da3ff); background: rgba(77,163,255,.12); }
+  .key-tabs .n { margin-left: 6px; color: var(--text-mute); font-weight: 500; }
+  .sk-status { display: flex; gap: 10px; align-items: center; font-size: 13px; margin-bottom: 16px; }
+  .sk-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--text-mute); flex: none; }
+  .sk-dot.ok { background: var(--green, #2e9d5b); } .sk-dot.bad { background: var(--red, #c0392b); } .sk-dot.warn { background: var(--amber, #d39b1e); }
+  .sk-step { font-size: 12px; font-weight: 700; color: var(--text-mute); text-transform: uppercase; letter-spacing: .06em; margin: 2px 0 8px; }
+  .sk-targets { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; margin-bottom: 16px; }
+  .sk-target { text-align: left; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg-soft); color: var(--text); cursor: pointer; font: inherit; }
+  .sk-target b { display: block; font-size: 13px; } .sk-target small { color: var(--text-mute); font-size: 11.5px; }
+  .sk-target.active { border-color: var(--accent, #4da3ff); background: rgba(77,163,255,.12); }
+  .sk-form { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; }
+  .sk-form .form-row { margin: 0; }
+  .sk-cmd { display: flex; gap: 8px; align-items: stretch; margin: 6px 0 12px; }
+  .sk-cmd code { flex: 1; min-width: 0; font-family: ui-monospace, monospace; font-size: 12px; background: var(--bg-soft); border: 1px solid var(--border);
+                 border-radius: 6px; padding: 9px 10px; word-break: break-all; user-select: all; }
+  .sk-cmd .btn { height: auto; padding: 0 14px; font-size: 12px; flex: none; }
+  .sk-cmd-title { font-size: 12.5px; font-weight: 700; margin-top: 6px; }
+  .sk-secret { background: var(--bg-soft); border: 1px solid var(--amber); border-left: 4px solid var(--amber); border-radius: 8px; padding: 12px 14px; margin-top: 16px; }
+  .sk-secret h4 { color: var(--amber); font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 8px; }
+  .sk-secret .sk-targets { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 10px; }
+  .sk-secret .sk-target { padding: 6px 10px; } .sk-secret .sk-target b { font-size: 12.5px; } .sk-secret .sk-target small { display: none; }
+  .sk-note { font-size: 12px; color: var(--text-soft); margin-top: 4px; line-height: 1.5; }
+  details.sk-help { margin-top: 16px; font-size: 13px; color: var(--text-soft); }
+  details.sk-help summary { cursor: pointer; color: var(--text); font-weight: 600; }
+  details.sk-help ol { margin: 8px 0 0 18px; line-height: 1.6; }
+  .sk-list-head { display: flex; align-items: center; gap: 10px; margin: 22px 0 10px; }
+  /* B409: the compute cluster's address (administrators) */
+  .sk-cluster { margin-top: 14px; } .sk-cluster-note { font-size: 12px; color: var(--text-mute); margin-top: 6px; }
+  .sk-cluster-note .ok { color: var(--green); } .sk-cluster-note .err { color: var(--red); }
+  .sk-orbit { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; font-size: 13px; margin-top: 6px; }
+  .sk-orbit .k { color: var(--text-mute); } .sk-orbit .ok { color: var(--green); } .sk-orbit .warn { color: var(--red); }
+  .sk-list-head h2 { font-size: 15px; margin: 0; } .sk-list-head .spacer { flex: 1; }
+  .sk-keys { display: grid; gap: 10px; }
+  .sk-key { border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; background: var(--bg-soft); }
+  .sk-key.dim { opacity: .65; }
+  .sk-key-top { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .sk-key-top b { font-size: 14px; } .sk-key-top .spacer { flex: 1; }
+  .sk-badge { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; border: 1px solid var(--border); color: var(--text-soft); }
+  .sk-badge.ok { color: var(--green, #2e9d5b); border-color: currentColor; } .sk-badge.bad { color: var(--red, #c0392b); border-color: currentColor; }
+  .sk-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px 16px; margin-top: 10px; font-size: 12.5px; }
+  .sk-fields span { display: block; color: var(--text-mute); font-size: 11px; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 2px; }
+  .sk-actions { display: flex; gap: 8px; }
+  .mono { font-family: ui-monospace, monospace; }
+  @media (max-width: 600px) { .sk-cmd { flex-direction: column; } .sk-cmd .btn { padding: 10px; } .sk-form > * { flex: 1 1 100%; }
+    .sk-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); } .sk-targets { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  /* SPACEACCESS1 B383: rights of an Unreal key */
+  .sk-rights { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 10px; }
+  .sk-right { display: flex; gap: 8px; align-items: flex-start; border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; min-width: 220px; flex: 1; cursor: pointer; }
+  .sk-right input { margin-top: 3px; } .sk-right b { display: block; font-size: 13px; } .sk-right small { display: block; color: var(--text-mute); font-size: 11.5px; line-height: 1.4; }
+  .sk-right.off { opacity: .55; cursor: not-allowed; }
+  .sk-key-rights { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 10px; font-size: 12.5px; }
+  .sk-key-rights label { display: inline-flex; gap: 5px; align-items: center; border: 1px solid var(--border); border-radius: 999px; padding: 3px 10px; }
+  .sk-key-rights label.off { opacity: .55; }
+</style>
+</head>
+<body class="ux19" data-acs-active="spacekey">
+<header class="top-bar" id="topBar" style="display:none"></header>
+<div class="shell"><aside class="side"><div class="brand-row"><a class="brand" href="/dashboard"><span class="brand-mark"><img alt="" src="/assets/mirea-logo.svg"/></span><span><b>ACS</b><small>GROUND STATION</small></span></a></div><nav aria-label="Основная навигация" class="side-nav" id="acsShellNav"></nav><div class="side-foot"><div class="user-card"><span class="user-avatar" id="shellUserAvatar">?</span><span class="user-meta"><span class="user-name" id="shellUserName">-</span><br/><span class="user-role" id="shellUserRole">-</span></span></div><div class="side-actions"><button class="side-action" id="shellLogout">Выйти</button></div></div></aside><main class="shell-main"><div class="page-head"><div><div class="crumb">НАБЛЮДЕНИЕ / ACS SPACE</div><h1>Ключи Unreal</h1><div class="page-subtitle">Без ключа 3D-клиент ACS Space работает как демо. Ключ открывает полную карту с данными станции, а по отдельным правам - наведение антенн и их камеры.</div></div><div class="head-badges"></div></div><div class="page-content page">
+
+<nav class="key-tabs" id="keyTabs" style="display:none" aria-label="Ключи"><a href="/apikeys">API-ключи<span class="n" id="tabApiN"></span></a><a class="active" href="/space-key" aria-current="page">Ключи Unreal<span class="n" id="tabSpaceN"></span></a></nav>
+<div id="msg"></div>
+<div class="card">
+  <div class="sk-status" id="skStatus"><span class="sk-dot"></span><span>Проверяю сервер…</span></div>
+  <div class="sk-step">1. Где будет работать клиент</div>
+  <div class="sk-targets" id="skTargets"></div>
+  <div class="sk-step">2. Права ключа</div>
+  <div class="sk-rights" id="skRights"></div>
+  <div class="sk-step">3. Ключ</div>
+  <form id="skForm" class="sk-form">
+    <div class="form-row" style="flex: 1; min-width: 220px;">
+      <label for="skLabel">Название (чтобы потом узнать)</label>
+      <input autocomplete="off" id="skLabel" maxlength="120" required=""/>
+    </div>
+    <div class="form-row">
+      <label for="skDays">Срок</label>
+      <select id="skDays">
+        <option value="30">30 дней</option>
+        <option value="90">90 дней</option>
+        <option value="365" selected="">1 год</option>
+        <option value="0">без срока</option>
+      </select>
+    </div>
+    <button class="btn" id="skCreate" type="submit">Создать ключ</button>
+  </form>
+  <div id="skErr"></div>
+  <div id="skResult"></div>
+  <details class="sk-help">
+    <summary>Как это работает</summary>
+    <ol>
+      <li><b>Без ключа</b> клиент работает как демо: свой расчёт орбит, выступления, демонстрация.</li>
+      <li><b>Полная карта</b> (есть у каждого ключа) - только чтение ACS Space: каталог, положения, поток спутников, станция.</li>
+      <li><b>Наведение и сопровождение</b> - из клиента можно навести антенну на азимут/угол места или на спутник, сопровождать пролёт и остановить. Работает только если у владельца ключа есть права на движение антенны и сопровождение; занятый другим оператором пост клиент не перехватывает.</li>
+      <li><b>Камеры антенн</b> - окно камеры в клиенте. Только для ролей «Менеджер» и выше, как на сайте.</li>
+      <li><b>Результаты кластера</b> - вкладка КЛАСТЕР в клиенте: входы в атмосферу, сближения, облака обломков, прогноз. Клиент сам узнаёт адрес кластера (его задаёт администратор ниже) и берёт результаты с его порта публикации, только чтение.</li>
+      <li>Права можно поменять у готового ключа в списке ниже - клиент подхватит их в течение минуты, ключ менять не нужно. Пользователей, журналы и остальное в ACS ключ не открывает никогда. Действует от вашего имени.</li>
+      <li>Полный ключ показывается <b>один раз</b>. Потерялся - нажмите «Заменить» у этого ключа в списке: появится новый, старый перестанет работать.</li>
+      <li>Портативной версии клиента достаточно один раз запустить показанную команду: адрес и ключ запоминаются, дальше - обычный <code>ЗАПУСК.bat</code>, <code>КОРИДОР.bat</code> или <code>АППАРАТНАЯ.bat</code>.</li>
+      <li>Один ключ на компьютер: видно, кто и откуда ходит, а отзыв одного не трогает остальные.</li>
+    </ol>
+  </details>
+</div>
+<div class="card sk-cluster" id="skCluster" style="display:none">
+  <div class="sk-step">Кластер расчётов (для всех ключей с правом «Результаты кластера»)</div>
+  <form id="skClusterForm" class="sk-form">
+    <div class="form-row" style="flex: 1; min-width: 220px;">
+      <label for="skClusterUrl">Местный адрес (IP в сети лаборатории)</label>
+      <input autocomplete="off" id="skClusterUrl" maxlength="300" placeholder="IP:8781" spellcheck="false"/>
+    </div>
+    <div class="form-row" style="flex: 1; min-width: 220px;">
+      <label for="skClusterUrl2">Внешний адрес (домен, для клиентов снаружи)</label>
+      <input autocomplete="off" id="skClusterUrl2" maxlength="300" placeholder="https://домен" spellcheck="false"/>
+    </div>
+    <button class="btn" id="skClusterSave" type="submit">Сохранить</button>
+  </form>
+  <div class="sk-cluster-note" id="skClusterNote"></div>
+</div>
+<div class="card sk-cluster" id="skOrbit" style="display:none">
+  <div class="sk-step">Источник орбит для карты</div>
+  <div class="sk-orbit" id="skOrbitBody">Загрузка…</div>
+  <div class="sk-cluster-note">По умолчанию «авто»: орбиты с сервера орбит, пока он на связи, каталог полный и сверка со Space-PC в норме, иначе — со Space-PC. Выбор на VPS, в папке ACS: <code>sudo node tools/acs_space_orbit.js use auto|orbit|legacy</code>; состояние — <code>… status</code>. Если сервер орбит пропал, карта сама получает орбиты от Space-PC.</div>
+</div>
+<div class="card sk-cluster" id="skTestKit" style="display:none">
+  <div class="sk-step">Набор ключей карты (только суперадминистратор)</div>
+  <div class="sk-cluster-note">Один архив: лаунчер карты + ключи всех уровней (только карта, + кластер, + антенна, + камеры, всё) и <code>ACS-MAP-TEST-KEYS.bat</code> для выбора уровня. Ключи появятся в списке ниже как «Набор карты …» и отзываются там же; к компьютерам не привязаны — набор ставится на любое число ПК. <b>Архив — секрет:</b> в нём рабочие ключи.</div>
+  <form id="skTestKitForm" class="sk-form"><div class="form-row"><label for="skTestKitDays">Срок</label><select id="skTestKitDays"><option value="1">1 день</option><option value="3">3 дня</option><option value="7" selected>7 дней</option><option value="14">14 дней</option><option value="30">30 дней</option><option value="90">90 дней</option><option value="365">1 год</option></select></div><div class="form-row"><label><input type="checkbox" id="skTestKitControl"/> и ключи антенны и камер (осторожно)</label></div><button class="btn" id="skTestKitGo" type="submit">Скачать набор</button></form>
+  <div class="sk-cluster-note" id="skTestKitNote"></div>
+</div>
+<div class="sk-list-head"><h2>Ключи</h2><span class="spacer"></span><span class="mono" id="skCounter" style="color: var(--text-mute); font-size: 12px;"></span></div>
+<div class="sk-keys" id="skList"><div class="sk-key">Загрузка…</div></div>
+</div></main></div>
+<script src="/assets/common.js?v=1.8.1.24-lasttest83-otherpages1-b340"></script><script src="/assets/shell19.js?v=1.8.1.83-lasttest142-fans1-b406"></script><script>(function(){let tries=0;function boot(){tries++;if(window.ACS&&window.ACSShell19&&((ACS.getUser&&ACS.getUser())||tries>12)){ACSShell19.render({active:document.body.dataset.acsActive});return;}setTimeout(boot,80)}boot()})();</script>
+<script>
+(function () {
+  const $ = (s) => document.querySelector(s);
+  const esc = (v) => ACS.escapeHtml(v == null ? '' : String(v));
+  const ORIGIN = window.location.origin;
+  // Where the 3D client runs -> what to start there. The portable version remembers
+  // the address and key after one start of ЗАПУСК.bat with them.
+  const TARGETS = [
+    { id: 'corridor', name: 'Экран в коридоре', sub: 'Windows, КОРИДОР.bat', once: 'ЗАПУСК.bat', then: 'КОРИДОР.bat' },
+    { id: 'control', name: 'Аппаратная (Space-PC)', sub: 'Windows, АППАРАТНАЯ.bat', once: 'ЗАПУСК.bat', then: 'АППАРАТНАЯ.bat' },
+    { id: 'portable', name: 'Обычный компьютер', sub: 'Windows, ЗАПУСК.bat', once: 'ЗАПУСК.bat', then: 'ЗАПУСК.bat' },
+    { id: 'testwin', name: 'Тестовая сборка', sub: 'Windows, UNREAL-TEST.bat', run: 'UNREAL-TEST.bat' },
+    { id: 'mac', name: 'Mac', sub: 'UNREAL-TEST.command', run: './UNREAL-TEST.command' },
+  ];
+  const ERR = {
+    label_required: 'Укажите название', forbidden: 'Нет прав на ключи', rate_limit_out_of_range: 'Лимит вне диапазона',
+    expires_at_invalid: 'Неверный срок', session_required: 'Нужен вход через браузер', not_found: 'Ключ не найден',
+    owner_cannot_drive_antenna: 'У владельца ключа нет прав на движение антенны и сопровождение',
+    owner_cannot_view_cameras: 'Камеры доступны с роли «Менеджер» и выше', space_scope_required: 'Нужно право «Полная карта»',
+    owner_rank_too_high: 'Нельзя менять ключ старшего по роли',
+    url_required: 'Укажите адрес', url_invalid: 'Адрес не подходит: например 10.70.0.5:8781', url_protocol: 'Только http:// или https://',
+    url_credentials: 'Без логина и пароля в адресе', url_too_many: 'Не больше трёх адресов', url_from_env: 'Адрес задан на сервере (ACS_CLUSTER_PUBLIC_URL) и здесь не меняется',
+  };
+  const errText = (e) => ERR[e?.body?.error] || e?.body?.error || e?.message || 'Ошибка';
+  const fmt = (ts) => ts ? new Date(ts * 1000).toLocaleString('ru-RU', { dateStyle: 'short', timeStyle: 'short' }) : '-';
+  // SPACEACCESS1 B383: an Unreal key = "space" (full map) plus, optionally, its extra rights
+  const SPACE_SCOPES = ['space', 'space.antenna', 'space.camera', 'space.cluster', 'space.publish'];   // B409: + cluster; 1.8.3.0: + build PC
+  const isSpaceKey = (k) => Array.isArray(k.scopes) && k.scopes.includes('space') && k.scopes.every((x) => SPACE_SCOPES.includes(x));
+  const ANTENNA_PERMS = ['antenna.read', 'antenna.move.immediate', 'antenna.stop', 'tracking.read', 'tracking.start', 'tracking.stop'];
+  const RIGHTS = [
+    { scope: 'space', name: 'Полная карта', sub: 'Данные станции: все объекты, пролёты, «Станция», «Обстановка». Есть у каждого ключа', fixed: true },
+    { scope: 'space.antenna', name: 'Наведение и сопровождение', sub: 'Навести антенну на Az/El или спутник, сопровождать пролёт, СТОП' },
+    { scope: 'space.camera', name: 'Камеры антенн', sub: 'Окно камеры поста в клиенте (роль «Менеджер» и выше)' },
+    { scope: 'space.cluster', name: 'Результаты кластера', sub: 'Вкладка КЛАСТЕР: входы в атмосферу, сближения, облака обломков, прогноз. Только чтение' },
+    { scope: 'space.publish', name: 'Сборщик карты', sub: 'Только для ПК, который собирает готовую карту: выкладывает сборки на RD450X (суперадминистратор)' },
+  ];
+  // what the signed-in user may give a key (the server checks it again)
+  function canGrant(scope) {
+    if (scope === 'space' || scope === 'space.cluster') return { ok: true };
+    if (scope === 'space.antenna') {
+      const miss = ANTENNA_PERMS.filter((p) => !ACS.hasPermission(p));
+      return miss.length ? { ok: false, why: 'нет прав: ' + miss.join(', ') } : { ok: true };
+    }
+    if (scope === 'space.publish') return ACS.atLeast && ACS.atLeast('superadmin') ? { ok: true } : { ok: false, why: 'только суперадминистратор' };
+    if (scope === 'space.camera') {
+      if (ACS.atLeast && !ACS.atLeast('manager')) return { ok: false, why: 'с роли «Менеджер»' };
+      return ACS.hasPermission('antenna.read') ? { ok: true } : { ok: false, why: 'нет права antenna.read' };
+    }
+    return { ok: false, why: '' };
+  }
+  function renderRights() {
+    $('#skRights').innerHTML = RIGHTS.map((r) => {
+      const g = canGrant(r.scope);
+      return '<label class="sk-right' + (g.ok ? '' : ' off') + '"><input type="checkbox" data-right="' + r.scope + '"' + (r.fixed ? ' checked disabled' : '') + (g.ok ? '' : ' disabled') + '/>' +
+        '<span><b>' + esc(r.name) + '</b><small>' + esc(r.sub) + (g.ok ? '' : ' · ' + esc(g.why)) + '</small></span></label>';
+    }).join('');
+  }
+  function chosenScopes() {
+    return ['space'].concat(Array.from(document.querySelectorAll('#skRights [data-right]:checked')).map((i) => i.dataset.right).filter((s) => s !== 'space'));
+  }
+  function keyRightsHtml(k, editable) {
+    return '<div class="sk-key-rights"><span style="color: var(--text-mute); font-size: 11px; text-transform: uppercase; letter-spacing: .05em;">Права</span>' +
+      RIGHTS.map((r) => {
+        const on = k.scopes.includes(r.scope); const g = canGrant(r.scope);
+        const can = editable && !r.fixed && (g.ok || on);
+        return '<label class="' + (can || r.fixed ? '' : 'off') + '"><input type="checkbox" data-key-right="' + r.scope + '"' + (on ? ' checked' : '') + (can ? '' : ' disabled') + '/> ' + esc(r.name) + '</label>';
+      }).join('') +
+      (editable ? '<button class="btn secondary" type="button" data-save-rights="' + Number(k.id) + '" style="display:none">Сохранить права</button>' : '') + '</div>';
+  }
+  let target = TARGETS[0];
+  function msg(text, cls, holder) { $('#' + (holder || 'msg')).innerHTML = text ? '<div class="msg ' + cls + '">' + text + '</div>' : ''; }
+
+  function targetButtons(activeId, attr) {
+    return TARGETS.map((t) => '<button type="button" class="sk-target' + (t.id === activeId ? ' active' : '') + '" ' + attr + '="' + t.id + '">' +
+      '<b>' + esc(t.name) + '</b><small>' + esc(t.sub) + '</small></button>').join('');
+  }
+  function renderTargets() {
+    $('#skTargets').innerHTML = targetButtons(target.id, 'data-target');
+    $('#skTargets').querySelectorAll('[data-target]').forEach((b) => b.onclick = () => {
+      const label = $('#skLabel');
+      const auto = label.value === defaultLabel(target);
+      target = TARGETS.find((t) => t.id === b.dataset.target) || TARGETS[0];
+      if (auto || !label.value.trim()) label.value = defaultLabel(target);
+      renderTargets();
+    });
+  }
+  function defaultLabel(t) { return 'Unreal · ' + t.name + ' · ' + new Date().toLocaleDateString('ru-RU'); }
+
+  function cmdBlock(title, cmd) {
+    return '<div class="sk-cmd-title">' + esc(title) + '</div>' +
+      '<div class="sk-cmd"><code>' + esc(cmd) + '</code><button class="btn secondary" type="button" data-copy="' + esc(cmd) + '">Копировать</button></div>';
+  }
+  function commandsFor(t, key) {
+    const args = '--acs-server ' + ORIGIN + ' --acs-token ' + key;
+    if (t.run) return cmdBlock('Запуск на этом компьютере', t.run + ' ' + args);
+    return cmdBlock('Один раз запустите в папке клиента', t.once + ' ' + args) +
+      '<div class="sk-note">Адрес и ключ запомнятся. Дальше клиент запускается как обычно: <code>' + esc(t.then) + '</code>, без ключа.</div>';
+  }
+  function wireCopy(root) {
+    root.querySelectorAll('[data-copy]').forEach((b) => b.onclick = () => {
+      navigator.clipboard.writeText(b.dataset.copy).then(() => { b.textContent = 'Скопировано ✓'; setTimeout(() => { b.textContent = 'Копировать'; }, 2500); });
+    });
+  }
+  // The full key once, with the command for the chosen place; the place can be switched here.
+  function showSecret(holder, key, t, title) {
+    const draw = (cur) => {
+      holder.innerHTML = '<div class="sk-secret"><h4>⚠ ' + esc(title) + ' - ключ показывается один раз</h4>' +
+        '<div class="sk-targets">' + targetButtons(cur.id, 'data-res-target') + '</div>' +
+        commandsFor(cur, key) +
+        '<details class="sk-help" style="margin-top: 6px;"><summary>Только ключ</summary>' + cmdBlock('Ключ', key) + '</details>' +
+        '<div class="sk-note">Если вверху на экране клиента «ключ не принят» - ключ отозван, истёк или скопирован не целиком.</div></div>';
+      wireCopy(holder);
+      holder.querySelectorAll('[data-res-target]').forEach((b) => b.onclick = () => draw(TARGETS.find((x) => x.id === b.dataset.resTarget) || cur));
+    };
+    draw(t);
+  }
+
+  async function loadStatus() {
+    const el = $('#skStatus');
+    try {
+      const s = await ACS.api('/api/v1/space/integration-status');
+      if (s.api_keys_enabled === false) {
+        el.innerHTML = '<span class="sk-dot bad"></span><span>Сервер не выдаёт данные по ключам: на VPS задано <code>ACS_SPACE_API_KEYS=0</code>. Ключ создать можно, работать он начнёт после того, как переменную уберут.</span>';
+      } else if (!s.ready) {
+        el.innerHTML = '<span class="sk-dot warn"></span><span>Ключи принимаются, но ACS Space сейчас не готов' + (s.reason ? ' (' + esc(s.reason) + ')' : '') + '.</span>';
+      } else {
+        el.innerHTML = '<span class="sk-dot ok"></span><span>Сервер выдаёт данные ACS Space по ключам. Адрес для клиента: <code>' + esc(ORIGIN) + '</code></span>';
+      }
+    } catch (e) {
+      el.innerHTML = '<span class="sk-dot bad"></span><span>Не удалось узнать состояние ACS Space: ' + esc(errText(e)) + '</span>';
+    }
+  }
+
+  function keyState(k) {
+    const now = Date.now() / 1000;
+    if (!k.enabled) return { cls: 'bad', text: 'Отключён', dim: true };
+    if (k.expires_at && k.expires_at < now) return { cls: 'bad', text: 'Истёк', dim: true };
+    if (k.last_used_at && now - k.last_used_at < 15 * 60) return { cls: 'ok', text: 'Работает' };
+    if (k.last_used_at) return { cls: '', text: 'Был в сети ' + fmt(k.last_used_at) };
+    return { cls: '', text: 'Ещё не подключался' };
+  }
+
+  async function loadList() {
+    let r;
+    try { r = await ACS.api('/api/apikeys'); } catch (e) { $('#skList').innerHTML = '<div class="sk-key">' + esc(errText(e)) + '</div>'; return; }
+    const me = ACS.getUser();
+    const mine = (r.keys || []).filter((k) => !k.revoked && (r.can_manage_all || k.owner_user_id === me.id));
+    const keys = mine.filter(isSpaceKey);
+    $('#tabSpaceN').textContent = String(keys.length);
+    $('#tabApiN').textContent = String(mine.length - keys.length);
+    $('#skCounter').textContent = keys.length ? keys.length + ' шт.' : '';
+    if (!keys.length) { $('#skList').innerHTML = '<div class="sk-key" style="color: var(--text-mute);">Ключей Unreal пока нет</div>'; return; }
+    const rank = (k) => { const s = keyState(k); return s.dim ? 2 : (k.last_used_at ? 0 : 1); };
+    keys.sort((a, b) => rank(a) - rank(b) || (b.last_used_at || b.created_at || 0) - (a.last_used_at || a.created_at || 0));
+    $('#skList').innerHTML = keys.map((k) => {
+      const st = keyState(k);
+      return '<div class="sk-key' + (st.dim ? ' dim' : '') + '" data-key="' + Number(k.id) + '">' +
+        '<div class="sk-key-top"><b>' + esc(k.label) + '</b><span class="sk-badge ' + st.cls + '">' + esc(st.text) + '</span><span class="spacer"></span>' +
+          '<span class="sk-actions">' + (st.dim ? '' : '<button class="btn secondary" type="button" data-rotate="' + Number(k.id) + '" data-label="' + esc(k.label) + '">Заменить</button>') +
+          '<button class="btn secondary" type="button" data-revoke="' + Number(k.id) + '" data-label="' + esc(k.label) + '">' + (st.dim ? 'Убрать' : 'Отозвать') + '</button></span></div>' +
+        '<div class="sk-fields">' +
+          '<div><span>Ключ</span><div class="mono">' + esc(k.key_prefix) + '_***</div></div>' +
+          (r.can_manage_all ? '<div><span>Владелец</span>' + esc(k.owner_username || '-') + '</div>' : '') +
+          '<div><span>Создан</span>' + fmt(k.created_at) + '</div>' +
+          '<div><span>Действует до</span>' + (k.expires_at ? fmt(k.expires_at) : 'без срока') + '</div>' +
+          '<div><span>Последний вход</span>' + (k.last_used_at ? fmt(k.last_used_at) + (k.last_used_ip ? ' <span class="mono" style="color: var(--text-mute);">' + esc(k.last_used_ip) + '</span>' : '') : '-') + '</div>' +
+        '</div>' + keyRightsHtml(k, !st.dim) + '<div class="sk-rotated"></div></div>';
+    }).join('');
+    $('#skList').querySelectorAll('.sk-key').forEach((card) => {
+      const save = card.querySelector('[data-save-rights]'); if (!save) return;
+      card.querySelectorAll('[data-key-right]').forEach((i) => i.onchange = () => { save.style.display = ''; });
+      save.onclick = async () => {
+        const scopes = ['space'].concat(Array.from(card.querySelectorAll('[data-key-right]:checked')).map((i) => i.dataset.keyRight).filter((s) => s !== 'space'));
+        save.disabled = true;
+        try {
+          await ACS.api('/api/apikeys/' + save.dataset.saveRights, { method: 'PATCH', body: JSON.stringify({ scopes }) });
+          msg('Права ключа сохранены. Клиент подхватит их в течение минуты.', 'ok'); await loadList();
+        } catch (e) { msg(esc(errText(e)), 'err'); save.disabled = false; }
+      };
+    });
+    $('#skList').querySelectorAll('[data-revoke]').forEach((b) => b.onclick = async () => {
+      if (!confirm('Отозвать ключ «' + b.dataset.label + '»? Клиент с этим ключом сразу перестанет получать данные.')) return;
+      try {
+        await ACS.api('/api/apikeys/' + b.dataset.revoke + '/revoke', { method: 'POST', body: JSON.stringify({ reason: 'revoked_on_space_key_page' }) });
+        msg('Ключ «' + esc(b.dataset.label) + '» отозван', 'ok'); await loadList();
+      } catch (e) { msg(esc(errText(e)), 'err'); }
+    });
+    $('#skList').querySelectorAll('[data-rotate]').forEach((b) => b.onclick = async () => {
+      if (!confirm('Заменить ключ «' + b.dataset.label + '»? Старый перестанет работать сразу, клиенту нужно будет один раз дать новый.')) return;
+      try {
+        const out = await ACS.api('/api/apikeys/' + b.dataset.rotate + '/rotate', { method: 'POST', body: '{}' });
+        const card = b.closest('.sk-key');
+        const guess = TARGETS.find((t) => String(b.dataset.label).includes(t.name)) || TARGETS[2];
+        showSecret(card.querySelector('.sk-rotated'), out.api_key, guess, 'Новый ключ');
+      } catch (e) { msg(esc(errText(e)), 'err'); }
+    });
+  }
+
+  $('#skForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    msg('', '', 'skErr');
+    const days = Number($('#skDays').value);
+    const body = { label: $('#skLabel').value.trim(), scopes: chosenScopes(), rate_limit_rpm: 300 };
+    if (days > 0) body.expires_at = Math.floor(Date.now() / 1000) + days * 86400;
+    $('#skCreate').disabled = true;
+    try {
+      const r = await ACS.api('/api/apikeys', { method: 'POST', body: JSON.stringify(body) });
+      showSecret($('#skResult'), r.api_key, target, 'Ключ создан');
+      $('#skLabel').value = defaultLabel(target);
+      await loadList();
+    } catch (err) {
+      msg(esc(errText(err)), 'err', 'skErr');
+    } finally { $('#skCreate').disabled = false; }
+  });
+
+  // B409: the address of the compute cluster's public port, given to keys with «Результаты кластера» (administrators)
+  async function loadCluster() {
+    $('#skCluster').style.display = '';
+    const note = (t, cls) => { $('#skClusterNote').innerHTML = '<span class="' + (cls || '') + '">' + t + '</span>'; };
+    try {
+      const r = await ACS.api('/api/settings/space-cluster');
+      const c = (r && r.cluster) || {};
+      const urls = c.urls || (c.url ? [c.url] : []);
+      $('#skClusterUrl').value = urls[0] || '';
+      $('#skClusterUrl2').value = urls[1] || '';
+      if (c.from === 'env') { $('#skClusterUrl').disabled = true; $('#skClusterUrl2').disabled = true; $('#skClusterSave').disabled = true; note('Задан на сервере (ACS_CLUSTER_PUBLIC_URL)'); }
+      else note(c.url ? 'Клиенты с правом «Результаты кластера» берут результаты отсюда' : 'Не задан: клиенты с этим правом попросят адрес у оператора');
+    } catch (e) { note(esc(errText(e)), 'err'); }
+    $('#skClusterForm').onsubmit = async (ev) => {
+      ev.preventDefault();
+      $('#skClusterSave').disabled = true;
+      try {
+        const urls = [$('#skClusterUrl').value.trim(), $('#skClusterUrl2').value.trim()].filter(Boolean);
+        const r = await ACS.api('/api/settings/space-cluster', { method: 'PUT', body: JSON.stringify({ urls }) });
+        const got = (r.cluster && r.cluster.urls) || [];
+        $('#skClusterUrl').value = got[0] || ''; $('#skClusterUrl2').value = got[1] || '';
+        note(r.cluster && r.cluster.url ? 'Сохранено. Клиенты подхватят адрес в течение минуты' : 'Адрес убран', 'ok');
+      } catch (e) { note(esc(errText(e)), 'err'); }
+      $('#skClusterSave').disabled = false;
+    };
+  }
+
+  // B410: who gives the map its orbits — the orbit server (RD450X) or Space-PC; read-only here
+  async function loadOrbit() {
+    $('#skOrbit').style.display = '';
+    const box = $('#skOrbitBody');
+    const conn = (x) => !x ? '—' : x.connected ? '<span class="ok">на связи</span>, ' + (x.state === 'live' ? 'данные свежие' : esc(x.state || '')) + (x.objects ? ', объектов ' + x.objects : '') : '<span class="warn">нет связи</span>';
+    const m = (v) => v == null ? '—' : v < 1000 ? Math.round(v) + ' м' : (v / 1000).toFixed(1) + ' км';
+    try {
+      const h = await ACS.api('/api/v1/space/health');
+      const o = h && h.orbit_source;
+      if (!o) { box.innerHTML = '<span class="k">Space Relay старой версии: источник один (Space-PC)</span>'; return; }
+      const who = (a) => a === 'orbit' ? 'сервер орбит' : a === 'auto' ? 'авто' : 'Space-PC';
+      const why = { orbit_not_live: 'сервер орбит не на связи', orbit_catalog_small: 'каталог сервера орбит неполный', compare_pending: 'ждём сверку', compare_bad: 'сверка не сошлась' };
+      const c = o.compare;
+      box.innerHTML = '<span class="k">Выбран</span><span>' + who(o.chosen) + '</span>' +
+        '<span class="k">Сейчас отдаёт</span><span>' + (o.fallback ? '<span class="warn">Space-PC (' + esc(why[o.auto_reason] || 'сервер орбит недоступен') + ')</span>' : who(o.active)) + '</span>' +
+        '<span class="k">Сервер орбит</span><span>' + conn(o.orbit) + '</span>' +
+        '<span class="k">Space-PC</span><span>' + conn(o.legacy) + '</span>' +
+        '<span class="k">Сверка</span><span>' + (!c ? 'ещё не было (раз в минуту, когда на связи оба)' :
+          'проверено ' + c.checked + ' из ' + c.common + '; одинаковые элементы: медиана ' + m(c.same_elements.median_m) + ', 95 % ' + m(c.same_elements.p95_m) +
+          ', больше 1 км — ' + c.same_elements.over_1km + '; разные элементы: ' + c.different_elements.n + ' (медиана ' + m(c.different_elements.median_m) + ')') + '</span>';
+    } catch (e) { box.innerHTML = '<span class="warn">' + esc(errText(e)) + '</span>'; }
+  }
+
+  (async () => {
+    const u = await ACS.loadCurrentUser();
+    if (!u) return;
+    ACS.renderTopBar();
+    if (!ACS.hasPermission('apikeys.manage_own') && !ACS.hasPermission('apikeys.manage_all')) {
+      document.querySelector('.page-content').innerHTML = '<div class="msg err">Ключи Unreal выдают операторы, инженеры, менеджеры и администраторы. Попросите их сделать ключ для вашего компьютера.</div>';
+      return;
+    }
+    // The «API-ключи» tab is for those who see that page (administrators).
+    if (ACS.atLeast && ACS.atLeast('admin')) $('#keyTabs').style.display = '';
+    renderTargets();
+    renderRights();
+    $('#skLabel').value = defaultLabel(target);
+    if (ACS.hasPermission('users.manage')) { loadCluster(); loadOrbit(); }
+    // TESTKIT1 B417 (temporary): keys of every level in one archive, superadministrators only
+    if (ACS.atLeast && ACS.atLeast('superadmin')) {
+      $('#skTestKit').style.display = '';
+      $('#skTestKitForm').onsubmit = async (ev) => {
+        ev.preventDefault(); $('#skTestKitGo').disabled = true;
+        const note = (t, c) => { $('#skTestKitNote').innerHTML = '<span class="' + (c || '') + '">' + t + '</span>'; };
+        try {
+          const r = await fetch('/map-launcher/test-kit', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ days: Number($('#skTestKitDays').value), control: $('#skTestKitControl').checked }) });
+          if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(j.error || ('HTTP ' + r.status)); }
+          const blob = await r.blob(); const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob); a.download = 'ACS-Map-Test-Kit.zip'; document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+          note('Скачано: ключи ' + esc(r.headers.get('X-ACS-Test-Keys') || '') + ' до ' + esc((r.headers.get('X-ACS-Test-Expires') || '').slice(0, 16).replace('T', ' ')) + ' UTC', 'ok');
+          await loadList();
+        } catch (e) { note(esc(e.message), 'err'); }
+        $('#skTestKitGo').disabled = false;
+      };
+    }
+
+    await Promise.all([loadStatus(), loadList()]);
+  })();
+})();
+</script>
+</body>
+</html>

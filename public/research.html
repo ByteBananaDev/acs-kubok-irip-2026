@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<title>Research / Servers · ACS</title>
+<link href="/assets/theme.css?v=1.8.1.24-lasttest83-otherpages1-b340" rel="stylesheet"/><link rel="stylesheet" href="/assets/theme-light.css?v=1.8.1.24-lasttest83-otherpages1-b340"/><script src="/assets/theme-boot.js?v=1.8.1.24-lasttest83-otherpages1-b340"></script>
+<link href="/assets/shell19.css?v=1.8.1.65-lasttest124-plutomgr1-b388" rel="stylesheet"/>
+<style>
+  .research-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(280px,.8fr);gap:14px}
+  .research-card{background:var(--ux-panel);border:1px solid var(--ux-border);border-radius:14px;padding:16px;box-shadow:var(--ux-shadow)}
+  .research-card h2{margin:0 0 5px}.research-card p{margin:0;color:var(--ux-soft)}
+  .tabs{display:flex;gap:7px;flex-wrap:wrap;margin:14px 0}.tab{border:1px solid var(--ux-border);background:var(--ux-panel2);color:var(--ux-soft);border-radius:10px;padding:8px 12px;cursor:pointer}.tab.active{color:var(--ux-text);border-color:#3977c7;background:#10243f}
+  .node-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px}.node{background:var(--ux-panel2);border:1px solid var(--ux-border);border-radius:12px;padding:14px}.node-head{display:flex;gap:10px;align-items:flex-start}.node-head>div:first-child{flex:1;min-width:0}.node-name{font-weight:700;color:var(--ux-text)}.node-id{font:11px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ux-dim);overflow-wrap:anywhere;margin-top:3px}.chips{display:flex;gap:5px;flex-wrap:wrap;margin-top:10px}.mini{font-size:10px;padding:3px 7px;border-radius:999px;border:1px solid var(--ux-border);color:var(--ux-soft)}.mini.ok{color:#8fe3b6;border-color:#245f43}.mini.warn{color:#ffd17c;border-color:#735622}.mini.off{color:#9ba9ba}
+  .metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:12px}.metric{border:1px solid var(--ux-border);border-radius:8px;padding:8px}.metric span{display:block;font-size:9px;text-transform:uppercase;letter-spacing:.08em;color:var(--ux-dim)}.metric b{display:block;margin-top:3px;font-size:12px;color:var(--ux-text);overflow-wrap:anywhere}
+  .access-list,.mount-list{display:grid;gap:8px;margin-top:12px}.access,.mount{display:flex;gap:10px;align-items:flex-start;padding:9px;border:1px solid var(--ux-border);border-radius:9px;background:var(--ux-panel2)}.access b{min-width:18px}.mount code{min-width:92px;color:#9dc7ff}.mount>div{min-width:0}.mount small{display:block;margin-top:2px;color:var(--ux-dim)}
+  .pipeline,.processor-output{font:12px/1.65 ui-monospace,SFMono-Regular,Menlo,monospace;background:#07111f;border:1px solid var(--ux-border);border-radius:10px;padding:12px;color:#cfe4ff;white-space:pre-wrap;margin-top:12px;overflow:auto}.role-summary{font-size:13px;color:var(--ux-soft);margin-top:7px}.empty{padding:22px;border:1px dashed var(--ux-border);border-radius:10px;text-align:center;color:var(--ux-soft)}
+  .stage{margin-top:12px;padding:10px;border-left:3px solid #b17b2d;background:rgba(177,123,45,.08);color:var(--ux-soft);font-size:12px}.stage.ok{border-left-color:#2e8b57;background:rgba(46,139,87,.08)}.stage.err{border-left-color:#b44242;background:rgba(180,66,66,.08)}
+  .processor-form{display:grid;grid-template-columns:repeat(4,minmax(100px,1fr));gap:9px;margin-top:14px}.processor-form .wide{grid-column:1/-1}.processor-form label,.storage-controls label{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--ux-dim);margin-bottom:4px}.processor-form input,.processor-form select,.processor-form textarea,.storage-controls select{width:100%;box-sizing:border-box;background:var(--ux-panel2);border:1px solid var(--ux-border);border-radius:8px;color:var(--ux-text);padding:9px}.processor-form textarea{min-height:210px;resize:vertical;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace}.processor-actions,.storage-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}.artifacts{display:grid;gap:6px;margin-top:10px}.artifacts a,.artifact-pending{display:block;padding:8px 10px;border:1px solid var(--ux-border);border-radius:8px;background:var(--ux-panel2)}
+  .role-panel{display:none}.role-panel.show{display:block}.storage-controls{margin-top:12px}.storage-output{margin-top:10px}.storage-output .metrics{margin-top:0}
+  @media(max-width:900px){.research-grid{grid-template-columns:1fr}}@media(max-width:700px){.processor-form{grid-template-columns:1fr 1fr}}@media(max-width:600px){.metrics{grid-template-columns:1fr}.processor-form{grid-template-columns:1fr}}
+</style>
+</head>
+<body class="ux19" data-acs-active="research">
+<div class="shell">
+<aside class="side"><div class="brand-row"><a class="brand" href="/dashboard"><span class="brand-mark"><img alt="" src="/assets/mirea-logo.svg"/></span><span><b>ACS</b><small>GROUND STATION</small></span></a></div><nav aria-label="Основная навигация" class="side-nav" id="acsShellNav"></nav><div class="side-foot"><div class="user-card"><span class="user-avatar" id="shellUserAvatar">?</span><span class="user-meta"><span class="user-name" id="shellUserName">—</span><br/><span class="user-role" id="shellUserRole">—</span></span></div><div class="side-actions"><button class="side-action" id="shellLogout">Выйти</button></div></div></aside>
+<main class="shell-main">
+<div class="page-head"><div><div class="crumb">RESEARCH / SERVERS</div><h1>Research Runtime</h1><div class="page-subtitle">Один контур для HUB Edge, VPS Compute и GPU Worker. Пользовательские вычисления изолированы от ACS Core.</div></div><div class="head-badges"><span class="status-chip" id="roleBadge">role: —</span><span class="status-chip" id="gatewayBadge">gateway: —</span></div></div>
+<div class="page-content page" id="page">
+  <div class="research-grid">
+    <div>
+      <section class="research-card">
+        <h2>Серверы</h2><p>Доступные узлы и фактическая готовность Research Runtime.</p>
+        <div class="tabs" id="tabs"><button class="tab active" data-role="all">Все</button><button class="tab" data-role="edge">HUB / Edge</button><button class="tab" data-role="compute">VPS / Compute</button><button class="tab" data-role="gpu-compute">Worker / GPU</button></div>
+        <div class="node-grid" id="nodes"><div class="empty">Загрузка…</div></div>
+      </section>
+      <section class="research-card role-panel" id="processorPanel" style="margin-top:14px">
+        <h2>Docker Processor</h2><p>Запуск Python/shell на выбранном готовом HUB или VPS. Входные данные всегда монтируются только на чтение.</p>
+        <div class="stage" id="processorStage">Проверка готовности…</div>
+        <div class="processor-form" id="processorForm" style="display:none">
+          <div class="wide"><label>Узел исполнения</label><select id="procNode"></select></div>
+          <div class="wide"><label>Recording path относительно ACS_RECORDING_DIR выбранного узла</label><input id="procInput" placeholder="например: 2026-09-15/observation-001928"/></div>
+          <div class="wide"><label>Shared dataset path относительно ACS_DATASET_DIR · необязательно</label><input id="procShared" placeholder="например: satellites/mirea"/></div>
+          <div><label>Runtime</label><select id="procLanguage"><option value="python">Python</option><option value="shell">Shell</option></select></div>
+          <div><label>CPU</label><input id="procCpu" type="number" min="0.1" step="0.1" value="2"/></div>
+          <div><label>RAM, MB</label><input id="procRam" type="number" min="64" step="64" value="1024"/></div>
+          <div><label>Timeout, sec</label><input id="procTimeout" type="number" min="1" value="600"/></div>
+          <div><label>Результат, GB</label><input id="procDisk" type="number" min="0.1" step="0.1" value="5"/></div>
+          <div class="wide"><label>Processor code</label><textarea id="procCode">from pathlib import Path
+import json
+
+inputs = list(Path('/acs/input').iterdir())
+result = {'inputs': [p.name for p in inputs]}
+Path('/acs/results/result.json').write_text(json.dumps(result, indent=2))
+print(result)</textarea></div>
+        </div>
+        <div class="processor-actions" id="processorActions" style="display:none"><input accept=".py,.sh,.txt" id="procFile" type="file"/><button class="btn" id="procRun">Запустить</button><span class="status-chip" id="procStatus">READY</span></div>
+        <div class="processor-output" id="procOutput" style="display:none"></div><div class="artifacts" id="procArtifacts"></div>
+      </section>
+      <section class="research-card role-panel" id="workspacePanel" style="margin-top:14px"><h2>Linux Workspace</h2><p>Для engineer+ предусмотрена полноценная KVM/QEMU VM с теми же `/acs/*` папками. Кнопка запуска остаётся заблокированной, пока не включены проверка официальных образов, virtiofs и сетевые ACL.</p><div class="stage">VM runtime: не активирован · ложная готовность не показывается.</div></section>
+      <section class="research-card role-panel" id="managePanel" style="margin-top:14px"><h2>Администрирование Runtime</h2><p>Admin+ управляет лимитами HUB/VPS/Worker, дисковым резервом, retention, доверенными образами и сетевой политикой. Критические значения пока остаются в защищённом env, а очистка диска доступна ниже через server-side validation.</p></section>
+      <section class="research-card" style="margin-top:14px"><h2>Data Pipeline</h2><p>Исходник остаётся неизменным; HUB не удаляет несинхронизированные результаты.</p><div class="pipeline">RX → HUB SSD → /acs/input (RO)
+             ↓
+      Docker / Linux VM
+             ↓
+      /acs/results (RW + quota)
+             ↓
+ verified HUB → VPS sync
+             ↓
+  HUB retention / VPS archive
+             ↓
+ VPS Compute → optional GPU Worker</div></section>
+    </div>
+    <div>
+      <section class="research-card"><h2>Ваш доступ</h2><div class="role-summary" id="roleSummary">—</div><div class="access-list" id="access"></div><div class="stage" id="runtimeStage">Загрузка состояния Runtime…</div></section>
+      <section class="research-card" style="margin-top:14px"><h2>Диски Research</h2><p>Свободное место, пул результатов и retention выбранного узла.</p><div class="storage-controls"><label>Узел</label><select id="storageNode"></select></div><div class="storage-output" id="storageOutput"><div class="empty">Выберите доступный узел.</div></div><div class="storage-actions" id="storageActions" style="display:none"><button class="btn" id="storagePreview">Проверить очистку</button><button class="btn" id="storageCleanup">Удалить просроченные</button></div><div class="stage" id="storageCleanupOutput" style="display:none"></div></section>
+      <section class="research-card" style="margin-top:14px"><h2>Общие папки</h2><p>Одинаковый контракт для Docker и Linux VM.</p><div class="mount-list" id="mounts"></div></section>
+    </div>
+  </div>
+</div>
+</main></div>
+<script src="/assets/common.js?v=1.8.1.24-lasttest83-otherpages1-b340"></script>
+<script src="/assets/shell19.js?v=1.8.1.83-lasttest142-fans1-b406"></script>
+<script>
+(async()=>{
+  const esc=v=>ACS.escapeHtml(String(v??''));
+  const fmtBytes=value=>{const n=Number(value||0);if(!Number.isFinite(n))return '—';const units=['B','KB','MB','GB','TB'];let x=n,i=0;while(x>=1024&&i<units.length-1){x/=1024;i++}return (i?x.toFixed(x>=100?0:x>=10?1:2):String(Math.round(x)))+' '+units[i]};
+  const me=await ACS.loadCurrentUser(); if(!me)return; ACSShell19.render({active:'research'});
+  const [profile,nodesResponse,contract,readiness]=await Promise.all([
+    ACS.api('/api/v1/research/profile'), ACS.api('/api/v1/research/nodes'), ACS.api('/api/v1/research/contract'), ACS.api('/api/v1/research/readiness')
+  ]);
+  document.querySelector('#roleBadge').textContent='role: '+String(profile.role?.preset||'custom').toUpperCase();
+  document.querySelector('#gatewayBadge').textContent='gateway: '+String(profile.gateway?.name||'—');
+  document.querySelector('#roleSummary').textContent=profile.role?.summary||'—';
+  document.querySelector('#runtimeStage').textContent='Runtime stage: '+String(readiness.stage||'inventory')+'. HUB доступен только через private WireGuard; публичный вход остаётся на gateway.';
+  const cap=profile.role?.capabilities||{};
+  const access=[['Просмотр инфраструктуры',cap.view],['Docker-обработчики',cap.docker_processors],['Linux Workspace',cap.linux_workspaces],['Управление дисками',cap.disk_manage],['Удалённые расчёты',cap.remote_compute],['GPU Compute',cap.gpu_compute],['Свои порты/образы',cap.manage]];
+  document.querySelector('#access').innerHTML=access.map(([name,on])=>`<div class="access"><b>${on?'✓':'—'}</b><div><strong>${esc(name)}</strong><small style="display:block;color:var(--ux-dim)">${on?'разрешено':'нет права для текущей роли'}</small></div></div>`).join('');
+  document.querySelector('#mounts').innerHTML=(contract.mounts||[]).map(m=>`<div class="mount"><code>${esc(m.guest_path)}</code><div><strong>${esc(String(m.mode).toUpperCase())}</strong><small>${esc(m.purpose)}</small></div></div>`).join('');
+  const readyMap=new Map((readiness.nodes||[]).map(n=>[n.id,n]));
+  const allNodes=nodesResponse.nodes||[];
+  const executableNodes=allNodes.filter(n=>['edge','compute'].includes(n.node_role));
+  const readyDockerNodes=executableNodes.filter(n=>readyMap.get(n.id)?.can_run_docker);
+  function resourceText(n){const p=n.policy||{},r=n.resources||{};if(n.node_role==='gpu-compute'){const g=r.gpu||{};return {cpu:r.total?.cpu_logical||r.host?.cpu_logical||p.cpu_max||'—',mem:r.total?.memory_total_mb||r.host?.memory_total_mb||p.memory_max_mb||'—',extra:(g.count??p.gpu_max??0)+' GPU'}}return {cpu:r.cpu_total||p.cpu_max||'—',mem:r.memory_total_mb||p.memory_max_mb||'—',extra:(p.disk_max_gb||'—')+' GB pool'}}
+  function nodeCard(n){const rd=readyMap.get(n.id)||{},x=resourceText(n);const online=!!n.online;return `<article class="node" data-node-role="${esc(n.node_role)}"><div class="node-head"><div><div class="node-name">${esc(n.name)}</div><div class="node-id">${esc(n.id)}</div></div><span class="status-chip ${online?'ok':'muted'}">${online?'ONLINE':'OFFLINE'}</span></div><div class="chips"><span class="mini ${rd.docker_ready?'ok':'off'}">Docker ${rd.docker_ready?'ready':'not ready'}</span><span class="mini ${rd.storage_ok?'ok':'warn'}">Disk ${rd.storage_ok?'ready':'pressure/unknown'}</span><span class="mini ${rd.linux_vm_ready?'ok':'off'}">Linux VM ${rd.linux_vm_ready?'ready':'not ready'}</span><span class="mini ${rd.research_agent_ready?'ok':'warn'}">Agent ${rd.research_agent_ready?'ready':'required'}</span></div><div class="metrics"><div class="metric"><span>Роль узла</span><b>${esc(n.role?.label||n.node_role)}</b></div><div class="metric"><span>Транспорт</span><b>${esc(n.network?.transport||'—')}</b></div><div class="metric"><span>CPU</span><b>${esc(x.cpu)}</b></div><div class="metric"><span>RAM, MB</span><b>${esc(x.mem)}</b></div><div class="metric"><span>Storage/GPU</span><b>${esc(x.extra)}</b></div><div class="metric"><span>Runtime stage</span><b>${esc(n.runtime?.stage||'—')}</b></div></div></article>`}
+  function draw(role='all'){const rows=role==='all'?allNodes:allNodes.filter(n=>n.node_role===role);document.querySelector('#nodes').innerHTML=rows.length?rows.map(nodeCard).join(''):'<div class="empty">Узлы этой роли пока не зарегистрированы.</div>'}
+  document.querySelectorAll('.tab').forEach(btn=>btn.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));btn.classList.add('active');draw(btn.dataset.role)});draw();
+
+  const optionHtml=n=>`<option value="${esc(n.id)}">${esc(n.role?.label||n.node_role)} · ${esc(n.name)}</option>`;
+  const storageSelect=document.querySelector('#storageNode');
+  const storageCandidates=executableNodes.filter(n=>n.online&&readyMap.get(n.id)?.endpoint_configured);
+  storageSelect.innerHTML=storageCandidates.length?storageCandidates.map(optionHtml).join(''):'<option value="">Нет доступных Research daemon</option>';
+  async function loadStorage(){
+    const nodeId=storageSelect.value,out=document.querySelector('#storageOutput'),actions=document.querySelector('#storageActions');actions.style.display='none';
+    if(!nodeId){out.innerHTML='<div class="empty">Нет настроенного HUB/VPS Research daemon.</div>';return}
+    out.innerHTML='<div class="empty">Чтение диска…</div>';
+    try{
+      const s=await ACS.api('/api/v1/research/storage?node_id='+encodeURIComponent(nodeId));const f=s.filesystem||{},r=s.research_results||{},p=s.policy||{};
+      out.innerHTML=`<div class="chips"><span class="mini ${s.accepting_jobs?'ok':'warn'}">${s.accepting_jobs?'ACCEPTING JOBS':'STORAGE PRESSURE'}</span><span class="mini">${esc(s.node_role||'—')}</span></div><div class="metrics"><div class="metric"><span>Свободно</span><b>${fmtBytes(f.free_bytes)}</b></div><div class="metric"><span>Всего FS</span><b>${fmtBytes(f.total_bytes)}</b></div><div class="metric"><span>Research results</span><b>${fmtBytes(r.bytes)} · ${Number(r.jobs||0)} jobs</b></div><div class="metric"><span>Pool limit</span><b>${esc(p.max_results_gb??'—')} GB</b></div><div class="metric"><span>Reserve free</span><b>${esc(p.min_free_gb??'—')} GB</b></div><div class="metric"><span>Job result max</span><b>${esc(p.job_max_result_gb??'—')} GB</b></div><div class="metric"><span>Retention</span><b>${esc(p.retention_days??'—')} days</b></div><div class="metric"><span>Cleanup eligible</span><b>${Number(r.cleanup_eligible_jobs||0)}</b></div></div>`;
+      if(cap.disk_manage)actions.style.display='flex';
+    }catch(error){out.innerHTML='<div class="stage err">'+esc(ACS.errorText(error))+'</div>'}
+  }
+  storageSelect.onchange=loadStorage; await loadStorage();
+  async function cleanupStorage(execute){const nodeId=storageSelect.value;if(!nodeId)return;const box=document.querySelector('#storageCleanupOutput');if(execute&&!confirm('Удалить только просроченные результаты по retention-политике выбранного узла?'))return;box.style.display='block';box.className='stage';box.textContent=execute?'Очистка…':'Проверка…';try{const body={node_id:nodeId,dry_run:!execute};if(execute)body.confirm='cleanup-retention';const r=await ACS.api('/api/v1/research/storage/cleanup',{method:'POST',body:JSON.stringify(body)});box.className='stage ok';box.textContent=(execute?'Удалено jobs: '+Number(r.removed_jobs||0):'Можно удалить jobs: '+Number(r.candidate_jobs||0))+'. Освобождаемый объём: '+fmtBytes(execute?r.removed_bytes:r.reclaimable_bytes);await loadStorage()}catch(error){box.className='stage err';box.textContent=ACS.errorText(error)}}
+  document.querySelector('#storagePreview').onclick=()=>cleanupStorage(false);document.querySelector('#storageCleanup').onclick=()=>cleanupStorage(true);
+
+  if(cap.docker_processors){
+    document.querySelector('#processorPanel').classList.add('show');
+    const stage=document.querySelector('#processorStage');
+    if(readyDockerNodes.length){stage.className='stage ok';stage.textContent='Готово узлов: '+readyDockerNodes.length+'. Контейнеры без сети; /acs/input и /acs/shared — RO; /acs/results ограничен квотой.';document.querySelector('#processorForm').style.display='grid';document.querySelector('#processorActions').style.display='flex';document.querySelector('#procNode').innerHTML=readyDockerNodes.map(optionHtml).join('')}
+    else{stage.textContent='Право есть, но ни один HUB/VPS Research Docker daemon сейчас не готов.'}
+  }
+  if(cap.linux_workspaces)document.querySelector('#workspacePanel').classList.add('show');
+  if(cap.manage)document.querySelector('#managePanel').classList.add('show');
+  async function refreshProcLimits(){const nodeId=document.querySelector('#procNode').value;if(!nodeId)return;try{const r=await ACS.api('/api/v1/research/processor/resources?node_id='+encodeURIComponent(nodeId));const l=r.limits||{};if(l.cpu_cores_per_job)document.querySelector('#procCpu').max=l.cpu_cores_per_job;if(l.memory_mb_per_job)document.querySelector('#procRam').max=l.memory_mb_per_job;if(l.timeout_sec)document.querySelector('#procTimeout').max=l.timeout_sec;if(l.result_disk_gb_per_job){document.querySelector('#procDisk').max=l.result_disk_gb_per_job;if(Number(document.querySelector('#procDisk').value)>Number(l.result_disk_gb_per_job))document.querySelector('#procDisk').value=Math.min(5,Number(l.result_disk_gb_per_job))}}catch(error){ACS.toast(ACS.errorText(error),'err')}}
+  document.querySelector('#procNode').onchange=refreshProcLimits;if(readyDockerNodes.length)await refreshProcLimits();
+  document.querySelector('#procFile').onchange=async e=>{const file=e.target.files?.[0];if(file)document.querySelector('#procCode').value=await file.text()};
+  document.querySelector('#procRun').onclick=async()=>{
+    const btn=document.querySelector('#procRun'),status=document.querySelector('#procStatus'),out=document.querySelector('#procOutput'),arts=document.querySelector('#procArtifacts');
+    const input=document.querySelector('#procInput').value.trim();if(!input){ACS.toast('Укажите относительный путь записи','err');return}
+    const nodeId=document.querySelector('#procNode').value;if(!nodeId){ACS.toast('Нет готового узла исполнения','err');return}
+    btn.disabled=true;status.textContent='RUNNING';out.style.display='block';out.textContent='Запуск контейнера на '+nodeId+'…';arts.innerHTML='';
+    try{
+      const shared=document.querySelector('#procShared').value.trim();
+      const result=await ACS.api('/api/v1/research/processors/run',{method:'POST',body:JSON.stringify({node_id:nodeId,language:document.querySelector('#procLanguage').value,code:document.querySelector('#procCode').value,inputs:[{source:'recordings',path:input,name:'recording'}],shared:shared?[{source:'datasets',path:shared,name:'shared'}]:[],resources:{cpu_cores:Number(document.querySelector('#procCpu').value),memory_mb:Number(document.querySelector('#procRam').value),timeout_sec:Number(document.querySelector('#procTimeout').value),result_disk_gb:Number(document.querySelector('#procDisk').value)}})});
+      const jobId=result.job_id||result.manifest?.job_id;status.textContent=String(result.status||'DONE').toUpperCase();out.textContent=['node: '+nodeId,'job: '+jobId,'exit: '+String(result.exit_code),'duration: '+String(result.duration_ms||0)+' ms','result: '+fmtBytes(result.result_bytes||0),'',result.stdout||'',result.stderr?('\nSTDERR:\n'+result.stderr):''].join('\n');
+      const state=result.manifest?.result_state||'available_on_vps';
+      if(state!=='available_on_vps'){arts.innerHTML=`<div class="artifact-pending">Результат сохранён на ${esc(nodeId)} и ожидает verified HUB → VPS sync. Скачивание появится после синхронизации.</div>`}
+      else{arts.innerHTML=(result.artifacts||[]).map(a=>`<a href="/api/v1/research/processor-jobs/${encodeURIComponent(jobId)}/artifacts/${a.name.split('/').map(encodeURIComponent).join('/')}">↧ ${esc(a.name)} · ${Number(a.size||0).toLocaleString('ru-RU')} B</a>`).join('')}
+      await loadStorage();
+    }catch(error){status.textContent='ERROR';out.textContent=ACS.errorText(error)}finally{btn.disabled=false}
+  };
+})().catch(error=>ACS.showPageError('#page',error,{title:'Не удалось открыть Research Runtime',retry:()=>location.reload()}));
+</script>
+</body></html>

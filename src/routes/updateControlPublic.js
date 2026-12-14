@@ -1,0 +1,5 @@
+"use strict";
+const express=require('express');const fs=require('node:fs');const path=require('node:path');const updates=require('../services/updateControl');const {pipeFile,attachmentDisposition}=require('../util/fileStream');
+const router=express.Router();
+router.get('/download/:id',(req,res)=>{const id=String(req.params.id||'');const p=updates.packageById(id);if(!p)return res.status(404).json({error:'package_not_found'});const {plan_id,device_id,expires_at,token}=req.query;if(!updates.verifyToken(String(plan_id||''),String(device_id||''),id,Number(expires_at||0),String(token||'')))return res.status(403).json({error:'download_token_invalid'});const paths=require('../config/paths');const file=path.join(paths.releaseStagingDir(),path.basename(p.stored_filename));if(!fs.existsSync(file))return res.status(404).json({error:'package_file_missing'});res.setHeader('Content-Type','application/zip');res.setHeader('Content-Length',String(fs.statSync(file).size));res.setHeader('X-ACS-SHA256',p.sha256);res.setHeader('Content-Disposition',attachmentDisposition(path.basename(p.original_filename||'update.zip'),'update.zip'));pipeFile(file,res);});
+module.exports=router;

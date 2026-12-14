@@ -1,0 +1,46 @@
+{
+  "manifest_version": 1,
+  "platform_version": "1.7.12.5",
+  "build": 187,
+  "update_code": "SPACEVIS1",
+  "channel": "stable",
+  "generated_by": "ACS SPACEVIS1 B187 publisher",
+  "assets": [
+    {
+      "name": "ACS_HUB_1.7.12.5_SPACEVIS1_linux-x86_64.zip",
+      "sha256": "e902c14480917444b6aea602260a08441c5e8c58a0471a892c27c42c6ac9438a",
+      "size": 64460
+    },
+    {
+      "name": "ACS_MOVER_FALLBACK_1.7.12.5_SPACEVIS1_linux-x86_64.zip",
+      "sha256": "ea2bc828068ae02bebc53ef24f4efb960276df6680e34c34cfda9aec7d063b9d",
+      "size": 881
+    },
+    {
+      "name": "ACS_SPACE_COMPUTE_1.7.12.5_SPACEVIS1_B187_WINDOWS_X64_FLEET.zip",
+      "sha256": "af8d8be17c285df347f167134ee52a02e4eee752bb1cbdd063e840a4fbe83e05",
+      "size": 706970
+    },
+    {
+      "name": "ACS_SPACE_RELAY_1.7.12.5_SPACEVIS1_linux-x86_64.zip",
+      "sha256": "2d87fbbe533d87a918d3d83ad217273eb67985a18f487eb4b19fe6afcb2f6746",
+      "size": 74001
+    },
+    {
+      "name": "ACS_WORKER_1.7.12.5_SPACEVIS1_linux-x86_64.zip",
+      "sha256": "dba4822e5b18678af3bb297a5ffeac6ae5994da85a0c7843d985489637f9a120",
+      "size": 49290
+    }
+  ],
+  "candidate_identity": {
+    "version": "1.7.12.5",
+    "update_code": "SPACEVIS1",
+    "build": 187,
+    "channel": "stable",
+    "assets_generated_after_tests": true,
+    "paired_hub": true,
+    "space_compute_windows": true,
+    "rx_backend": "integrated-in-vps",
+    "mover": "embedded-in-hub"
+  }
+}

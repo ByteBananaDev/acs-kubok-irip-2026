@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+
+<html lang="ru">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<title>Устройства · ACS</title>
+<link href="/assets/theme.css?v=1.8.1.24-lasttest83-otherpages1-b340" rel="stylesheet"/><link rel="stylesheet" href="/assets/theme-light.css?v=1.8.1.24-lasttest83-otherpages1-b340"/><script src="/assets/theme-boot.js?v=1.8.1.24-lasttest83-otherpages1-b340"></script><link href="/assets/shell19.css?v=1.8.1.65-lasttest124-plutomgr1-b388" rel="stylesheet"/>
+<style>
+  .toolbar { display: flex; gap: 10px; align-items: center; margin-bottom: 16px; flex-wrap: wrap; }
+  .toolbar .spacer { flex: 1; }
+
+  .dev-row {
+    display: grid;
+    grid-template-columns: 36px minmax(120px, 1.2fr) minmax(140px, 1.6fr) 90px 90px 90px 140px 120px;
+    gap: 12px;
+    align-items: center;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .dev-row.head {
+    font-size: 11px; color: var(--text-mute);
+    text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700;
+    border-bottom: 2px solid var(--border); background: var(--bg-soft);
+  }
+  .dev-row.disabled { opacity: 0.55; }
+
+  .dev-icon {
+    width: 28px; height: 28px;
+    border-radius: 6px;
+    display: grid; place-items: center;
+    font-size: 16px;
+    background: var(--blue-soft);
+    color: var(--blue-deep);
+  }
+  .dev-icon.hub   { background: var(--blue-soft);   color: var(--blue-deep); }
+  .dev-icon.mover { background: var(--green-soft);  color: var(--green); }
+  .dev-icon.rx    { background: var(--amber-soft);  color: var(--amber); }
+
+  .dev-id { font-weight: 700; font-family: ui-monospace, monospace; font-size: 13px; }
+  .dev-name { color: var(--text-soft); font-size: 13px; }
+  .dev-actions { display: flex; gap: 6px; justify-content: flex-end; }
+  .dev-actions .btn { height: 28px; padding: 0 10px; font-size: 11px; }
+
+  @media (max-width: 1100px) {
+    .dev-row { grid-template-columns: 36px 1fr 1fr; gap: 6px 12px; }
+    .dev-row.head { display: none; }
+    .dev-row > div:nth-child(n+4) { grid-column: 2 / -1; font-size: 12px; }
+    .dev-actions { grid-column: 1 / -1; justify-content: flex-start; }
+  }
+
+  .modal-bg {
+    position: fixed; inset: 0;
+    background: rgba(15, 37, 69, 0.5);
+    backdrop-filter: blur(4px);
+    z-index: 100; display: none;
+    align-items: flex-start; justify-content: center;
+    padding: 40px 16px; overflow-y: auto;
+  }
+  [data-theme="dark"] .modal-bg { background: rgba(0,0,0,0.6); }
+  .modal-bg.show { display: flex; }
+  .modal {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    max-width: 600px; width: 100%;
+    padding: 24px 28px;
+    box-shadow: 0 32px 80px rgba(15,37,69,0.25);
+    position: relative;
+  }
+  .modal h2 { font-size: 20px; font-weight: 800; margin-bottom: 4px; }
+  .modal-sub { color: var(--text-soft); margin-bottom: 18px; font-size: 13px; }
+  .modal-close {
+    position: absolute; top: 14px; right: 14px;
+    width: 30px; height: 30px;
+    background: none; border: none; cursor: pointer;
+    color: var(--text-mute); font-size: 20px;
+    border-radius: 6px;
+  }
+  .modal-close:hover { background: var(--bg-hover); color: var(--text); }
+  .modal-section { margin-top: 20px; }
+  .modal-section h3 {
+    font-size: 12px; font-weight: 800;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--blue); margin-bottom: 10px;
+  }
+
+  /* Secret reveal block */
+  .secret-block {
+    background: var(--bg-soft);
+    border: 1px solid var(--amber);
+    border-left: 4px solid var(--amber);
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin-bottom: 14px;
+  }
+  .secret-block h4 {
+    color: var(--amber);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .secret-value {
+    font-family: ui-monospace, monospace;
+    font-size: 12.5px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 8px 10px;
+    word-break: break-all;
+    user-select: all;
+    margin-bottom: 8px;
+  }
+  .secret-actions { display: flex; gap: 6px; }
+  .secret-actions .btn { height: 28px; padding: 0 10px; font-size: 11px; }
+  .secret-notice { font-size: 11px; color: var(--text-soft); margin-top: 6px; }
+</style>
+</head>
+<body class="ux19" data-acs-active="devices">
+<header class="top-bar" id="topBar" style="display:none"></header>
+<div class="shell"><aside class="side"><div class="brand-row"><a class="brand" href="/dashboard"><span class="brand-mark"><img alt="" src="/assets/mirea-logo.svg"/></span><span><b>ACS</b><small>GROUND STATION</small></span></a></div><nav aria-label="Основная навигация" class="side-nav" id="acsShellNav"></nav><div class="side-foot"><div class="user-card"><span class="user-avatar" id="shellUserAvatar">?</span><span class="user-meta"><span class="user-name" id="shellUserName">—</span><br/><span class="user-role" id="shellUserRole">—</span></span></div><div class="side-actions"><button class="side-action" id="shellLogout">Выйти</button></div></div></aside><main class="shell-main"><div class="page-head"><div><div class="crumb">СИСТЕМА / УСТРОЙСТВА</div><h1>Устройства</h1><div class="page-subtitle">Реестр узлов системы: hub / mover / rx, состояние связи и регистрация оборудования.</div></div><div class="head-badges"></div></div><div class="page-content">
+
+
+<div id="msg"></div>
+<div class="toolbar">
+<button class="btn" id="btnAdd">+ Зарегистрировать устройство</button>
+<div class="spacer"></div>
+<span class="mono" id="counter" style="color: var(--text-mute); font-size: 12px;"></span>
+</div>
+<div class="card" style="padding: 0;">
+<div class="dev-row head">
+<div></div>
+<div>ID</div>
+<div>Имя · Локация</div>
+<div>Тип</div>
+<div>Связь</div>
+<div>Статус</div>
+<div>Посл. контакт</div>
+<div></div>
+</div>
+<div id="devList"></div>
+</div>
+</div></main></div>
+<!-- Create modal -->
+<div class="modal-bg" id="createBg">
+<div class="modal" role="dialog">
+<button class="modal-close" data-close="create">×</button>
+<h2>Регистрация устройства</h2>
+<div class="modal-sub">Создаст запись в реестре и выдаст HMAC-секрет, который надо сохранить на устройстве.</div>
+<div id="createErr"></div>
+<div id="createSecretBlock"></div>
+<form id="createForm">
+<div class="form-row">
+<label>Тип устройства</label>
+<select id="cType">
+<option value="hub">hub — сервер в пультовой</option>
+<option value="mover">mover — ноут в шкафу</option>
+<option value="rx">rx — мини-ПК у антенны</option>
+<option value="agent_legacy">agent_legacy — старый агент v1.5</option>
+</select>
+</div>
+<div class="form-row">
+<label>ID (пустое = автогенерация)</label>
+<input autocomplete="off" id="cId" placeholder="hub-01"/>
+</div>
+<div class="form-row">
+<label>Имя (читаемое название)</label>
+<input autocomplete="off" id="cName"/>
+</div>
+<div class="form-row">
+<label>Локация</label>
+<input autocomplete="off" id="cLocation"/>
+</div>
+<div class="form-row" id="cParentRow">
+<label>Родительский hub (для mover/rx)</label>
+<select id="cParent"></select>
+</div>
+<div style="display: flex; gap: 10px; margin-top: 18px;">
+<button class="btn" id="cSubmit" type="submit">Создать</button>
+<button class="btn secondary" data-close="create" type="button">Закрыть</button>
+</div>
+</form>
+</div>
+</div>
+<!-- Edit modal -->
+<div class="modal-bg" id="editBg">
+<div class="modal" role="dialog">
+<button class="modal-close" data-close="edit">×</button>
+<h2 id="editTitle">Устройство</h2>
+<div class="modal-sub" id="editSub"></div>
+<div id="editErr"></div>
+<div id="editSecretBlock"></div>
+<div class="modal-section">
+<h3>Профиль</h3>
+<div class="form-row">
+<label>Имя</label>
+<input autocomplete="off" id="eName"/>
+</div>
+<div class="form-row">
+<label>Локация</label>
+<input autocomplete="off" id="eLocation"/>
+</div>
+<div class="form-row">
+<label>Родительский hub</label>
+<select id="eParent"></select>
+</div>
+<div class="form-row">
+<label>Статус</label>
+<select id="eEnabled">
+<option value="1">Активно</option>
+<option value="0">Заблокировано</option>
+</select>
+</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn secondary" id="eSave">Сохранить</button><a class="btn secondary" id="eLogsLink" href="/logs">Логи устройства</a></div>
+</div>
+<div class="modal-section">
+<h3>HMAC-ключ</h3>
+<p style="font-size: 12.5px; color: var(--text-soft); margin-bottom: 10px;">
+          Используется для аутентификации устройства при подключении.
+          Ротация немедленно отзывает старый ключ.
+        </p>
+<button class="btn secondary" id="eRotate">Сгенерировать новый ключ</button>
+</div>
+<div class="modal-section">
+<h3>Опасная зона</h3>
+<button class="btn danger" id="eDelete">Удалить устройство</button>
+</div>
+</div>
+</div>
+<script src="/assets/common.js?v=1.8.1.24-lasttest83-otherpages1-b340"></script><script src="/assets/shell19.js?v=1.8.1.83-lasttest142-fans1-b406"></script><script>(function bootShell(){if(window.ACS&&ACS.getUser&&ACS.getUser()){ACSShell19.render({active:document.body.dataset.acsActive});return;}setTimeout(bootShell,80);})();</script>
+<script>
+  (async () => {
+    const u = await ACS.loadCurrentUser();
+    if (!u) return;
+    if (!ACS.hasPermission('devices.manage')) {
+      document.querySelector('main').innerHTML = '<div class="msg err">У вас нет права <code>devices.manage</code>.</div>';
+      ACS.renderTopBar();
+      return;
+    }
+    ACS.renderTopBar();
+    await refreshList();
+    const deepId = new URLSearchParams(location.search).get('device_id');
+    if (deepId && allDevices.some(d => d.id === deepId)) await openEdit(deepId);
+  })();
+
+  const $ = (sel) => document.querySelector(sel);
+
+  const ERR = {
+    id_taken: 'Такой ID уже зарегистрирован',
+    id_invalid: 'ID может содержать только латиницу, цифры, .-_',
+    device_type_invalid: 'Неизвестный тип устройства',
+    parent_not_found: 'Родительский hub не найден',
+    parent_must_be_hub: 'Родителем может быть только hub',
+    hub_has_no_parent: 'Hub не может иметь родителя',
+    hub_has_children: 'У hub есть подчинённые устройства — сначала переподчините их',
+    not_found: 'Не найдено',
+    forbidden: 'Нет прав',
+  };
+  const errText = (e) => ERR[e?.body?.error] || e?.body?.error || e.message || 'Ошибка';
+
+  const TYPE_ICONS = { hub: '⚙', mover: '↻', rx: '📡', agent_legacy: '◇' };
+
+  function fmtTs(ts) {
+    if (!ts) return '—';
+    return new Date(ts * 1000).toLocaleString('ru-RU', { dateStyle: 'short', timeStyle: 'short' });
+  }
+  function msg(text, cls, holder) {
+    const el = $('#' + (holder || 'msg'));
+    el.innerHTML = text ? '<div class="msg ' + cls + '">' + text + '</div>' : '';
+  }
+
+  let allDevices = [];
+
+  async function refreshList() {
+    msg('', '');
+    let r;
+    try { r = await ACS.api('/api/devices'); } catch (e) { msg(errText(e), 'err'); return; }
+    allDevices = r.devices;
+    const list = $('#devList');
+    list.innerHTML = '';
+    for (const d of r.devices) {
+      const row = document.createElement('div');
+      row.className = 'dev-row' + (d.enabled ? '' : ' disabled');
+      const linkPill = d.online ? '<span class="pill ok">ONLINE</span>'
+                                : (d.last_seen_at ? '<span class="pill warn">OFFLINE</span>'
+                                                  : '<span class="pill">NEVER</span>');
+      const stateBadge = d.system_state ? '<span class="pill">' + d.system_state + '</span>' : '<span style="color: var(--text-mute);">—</span>';
+      const parent = d.parent_hub_id || '—';
+      const nameLoc = (d.name || '<span style="color: var(--text-mute);">без имени</span>') +
+        (d.location ? ' · <span style="color: var(--text-mute); font-size: 12px;">' + d.location + '</span>' : '');
+      row.innerHTML =
+        '<div class="dev-icon ' + d.device_type + '">' + (TYPE_ICONS[d.device_type] || '?') + '</div>' +
+        '<div><div class="dev-id">' + d.id + '</div><div style="font-size: 11px; color: var(--text-mute);">parent: ' + parent + '</div></div>' +
+        '<div class="dev-name">' + nameLoc + '</div>' +
+        '<div><span class="pill">' + d.device_type + '</span></div>' +
+        '<div>' + linkPill + '</div>' +
+        '<div>' + stateBadge + '</div>' +
+        '<div style="font-size: 11px; color: var(--text-mute); font-family: ui-monospace, monospace;">' + fmtTs(d.last_seen_at) + '</div>' +
+        '<div class="dev-actions"><button class="btn secondary" data-edit="' + d.id + '">Открыть</button></div>';
+      list.appendChild(row);
+    }
+    $('#counter').textContent = r.devices.length + ' устройств';
+    list.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => openEdit(b.dataset.edit));
+
+    // Re-populate parent selectors
+    populateParentOptions($('#cParent'));
+    populateParentOptions($('#eParent'));
+  }
+
+  function populateParentOptions(sel) {
+    if (!sel) return;
+    const current = sel.value;
+    sel.innerHTML = '<option value="">— (нет)</option>' +
+      allDevices.filter(d => d.device_type === 'hub')
+                .map(d => '<option value="' + d.id + '">' + d.id + (d.name ? ' (' + d.name + ')' : '') + '</option>')
+                .join('');
+    if (current) sel.value = current;
+  }
+
+  function openModal(name)  { $('#' + name + 'Bg').classList.add('show'); }
+  function closeModal(name) { $('#' + name + 'Bg').classList.remove('show'); }
+  document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => closeModal(b.dataset.close));
+
+  function makeSecretBlock(secret, title) {
+    return '<div class="secret-block">' +
+      '<h4>⚠ ' + (title || 'Секрет (показывается один раз)') + '</h4>' +
+      '<div class="secret-value" id="secValue">' + secret + '</div>' +
+      '<div class="secret-actions">' +
+        '<button class="btn secondary" type="button" onclick="navigator.clipboard.writeText(document.getElementById(\'secValue\').textContent).then(()=>this.textContent=\'Скопировано ✓\')">Скопировать</button>' +
+      '</div>' +
+      '<div class="secret-notice">Сохраните секрет в безопасном месте. После закрытия окна получить его повторно нельзя.</div>' +
+    '</div>';
+  }
+
+  // ── Create ─────────────────────────────────────────
+  $('#btnAdd').onclick = () => {
+    $('#createForm').reset();
+    msg('', '', 'createErr');
+    $('#createSecretBlock').innerHTML = '';
+    $('#createForm').style.display = '';
+    openModal('create');
+  };
+
+  // Show/hide parent based on type
+  $('#cType').onchange = () => {
+    $('#cParentRow').style.display = ($('#cType').value === 'hub') ? 'none' : '';
+  };
+
+  $('#createForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    msg('', '', 'createErr');
+    const body = {
+      device_type: $('#cType').value,
+      name: $('#cName').value.trim() || null,
+      location: $('#cLocation').value.trim() || null,
+    };
+    const id = $('#cId').value.trim();
+    if (id) body.id = id;
+    if (body.device_type !== 'hub') {
+      const p = $('#cParent').value;
+      if (p) body.parent_hub_id = p;
+    }
+    $('#cSubmit').disabled = true;
+    try {
+      const r = await ACS.api('/api/devices', { method: 'POST', body: JSON.stringify(body) });
+      $('#createForm').style.display = 'none';
+      $('#createSecretBlock').innerHTML = makeSecretBlock(r.hmac_secret, 'HMAC-секрет (показывается один раз)');
+      await refreshList();
+    } catch (e) {
+      msg(errText(e), 'err', 'createErr');
+    } finally {
+      $('#cSubmit').disabled = false;
+    }
+  });
+
+  // ── Edit ───────────────────────────────────────────
+  let editing = null;
+
+  async function openEdit(id) {
+    let r;
+    try { r = await ACS.api('/api/devices/' + encodeURIComponent(id)); }
+    catch (e) { msg(errText(e), 'err'); return; }
+    editing = r.device;
+
+    $('#editTitle').textContent = editing.id + ' · ' + editing.device_type;
+    const logsLink = $('#eLogsLink'); if (logsLink) logsLink.href = '/logs?device_id=' + encodeURIComponent(editing.id);
+    $('#editSub').innerHTML = (editing.name || '—') + ' · ' + (editing.location || '—') + ' · создан ' + fmtTs(editing.created_at);
+    $('#eName').value = editing.name || '';
+    $('#eLocation').value = editing.location || '';
+    populateParentOptions($('#eParent'));
+    $('#eParent').value = editing.parent_hub_id || '';
+    $('#eEnabled').value = editing.enabled ? '1' : '0';
+    $('#editSecretBlock').innerHTML = '';
+    msg('', '', 'editErr');
+
+    // Hide parent for hub
+    $('#eParent').parentElement.style.display = (editing.device_type === 'hub') ? 'none' : '';
+
+    openModal('edit');
+  }
+
+  $('#eSave').onclick = async () => {
+    if (!editing) return;
+    msg('', '', 'editErr');
+    const body = {
+      name: $('#eName').value.trim() || null,
+      location: $('#eLocation').value.trim() || null,
+      enabled: $('#eEnabled').value === '1',
+    };
+    if (editing.device_type !== 'hub') body.parent_hub_id = $('#eParent').value || null;
+    try {
+      const r = await ACS.api('/api/devices/' + encodeURIComponent(editing.id), { method: 'PATCH', body: JSON.stringify(body) });
+      editing = r.device;
+      msg('Сохранено', 'ok', 'editErr');
+      await refreshList();
+    } catch (e) { msg(errText(e), 'err', 'editErr'); }
+  };
+
+  $('#eRotate').onclick = async () => {
+    if (!editing) return;
+    if (!confirm('Сгенерировать новый HMAC-ключ? Старый перестанет работать немедленно.')) return;
+    msg('', '', 'editErr');
+    try {
+      const r = await ACS.api('/api/devices/' + encodeURIComponent(editing.id) + '/rotate-key', { method: 'POST' });
+      $('#editSecretBlock').innerHTML = makeSecretBlock(r.hmac_secret, 'Новый HMAC-секрет');
+    } catch (e) { msg(errText(e), 'err', 'editErr'); }
+  };
+
+  $('#eDelete').onclick = async () => {
+    if (!editing) return;
+    if (!confirm('Удалить устройство "' + editing.id + '"? Это необратимо.')) return;
+    msg('', '', 'editErr');
+    try {
+      await ACS.api('/api/devices/' + encodeURIComponent(editing.id), { method: 'DELETE' });
+      closeModal('edit');
+      msg('Устройство удалено', 'ok');
+      await refreshList();
+    } catch (e) { msg(errText(e), 'err', 'editErr'); }
+  };
+  </script>
+</body>
+</html>

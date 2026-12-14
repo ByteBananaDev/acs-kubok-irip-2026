@@ -1,0 +1,16 @@
+[Unit]
+Description=ACS HUB local VM console (loopback only)
+After=network.target libvirtd.service
+
+[Service]
+Type=simple
+User=root
+Group=root
+ExecStart=/usr/bin/python3 /opt/acs-hub/local-vm/local_vm_console.py
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

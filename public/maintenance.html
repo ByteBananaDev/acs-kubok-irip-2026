@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+
+<html lang="ru">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="noindex, nofollow" name="robots"/>
+<title>Технические работы — ACS</title>
+<link href="/assets/theme.css?v=1.8.1.24-lasttest83-otherpages1-b340" rel="stylesheet"/><link rel="stylesheet" href="/assets/theme-light.css?v=1.8.1.24-lasttest83-otherpages1-b340"/><script src="/assets/theme-boot.js?v=1.8.1.24-lasttest83-otherpages1-b340"></script><link href="/assets/auth19.css?v=1.8.1.24-lasttest83-otherpages1-b340" rel="stylesheet"/>
+<style>
+  body { display:flex; align-items:center; justify-content:center; min-height:100vh; margin:0; }
+  .wrap { max-width:560px; width:92%; text-align:center; padding:32px; }
+  .badge { display:inline-block; font-size:12px; letter-spacing:.08em; text-transform:uppercase;
+    color:#d9a441; border:1px solid color-mix(in srgb,#d9a441 50%,transparent); border-radius:20px; padding:5px 14px; margin-bottom:18px; }
+  h1 { font-size:26px; margin:0 0 10px; }
+  .reason { font-size:16px; color:var(--text-soft); margin:0 0 8px; }
+  .message { font-size:14px; color:var(--text-mute); white-space:pre-wrap; margin:0 auto 22px; max-width:460px; }
+  .dot { display:inline-block; width:8px; height:8px; border-radius:50%; background:#d9a441; margin-right:6px; animation:pulse 1.6s infinite; }
+  @keyframes pulse { 0%,100%{opacity:.3} 50%{opacity:1} }
+  .check { font-size:13px; color:var(--text-mute); margin-bottom:24px; }
+  .admin-toggle { font-size:13px; color:var(--blue); cursor:pointer; user-select:none; }
+  .login { margin-top:18px; display:none; background:var(--surface-2); border:1px solid var(--border);
+    border-radius:12px; padding:18px; text-align:left; }
+  .login.open { display:block; }
+  .login label { display:block; font-size:12px; color:var(--text-mute); margin:8px 0 4px; }
+  .login input { width:100%; box-sizing:border-box; height:38px; padding:0 12px; border-radius:8px;
+    border:1px solid var(--border); background:var(--surface); color:var(--text); }
+  .login button { margin-top:14px; width:100%; }
+  .err { color:#d65a5a; font-size:13px; margin-top:10px; min-height:16px; }
+  .foot { margin-top:26px; font-size:12px; color:var(--text-mute); }
+</style>
+</head>
+<body class="auth19 maintenance19"><div class="auth-top"><a class="auth-brand" href="/"><span class="auth-mark"><img alt="" src="/assets/mirea-logo.svg"/></span><span><b>ACS</b><small>GROUND STATION</small></span></a></div><div class="auth-version">ACS · 1.7.10.17 CLEANBASE1 · B81</div>
+<div class="auth-center"><main class="auth-card">
+<span class="maint-badge"><span class="maint-dot"></span>Технические работы</span>
+<h1 id="title">Сайт временно недоступен</h1>
+<p class="reason" id="reason">Идут технические работы.</p>
+<p class="message" id="message"></p>
+<div class="check"><span id="checkText">Автоматическая проверка каждые 30 секунд…</span></div>
+<div class="admin-toggle" id="adminToggle">Вход для администратора</div>
+<div class="login" id="loginBox">
+<label>Логин</label>
+<input autocomplete="username" id="u"/>
+<label>Пароль</label>
+<input autocomplete="current-password" id="p" type="password"/>
+<button class="btn" id="loginBtn">Войти</button>
+<div class="err" id="err"></div>
+</div>
+<div class="foot">ACS · Система управления антенным комплексом</div>
+</main></div>
+<script>
+  const $ = id => document.getElementById(id);
+  (function theme(){ const t=localStorage.getItem('acs-theme')||'light'; document.documentElement.setAttribute('data-theme',t); })();
+
+  // B377: opened directly as /maintenance while maintenance is off, a reload
+  // landed on the same page again and looped forever; go to the app instead.
+  function leave(){
+    if (/^\/maintenance(?:\.html)?\/?$/.test(location.pathname)) location.replace('/');
+    else location.reload();
+  }
+
+  async function loadReason(){
+    try {
+      const r = await fetch('/maintenance-reason.json', { cache:'no-store' });
+      const d = await r.json();
+      if (!d.enabled) { leave(); return; }   // maintenance lifted → back to app
+      if (d.reason)  { $('title').textContent = d.reason; $('reason').textContent = ''; }
+      if (d.message) $('message').textContent = d.message;
+    } catch(_) { /* keep defaults */ }
+  }
+
+  // Periodic re-check: if maintenance is lifted (or we became admin) the app loads.
+  async function recheck(){
+    try {
+      const r = await fetch('/maintenance-reason.json', { cache:'no-store' });
+      const d = await r.json();
+      if (!d.enabled) leave();
+    } catch(_) {}
+  }
+
+  $('adminToggle').onclick = () => { $('loginBox').classList.toggle('open'); $('u').focus(); };
+
+  async function doLogin(){
+    $('err').textContent='';
+    const username=$('u').value.trim(), password=$('p').value;
+    if(!username||!password){ $('err').textContent='Введите логин и пароль'; return; }
+    try {
+      const r = await fetch('/api/login', { method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ username, password }) });
+      const d = await r.json().catch(()=>({}));
+      if (!r.ok) { $('err').textContent = d.error==='invalid_credentials' ? 'Неверный логин или пароль' : (d.error||'Ошибка входа'); return; }
+      // Admins bypass the gate → app loads; non-admins will just see this page again.
+      location.href = '/';
+    } catch(e){ $('err').textContent='Сеть недоступна'; }
+  }
+  $('loginBtn').onclick = doLogin;
+  $('p').addEventListener('keydown', e => { if(e.key==='Enter') doLogin(); });
+
+  loadReason();
+  setInterval(recheck, 30000);
+  </script>
+</body>
+</html>

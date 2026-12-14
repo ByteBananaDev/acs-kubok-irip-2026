@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <meta name="theme-color" content="#070f1c"/>
+  <title>ACS Space · Снимки Meteor</title>
+  <link rel="stylesheet" href="/assets/theme.css?v=1.8.1.24-lasttest83-otherpages1-b340"/><link rel="stylesheet" href="/assets/theme-light.css?v=1.8.1.24-lasttest83-otherpages1-b340"/><script src="/assets/theme-boot.js?v=1.8.1.24-lasttest83-otherpages1-b340"></script>
+  <link rel="stylesheet" href="/assets/shell19.css?v=1.8.1.65-lasttest124-plutomgr1-b388"/>
+  <link rel="stylesheet" href="./meteor-schedule.css?v=1.8.1.24-lasttest83-otherpages1-b340"/>
+  <link rel="stylesheet" href="./meteor-gallery.css?v=1.8.1.24-lasttest83-otherpages1-b340"/>
+</head>
+<body class="ux19" data-acs-active="meteor">
+<header class="top-bar" id="topBar" style="display:none"></header>
+<div class="shell">
+  <aside class="side">
+    <div class="brand-row"><a class="brand" href="/dashboard"><span class="brand-mark"><img alt="" src="/assets/mirea-logo.svg"/></span><span><b>ACS</b><small>GROUND STATION</small></span></a></div>
+    <nav aria-label="Основная навигация" class="side-nav" id="acsShellNav"></nav>
+    <div class="side-foot"><div class="user-card"><span class="user-avatar" id="shellUserAvatar">?</span><span class="user-meta"><span class="user-name" id="shellUserName">—</span><br/><span class="user-role" id="shellUserRole">—</span></span></div><div class="side-actions"><button class="side-action" id="shellLogout">Выйти</button></div></div>
+  </aside>
+  <main class="shell-main">
+    <div class="page-head">
+      <div>
+        <div class="crumb">ПРИЁМ ДАННЫХ / METEOR LRPT</div>
+        <h1>Снимки Meteor</h1>
+        <div class="page-subtitle">Пролёты по дням → основные снимки пролёта по группам → внутри снимка его обработанные версии (коррекция, проекция, выравнивание). В просмотре: колесо — масштаб, перетаскивание — сдвиг, ← → — соседние версии, Esc — закрыть.</div>
+      </div>
+      <div class="meteor-head-actions">
+        <a class="btn secondary" href="./meteor">Пролёты</a>
+        <a class="btn secondary" href="./satellite-acquisition">Другие спутники</a>
+        <button class="btn" id="refresh" type="button">Обновить</button>
+      </div>
+    </div>
+    <div class="page-content meteor-page">
+      <section class="meteor-toolbar gal-toolbar">
+        <label>Спутник
+          <select id="satFilter"><option value="">Все спутники</option></select>
+        </label>
+        <label id="kindWrap" hidden>Группы
+          <select id="kindFilter"><option value="all">Все группы</option><option value="composite">Цветные композиты</option><option value="channel">Каналы MSU-MR</option><option value="other">Прочие продукты</option></select>
+        </label>
+        <label>Размер превью
+          <select id="thumbSize"><option value="small">Мелкие</option><option value="medium" selected>Средние</option><option value="large">Крупные</option></select>
+        </label>
+        <span id="summary">—</span>
+      </section>
+      <nav class="gal-crumbs" id="crumbs" aria-label="Навигация по архиву"><b>Все пролёты</b></nav>
+      <div id="error" class="meteor-error" hidden></div>
+      <section id="passes" class="gal-passes" aria-live="polite">
+        <article class="meteor-loading">Загружаю архив снимков…</article>
+      </section>
+      <div class="gal-more"><button class="btn secondary" id="more" type="button" hidden>Показать более ранние пролёты</button></div>
+    </div>
+  </main>
+</div>
+
+<div class="gal-viewer" id="viewer" role="dialog" aria-modal="true" aria-label="Просмотр снимка" hidden>
+  <div class="gal-bar">
+    <div class="gal-title"><b id="vTitle">—</b><small id="vMeta">—</small></div>
+    <div class="gal-tools">
+      <span class="gal-zoom" id="vZoom">—</span>
+      <button type="button" class="gal-btn" id="vFit" title="Вписать в экран (0)">Вписать</button>
+      <button type="button" class="gal-btn" id="vOne" title="Исходный размер 1:1 (1)">1:1</button>
+      <a class="gal-btn" id="vDownload" href="#" title="Скачать оригинал">Скачать</a>
+      <a class="gal-btn" id="vOpen" href="#" target="_blank" rel="noopener" title="Открыть оригинал в новой вкладке">Оригинал</a>
+      <button type="button" class="gal-btn close" id="vClose" title="Закрыть (Esc)">✕</button>
+    </div>
+  </div>
+  <div class="gal-stage" id="vStage">
+    <img id="vImg" alt="" draggable="false"/>
+    <div class="gal-loading" id="vLoading">Загрузка снимка…</div>
+    <button type="button" class="gal-nav prev" id="vPrev" title="Предыдущий снимок (←)">‹</button>
+    <button type="button" class="gal-nav next" id="vNext" title="Следующий снимок (→)">›</button>
+  </div>
+  <div class="gal-strip" id="vStrip"></div>
+</div>
+
+<script src="/assets/common.js?v=1.8.1.24-lasttest83-otherpages1-b340"></script>
+<script src="/assets/shell19.js?v=1.8.1.65-lasttest124-plutomgr1-b388"></script>
+<script>
+(function bootMeteorShell(){
+  if(window.ACS&&ACS.getUser&&ACS.getUser()){ACSShell19.render({active:'meteor'});return;}
+  setTimeout(bootMeteorShell,80);
+})();
+</script>
+<script type="module" src="./meteor-gallery.mjs?v=1.8.1.24-lasttest83-otherpages1-b340"></script>
+</body>
+</html>

@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+
+<html lang="ru">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<title>Пользователи · ACS</title>
+<link href="/assets/theme.css?v=1.8.1.24-lasttest83-otherpages1-b340" rel="stylesheet"/><link rel="stylesheet" href="/assets/theme-light.css?v=1.8.1.24-lasttest83-otherpages1-b340"/><script src="/assets/theme-boot.js?v=1.8.1.24-lasttest83-otherpages1-b340"></script><link href="/assets/shell19.css?v=1.8.1.65-lasttest124-plutomgr1-b388" rel="stylesheet"/>
+<style>
+  .toolbar { display: flex; gap: 10px; align-items: center; margin-bottom: 16px; flex-wrap: wrap; }
+  .toolbar .spacer { flex: 1; }
+
+  .user-row {
+    display: grid;
+    grid-template-columns: minmax(120px, 1.5fr) minmax(120px, 1.5fr) 100px 90px 90px 130px 120px;
+    gap: 12px;
+    align-items: center;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .user-row.head {
+    font-size: 11px; color: var(--text-mute);
+    text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700;
+    border-bottom: 2px solid var(--border); background: var(--bg-soft);
+  }
+  .user-row.disabled .uname,
+  .user-row.disabled .ufull { color: var(--text-mute); text-decoration: line-through; }
+  .uname { font-weight: 700; }
+  .ufull { color: var(--text-soft); }
+  .user-actions { display: flex; gap: 6px; justify-content: flex-end; }
+  .user-actions .btn { height: 28px; padding: 0 10px; font-size: 11px; }
+
+  @media (max-width: 1024px) {
+    .user-row { grid-template-columns: 1fr 1fr; gap: 6px 12px; }
+    .user-row.head { display: none; }
+    .user-row > div { font-size: 13px; }
+    .user-row .uname::before { content: 'Логин: '; color: var(--text-mute); font-weight: 400; font-size: 11px; }
+    .user-row .ufull::before { content: 'Имя: '; color: var(--text-mute); font-size: 11px; }
+    .user-row .ulast::before { content: 'Последний вход: '; color: var(--text-mute); font-size: 11px; }
+    .user-actions { grid-column: 1 / -1; justify-content: flex-start; margin-top: 6px; }
+  }
+
+  .modal-bg {
+    position: fixed; inset: 0;
+    background: rgba(15, 37, 69, 0.5);
+    backdrop-filter: blur(4px);
+    z-index: 100;
+    display: none;
+    align-items: flex-start; justify-content: center;
+    padding: 40px 16px;
+    overflow-y: auto;
+  }
+  [data-theme="dark"] .modal-bg { background: rgba(0,0,0,0.6); }
+  .modal-bg.show { display: flex; }
+
+  .modal {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    max-width: 720px;
+    width: 100%;
+    padding: 24px 28px;
+    box-shadow: 0 32px 80px rgba(15,37,69,0.25);
+    position: relative;
+  }
+  .modal h2 { font-size: 20px; font-weight: 800; margin-bottom: 4px; }
+  .modal .modal-sub { color: var(--text-soft); margin-bottom: 18px; font-size: 13px; }
+  .modal .modal-close {
+    position: absolute; top: 14px; right: 14px;
+    width: 30px; height: 30px;
+    background: none; border: none; cursor: pointer;
+    color: var(--text-mute); font-size: 20px;
+    border-radius: 6px;
+  }
+  .modal .modal-close:hover { background: var(--bg-hover); color: var(--text); }
+
+  .modal-section { margin-top: 22px; }
+  .modal-section h3 {
+    font-size: 12px; font-weight: 800;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--blue); margin-bottom: 12px;
+  }
+
+  .perm-presets { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .perm-presets .btn { height: 30px; padding: 0 12px; font-size: 11px; }
+  .perm-group { margin-bottom: 14px; }
+  .perm-group-head {
+    font-family: ui-monospace, monospace;
+    font-size: 10px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--text-mute);
+    margin: 8px 0 6px;
+    padding-top: 6px;
+    border-top: 1px dashed var(--border);
+  }
+  .perm-item {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 6px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  .perm-item:hover { background: var(--bg-soft); }
+  .perm-item input[type="checkbox"] {
+    width: 16px; height: 16px;
+    margin-top: 2px;
+    accent-color: var(--blue);
+    cursor: pointer;
+  }
+  .perm-item .perm-info { flex: 1; }
+  .perm-item .perm-key {
+    font-family: ui-monospace, monospace;
+    font-size: 11.5px;
+    color: var(--blue-deep);
+    font-weight: 700;
+  }
+  .perm-item .perm-desc { font-size: 12px; color: var(--text-soft); }
+  /* B377: clearer permission editor */
+  .perm-item .perm-title { font-weight: 700; font-size: 13px; color: var(--text); }
+  .perm-item .perm-key { font-size: 10.5px; font-weight: 500; color: var(--text-mute); }
+  .perm-item.off-by-rank { opacity: .55; }
+  .perm-group-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; font-family: inherit; font-size: 12px; text-transform: none; letter-spacing: 0; color: var(--text); }
+  .perm-group-head b { font-size: 13px; }
+  .perm-group-head .perm-count { font-family: ui-monospace, monospace; font-size: 11px; color: var(--text-mute); }
+  .perm-group-head .perm-gdesc { flex-basis: 100%; font-size: 12px; color: var(--text-soft); font-weight: 400; }
+  .perm-group-head .perm-all { margin-left: auto; font-size: 11px; background: none; border: 1px solid var(--border); color: var(--text-soft); border-radius: 6px; padding: 2px 8px; cursor: pointer; }
+  .perm-note { font-size: 12px; color: var(--text-mute); margin: 2px 10px 6px; }
+  .perm-presets .btn.active { outline: 2px solid var(--blue); }
+  .role-desc { font-size: 13px; color: var(--text-soft); background: var(--bg-soft); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; }
+  #permSearch { width: 100%; margin-bottom: 10px; }
+  @media (max-width: 760px) { .perm-group-head .perm-all { margin-left: 0; } }
+</style>
+</head>
+<body class="ux19" data-acs-active="users">
+<header class="top-bar" id="topBar" style="display:none"></header>
+<div class="shell"><aside class="side"><div class="brand-row"><a class="brand" href="/dashboard"><span class="brand-mark"><img alt="" src="/assets/mirea-logo.svg"/></span><span><b>ACS</b><small>GROUND STATION</small></span></a></div><nav aria-label="Основная навигация" class="side-nav" id="acsShellNav"></nav><div class="side-foot"><div class="user-card"><span class="user-avatar" id="shellUserAvatar">?</span><span class="user-meta"><span class="user-name" id="shellUserName">—</span><br/><span class="user-role" id="shellUserRole">—</span></span></div><div class="side-actions"><button class="side-action" id="shellLogout">Выйти</button></div></div></aside><main class="shell-main"><div class="page-head"><div><div class="crumb">СИСТЕМА / ПОЛЬЗОВАТЕЛИ</div><h1>Пользователи</h1><div class="page-subtitle">Управление учётными записями, ролями и правами доступа.</div></div><div class="head-badges"></div></div><div class="page-content">
+
+
+<div id="msg"></div>
+<div class="toolbar">
+<button class="btn" id="btnAdd">+ Добавить пользователя</button>
+<div class="spacer"></div>
+<span class="mono" id="counter" style="color: var(--text-mute); font-size: 12px;"></span>
+</div>
+<div class="card" style="padding: 0;">
+<div class="user-row head">
+<div>Логин</div>
+<div>Имя</div>
+<div>Роль</div>
+<div>Права</div>
+<div>Статус</div>
+<div>Посл. вход</div>
+<div></div>
+</div>
+<div id="userList"></div>
+</div>
+</div></main></div>
+<div class="modal-bg" id="createBg">
+<div class="modal" role="dialog">
+<button class="modal-close" data-close="create">×</button>
+<h2>Новый пользователь</h2>
+<div class="modal-sub">При первом входе пользователь обязан сменить пароль.</div>
+<div id="createErr"></div>
+<form id="createForm">
+<div class="form-row">
+<label>Логин (3–32 символа, латиница, цифры, точки/дефисы)</label>
+<input autocomplete="off" id="cUsername" required=""/>
+</div>
+<div class="form-row">
+<label>Пароль (минимум 8 символов)</label>
+<input autocomplete="new-password" id="cPassword" minlength="8" required="" type="password"/>
+</div>
+<div class="form-row">
+<label>Полное имя</label>
+<input autocomplete="off" id="cFullName"/>
+</div>
+<div class="form-row">
+<label>E-mail (МИРЭА или Яндекс)</label>
+<input autocomplete="off" id="cEmail" placeholder="ivanov.i.i@edu.mirea.ru" required="" type="email"/>
+</div>
+<div class="form-row">
+<label>Пресет роли</label>
+<select id="cPreset">
+<option value="student">Студент — только просмотр, без журналов</option>
+<option value="viewer">Наблюдатель — только просмотр</option>
+<option selected="" value="operator">Оператор — наблюдения, без ручного наведения и камер</option>
+<option value="engineer">Инженер — оператор + настройка приводов и калибровка</option>
+<option value="manager">Менеджер — полное управление, без серверов и пользователей; камеры доступны</option>
+<option value="admin">Администратор — все права</option>
+<option value="superadmin">Суперадминистратор — все права, старший ранг</option>
+<option value="custom">Особая — пустой набор, права выбираются вручную</option>
+</select>
+<div id="cPresetHint" class="hint" style="margin-top:6px;font-size:12px;"></div>
+</div>
+<div style="display: flex; gap: 10px; margin-top: 18px;">
+<button class="btn" id="cSubmit" type="submit">Создать</button>
+<button class="btn secondary" data-close="create" type="button">Отмена</button>
+</div>
+</form>
+</div>
+</div>
+<div class="modal-bg" id="editBg">
+<div class="modal" role="dialog">
+<button class="modal-close" data-close="edit">×</button>
+<h2 id="editTitle">Пользователь</h2>
+<div class="modal-sub" id="editSub"></div>
+<div id="editErr"></div>
+<div class="modal-section">
+<h3>Профиль</h3>
+<div class="form-row">
+<label>Полное имя</label>
+<input autocomplete="off" id="eFullName"/>
+</div>
+<div class="form-row">
+<label>E-mail (МИРЭА или Яндекс)</label>
+<input autocomplete="off" id="eEmail" placeholder="ivanov.i.i@edu.mirea.ru" type="email"/>
+</div>
+<div class="form-row">
+<label>Статус</label>
+<select id="eEnabled">
+<option value="1">Активен</option>
+<option value="0">Заблокирован</option>
+</select>
+</div>
+<button class="btn secondary" id="eSaveProfile">Сохранить профиль</button>
+</div>
+<div class="modal-section">
+<h3>Сброс пароля</h3>
+<div class="form-row">
+<label>Новый пароль (минимум 8 символов)</label>
+<input autocomplete="new-password" id="eNewPassword" type="password"/>
+</div>
+<button class="btn secondary" id="eResetPassword">Сбросить пароль</button>
+<div style="font-size: 12px; color: var(--text-mute); margin-top: 6px;">
+          Пользователь будет обязан сменить пароль при следующем входе.
+        </div>
+</div>
+<div class="modal-section">
+<h3>Роль и права — <span class="pill" id="ePresetPill">Особая</span></h3>
+<div class="perm-presets">
+<button class="btn secondary" data-preset="student">Студент</button>
+<button class="btn secondary" data-preset="viewer">Наблюдатель</button>
+<button class="btn secondary" data-preset="operator">Оператор</button>
+<button class="btn secondary" data-preset="engineer">Инженер</button>
+<button class="btn secondary" data-preset="manager">Менеджер</button>
+<button class="btn secondary" data-preset="admin">Администратор</button>
+<button class="btn secondary" data-preset="superadmin">Суперадминистратор</button>
+</div>
+<div class="role-desc" id="eRoleDesc">Выберите роль — набор прав заполнится автоматически. Отдельные права можно добавить или убрать вручную, тогда роль станет «Особая».</div>
+<input id="permSearch" type="search" placeholder="Найти право: «запись», «камеры», «пользователи»…" autocomplete="off"/>
+<div id="permMatrix"></div>
+<div style="display: flex; gap: 10px; margin-top: 14px;">
+<button class="btn" id="eSavePerms">Сохранить права</button>
+<button class="btn secondary" id="eReloadPerms">Откатить</button>
+</div>
+</div>
+<div class="modal-section">
+<h3>IP-история входов</h3>
+<div id="eIps" style="font-size:13px; color:var(--text-soft);">—</div>
+</div>
+<div class="modal-section">
+<h3>Опасная зона</h3>
+<button class="btn danger" id="eDelete">Удалить пользователя</button>
+</div>
+</div>
+</div>
+<script src="/assets/common.js?v=1.8.1.24-lasttest83-otherpages1-b340"></script><script src="/assets/shell19.js?v=1.8.1.83-lasttest142-fans1-b406"></script><script>(function bootShell(){if(window.ACS&&ACS.getUser&&ACS.getUser()){ACSShell19.render({active:document.body.dataset.acsActive});return;}setTimeout(bootShell,80);})();</script>
+<script>
+  (async () => {
+    const u = await ACS.loadCurrentUser();
+    if (!u) return;
+    if (!ACS.hasPermission('users.manage')) {
+      document.querySelector('main').innerHTML = '<div class="msg err">Нет права «Управлять пользователями».</div>';
+      ACS.renderTopBar();
+      return;
+    }
+    ACS.renderTopBar();
+    syncPresetAvailability();
+    await loadCatalog().catch(() => {});
+    await refreshList();
+  })();
+
+  let CATALOG = null;
+  let PRESETS = null;
+  let GROUPS = [];
+  let ROLES = {};
+  const ROLE_FALLBACK = { student:'Студент', viewer:'Наблюдатель', operator:'Оператор', engineer:'Инженер', manager:'Менеджер', admin:'Администратор', superadmin:'Суперадминистратор', custom:'Особая' };
+  function roleTitle(key) { return (ROLES[key] && ROLES[key].title) || ROLE_FALLBACK[key] || key || '—'; }
+  function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+  async function loadCatalog() {
+    if (CATALOG) return;
+    const r = await ACS.api('/api/permissions/catalog');
+    CATALOG = r.permissions;
+    PRESETS = r.presets;
+    GROUPS = r.groups || [];
+    ROLES = Object.fromEntries((r.roles || []).map(x => [x.key, x]));
+    document.querySelectorAll('[data-preset]').forEach(btn => {
+      const role = ROLES[btn.dataset.preset];
+      if (role) btn.title = role.desc;
+    });
+  }
+
+  const $ = (sel) => document.querySelector(sel);
+
+  // ACS_USERCREATE1_PRESET_GUARD
+  const PRESET_LEVELS = { student:5, viewer:10, operator:20, engineer:25, manager:29, admin:30, superadmin:40, custom:10 };
+  function syncPresetAvailability() {
+    const actorLevel = Number(ACS.getLevel?.() || 0);
+    const select = $('#cPreset');
+    if (select) {
+      [...select.options].forEach(opt => {
+        const need = PRESET_LEVELS[opt.value] ?? 10;
+        opt.disabled = need > actorLevel;
+        opt.title = opt.disabled ? 'Недоступно: роль выше вашего ранга' : '';
+      });
+      if (select.selectedOptions[0]?.disabled) {
+        const fallback = [...select.options].find(opt => !opt.disabled && opt.value === 'operator')
+          || [...select.options].find(opt => !opt.disabled);
+        if (fallback) select.value = fallback.value;
+      }
+      const hint = $('#cPresetHint');
+      if (hint) hint.textContent = actorLevel >= 40
+        ? 'Можно создавать роли до superadmin включительно.'
+        : actorLevel >= 30
+          ? 'Можно создавать роли до admin включительно. Superadmin требует уровень superadmin.'
+          : actorLevel >= 29
+            ? 'Роль manager имеет полное оперативное управление, но не управление серверами и пользователями.'
+            : 'Доступные роли ограничены вашим текущим рангом.';
+    }
+    document.querySelectorAll('[data-preset]').forEach(btn => {
+      const need = PRESET_LEVELS[btn.dataset.preset] ?? 10;
+      btn.disabled = need > actorLevel;
+      btn.title = btn.disabled ? 'Недоступно: роль выше вашего ранга' : '';
+    });
+  }
+
+  const ERROR_TEXTS = {
+    cannot_delete_self:           'Нельзя удалить самого себя',
+    cannot_disable_self:          'Нельзя заблокировать самого себя',
+    cannot_disable_last_admin:    'Нельзя заблокировать последнего администратора',
+    cannot_delete_last_admin:     'Нельзя удалить последнего администратора',
+    cannot_strip_admin_from_self: 'Нельзя забрать у себя право «Управлять пользователями»',
+    cannot_strip_last_admin:      'Нельзя забрать право «Управлять пользователями» у последнего администратора',
+    username_taken:               'Логин уже занят',
+    username_invalid:             'Логин должен содержать 3–32 символа: латиница, цифры, точки/дефисы',
+    username_required:            'Логин обязателен',
+    password_required:            'Пароль обязателен',
+    password_too_short:           'Пароль слишком короткий (минимум 8 символов)',
+    password_too_long:            'Пароль слишком длинный',
+    preset_invalid:               'Неизвестная роль',
+    email_required:               'E-mail обязателен',
+    email_invalid:                'Некорректный e-mail',
+    email_domain_not_allowed:     'Разрешены только почты МИРЭА (@edu.mirea.ru, @mirea.ru) или Яндекс (@yandex.ru, @ya.ru)',
+    email_taken:                  'Этот e-mail уже используется',
+    cannot_assign_higher_rank:    'Нельзя назначить ранг выше своего',
+    cannot_modify_senior_user:    'Нельзя изменять пользователя старше по званию',
+    unknown_permission:           'Неизвестное разрешение',
+    forbidden:                    'Нет прав',
+    not_found:                    'Не найдено',
+  };
+
+  function errText(e) {
+    return ERROR_TEXTS[e?.body?.error] || e?.body?.error || e.message || 'Ошибка';
+  }
+
+  function fmtTs(ts) {
+    if (!ts) return '—';
+    return new Date(ts * 1000).toLocaleString('ru-RU', { dateStyle: 'short', timeStyle: 'short' });
+  }
+
+  function msg(text, cls, holder) {
+    const el = $('#' + (holder || 'msg'));
+    el.innerHTML = text ? '<div class="msg ' + cls + '">' + text + '</div>' : '';
+  }
+
+  async function refreshList() {
+    msg('', '');
+    let data;
+    try { data = await ACS.api('/api/users'); }
+    catch (e) { msg('Ошибка загрузки: ' + errText(e), 'err'); return; }
+
+    const list = $('#userList');
+    list.innerHTML = '';
+    for (const user of data.users) {
+      const row = document.createElement('div');
+      row.className = 'user-row' + (user.enabled ? '' : ' disabled');
+      const pwdBadge = user.must_change_password ? ' <span class="pill warn" title="обязан сменить пароль">PWD</span>' : '';
+      const fullName = (user.full_name ? user.full_name : '<span style="color: var(--text-mute);">—</span>') +
+        // STUDIE1 B297: student card number of self-registered accounts
+        (user.student_id ? '<br><span style="font-size:11px;color:var(--text-mute);font-family:ui-monospace,monospace;">студ. билет ' + user.student_id + '</span>' : '');
+      const statusPill = user.enabled ? '<span class="pill ok">ACTIVE</span>' : '<span class="pill err">BLOCKED</span>';
+      row.innerHTML =
+        '<div class="uname">' + user.username + pwdBadge + '</div>' +
+        '<div class="ufull">' + fullName + '</div>' +
+        '<div><span class="pill" title="' + esc(user.preset) + '">' + esc(roleTitle(user.preset)) + '</span></div>' +
+        '<div title="Сколько прав выдано">' + user.permission_count + ' прав</div>' +
+        '<div>' + statusPill + '</div>' +
+        '<div class="ulast" style="font-size: 11px; color: var(--text-mute); font-family: ui-monospace, monospace;">' + fmtTs(user.last_login_at) + '</div>' +
+        '<div class="user-actions"><button class="btn secondary" data-edit="' + user.id + '">Открыть</button></div>';
+      list.appendChild(row);
+    }
+    $('#counter').textContent = data.users.length + ' ' + plural(data.users.length, 'пользователь', 'пользователя', 'пользователей');
+
+    list.querySelectorAll('[data-edit]').forEach(btn => {
+      btn.onclick = () => openEdit(Number(btn.dataset.edit));
+    });
+  }
+
+  function plural(n, one, few, many) {
+    const m10 = n % 10, m100 = n % 100;
+    return m10 === 1 && m100 !== 11 ? one : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? few : many;
+  }
+
+  function openModal(name)  { $('#' + name + 'Bg').classList.add('show'); }
+  function closeModal(name) { $('#' + name + 'Bg').classList.remove('show'); }
+  document.querySelectorAll('[data-close]').forEach(b => {
+    b.onclick = () => closeModal(b.dataset.close);
+  });
+
+  $('#btnAdd').onclick = () => {
+    $('#createForm').reset();
+    syncPresetAvailability();
+    msg('', '', 'createErr');
+    openModal('create');
+  };
+
+  $('#createForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    msg('', '', 'createErr');
+    const body = {
+      username:  $('#cUsername').value.trim(),
+      password:  $('#cPassword').value,
+      full_name: $('#cFullName').value.trim() || null,
+      email:     $('#cEmail').value.trim(),
+      preset:    $('#cPreset').value,
+    };
+    $('#cSubmit').disabled = true;
+    try {
+      await ACS.api('/api/users', { method: 'POST', body: JSON.stringify(body) });
+      closeModal('create');
+      msg('Пользователь создан', 'ok');
+      await refreshList();
+    } catch (e) {
+      msg(errText(e), 'err', 'createErr');
+    } finally {
+      $('#cSubmit').disabled = false;
+    }
+  });
+
+  let editing = null;
+
+  async function openEdit(id) {
+    await loadCatalog();
+    let user;
+    try { const r = await ACS.api('/api/users/' + id); user = r.user; }
+    catch (e) { msg('Ошибка: ' + errText(e), 'err'); return; }
+
+    editing = { user, draftPerms: new Set(user.permissions), draftPreset: user.preset || 'custom' };
+
+    $('#editTitle').textContent = user.username;
+    $('#editSub').innerHTML = (user.full_name || '—') + ' · ' + (user.email || '—') + (user.student_id ? ' · студ. билет ' + user.student_id : '') + ' · создан ' + fmtTs(user.created_at);
+    $('#eFullName').value = user.full_name || '';
+    $('#eEmail').value = user.email || '';
+    $('#eEnabled').value = user.enabled ? '1' : '0';
+    $('#eNewPassword').value = '';
+    setRolePill(editing.draftPreset);
+    $('#permSearch').value = '';
+    renderPermMatrix();
+    // IP history (#10)
+    $('#eIps').textContent = 'загрузка…';
+    ACS.api('/api/users/' + id + '/ips').then(r => {
+      if (!r.ips.length) { $('#eIps').textContent = 'Входов пока не зафиксировано.'; return; }
+      $('#eIps').innerHTML = r.ips.map(x =>
+        `<div style="display:flex; justify-content:space-between; gap:10px; padding:3px 0; border-bottom:1px solid var(--border);">
+           <span style="font-family:ui-monospace,monospace;">${x.ip}</span>
+           <span style="color:var(--text-mute);">×${x.login_count} · ${fmtTs(x.last_seen)}</span>
+         </div>`).join('');
+    }).catch(() => { $('#eIps').textContent = '—'; });
+    msg('', '', 'editErr');
+    openModal('edit');
+  }
+
+  // B377: grouped, titled permission editor. Groups come from the server
+  // catalog, so no permission is ever left out of the editor.
+  const LEVEL_OF = { student:5, viewer:10, operator:20, engineer:25, manager:29, admin:30, superadmin:40 };
+  function setRolePill(preset) {
+    $('#ePresetPill').textContent = roleTitle(preset);
+    const role = ROLES[preset];
+    $('#eRoleDesc').textContent = role ? role.desc : 'Выберите роль — набор прав заполнится автоматически.';
+    document.querySelectorAll('[data-preset]').forEach(b => b.classList.toggle('active', b.dataset.preset === preset));
+  }
+  function draftLevel() {
+    const lvl = LEVEL_OF[editing.draftPreset];
+    return Number.isFinite(lvl) ? lvl : Number(editing.user.level || 10);
+  }
+  function renderPermMatrix() {
+    const groups = {};
+    for (const p of CATALOG) (groups[p.group] = groups[p.group] || []).push(p);
+    const order = GROUPS.map(g => g.key);
+    for (const g of Object.keys(groups)) if (!order.includes(g)) order.push(g);
+    const meta = Object.fromEntries(GROUPS.map(g => [g.key, g]));
+    const q = ($('#permSearch').value || '').trim().toLowerCase();
+    const camerasOff = draftLevel() < LEVEL_OF.manager;
+    const el = $('#permMatrix');
+    el.innerHTML = '';
+    for (const g of order) {
+      const all = groups[g] || [];
+      const items = q ? all.filter(p => (p.title + ' ' + p.desc + ' ' + p.key + ' ' + (meta[g]?.title || '')).toLowerCase().includes(q)) : all;
+      if (!items.length) continue;
+      const on = all.filter(p => editing.draftPerms.has(p.key)).length;
+      const wrap = document.createElement('div');
+      wrap.className = 'perm-group';
+      wrap.innerHTML = '<div class="perm-group-head"><b>' + esc(meta[g]?.title || g) + '</b><span class="perm-count">' + on + ' из ' + all.length + '</span>' +
+        '<button type="button" class="perm-all">' + (on === all.length ? 'Снять все' : 'Выбрать все') + '</button>' +
+        (meta[g]?.desc ? '<span class="perm-gdesc">' + esc(meta[g].desc) + '</span>' : '') + '</div>' +
+        (g === 'camera' && camerasOff ? '<div class="perm-note">Для этой роли камеры недоступны: они открываются только с роли «Менеджер».</div>' : '');
+      wrap.querySelector('.perm-all').onclick = () => {
+        const select = on !== all.length;
+        for (const p of all) select ? editing.draftPerms.add(p.key) : editing.draftPerms.delete(p.key);
+        editing.draftPreset = 'custom'; setRolePill('custom'); renderPermMatrix();
+      };
+      for (const p of items) {
+        const checked = editing.draftPerms.has(p.key) ? 'checked' : '';
+        const item = document.createElement('label');
+        item.className = 'perm-item' + (g === 'camera' && camerasOff ? ' off-by-rank' : '');
+        item.innerHTML =
+          '<input type="checkbox" data-perm="' + esc(p.key) + '" ' + checked + '>' +
+          '<div class="perm-info">' +
+            '<div class="perm-title">' + esc(p.title || p.key) + '</div>' +
+            '<div class="perm-desc">' + esc(p.desc) + '</div>' +
+            '<div class="perm-key">' + esc(p.key) + '</div>' +
+          '</div>';
+        item.querySelector('input').addEventListener('change', (e) => {
+          if (e.target.checked) editing.draftPerms.add(p.key);
+          else editing.draftPerms.delete(p.key);
+          editing.draftPreset = 'custom';
+          setRolePill('custom');
+          const head = wrap.querySelector('.perm-count');
+          if (head) head.textContent = all.filter(x => editing.draftPerms.has(x.key)).length + ' из ' + all.length;
+        });
+        wrap.appendChild(item);
+      }
+      el.appendChild(wrap);
+    }
+    if (!el.children.length) el.innerHTML = '<div class="perm-note">Ничего не найдено.</div>';
+  }
+  $('#permSearch').addEventListener('input', () => { if (editing) renderPermMatrix(); });
+
+  document.querySelectorAll('[data-preset]').forEach(btn => {
+    btn.onclick = () => {
+      if (!editing) return;
+      const name = btn.dataset.preset;
+      const list = PRESETS[name] || [];
+      editing.draftPerms = new Set(list);
+      editing.draftPreset = name;
+      setRolePill(name);
+      renderPermMatrix();
+    };
+  });
+
+  $('#eReloadPerms').onclick = () => {
+    if (!editing) return;
+    editing.draftPerms = new Set(editing.user.permissions);
+    editing.draftPreset = editing.user.preset || 'custom';
+    setRolePill(editing.draftPreset);
+    renderPermMatrix();
+  };
+
+  $('#eSaveProfile').onclick = async () => {
+    if (!editing) return;
+    msg('', '', 'editErr');
+    const body = {
+      full_name: $('#eFullName').value.trim() || null,
+      enabled:   $('#eEnabled').value === '1',
+    };
+    const em = $('#eEmail').value.trim();
+    if (em) body.email = em;
+    try {
+      const r = await ACS.api('/api/users/' + editing.user.id, {
+        method: 'PATCH', body: JSON.stringify(body),
+      });
+      editing.user = r.user;
+      msg('Профиль сохранён', 'ok', 'editErr');
+      await refreshList();
+    } catch (e) { msg(errText(e), 'err', 'editErr'); }
+  };
+
+  $('#eResetPassword').onclick = async () => {
+    if (!editing) return;
+    const np = $('#eNewPassword').value;
+    if (!np || np.length < 8) { msg('Пароль слишком короткий', 'err', 'editErr'); return; }
+    msg('', '', 'editErr');
+    try {
+      await ACS.api('/api/users/' + editing.user.id + '/reset-password', {
+        method: 'POST', body: JSON.stringify({ new_password: np }),
+      });
+      $('#eNewPassword').value = '';
+      msg('Пароль сброшен. Пользователь сменит его при следующем входе.', 'ok', 'editErr');
+    } catch (e) { msg(errText(e), 'err', 'editErr'); }
+  };
+
+  $('#eSavePerms').onclick = async () => {
+    if (!editing) return;
+    msg('', '', 'editErr');
+    const list = [...editing.draftPerms].sort();
+    try {
+      let r;
+      if (editing.draftPreset && editing.draftPreset !== 'custom') {
+        r = await ACS.api('/api/users/' + editing.user.id + '/apply-preset', {
+          method: 'POST', body: JSON.stringify({ preset: editing.draftPreset }),
+        });
+      } else {
+        r = await ACS.api('/api/users/' + editing.user.id + '/permissions', {
+          method: 'PUT', body: JSON.stringify({ permissions: list }),
+        });
+      }
+      editing.user = r.user;
+      editing.draftPerms = new Set(r.user.permissions);
+      editing.draftPreset = r.user.preset || 'custom';
+      setRolePill(editing.draftPreset);
+      msg('Права сохранены (' + r.user.permissions.length + ' из ' + CATALOG.length + ')', 'ok', 'editErr');
+      await refreshList();
+    } catch (e) { msg(errText(e), 'err', 'editErr'); }
+  };
+
+  $('#eDelete').onclick = async () => {
+    if (!editing) return;
+    if (!confirm('Удалить пользователя "' + editing.user.username + '"? Это необратимо.')) return;
+    msg('', '', 'editErr');
+    try {
+      await ACS.api('/api/users/' + editing.user.id, { method: 'DELETE' });
+      closeModal('edit');
+      msg('Пользователь удалён', 'ok');
+      await refreshList();
+    } catch (e) { msg(errText(e), 'err', 'editErr'); }
+  };
+  </script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+#!/usr/bin/env node
+'use strict';
+require('../src/config/env').load();
+const fs=require('node:fs');const os=require('node:os');const path=require('node:path');const zlib=require('node:zlib');const {pipeline}=require('node:stream/promises');const {DatabaseSync}=require('node:sqlite');
+const backup=require('../src/services/backup');
+(async()=>{const name=process.argv[2]||backup.listBackups()[0]?.name;if(!name)throw new Error('no backups found');const chk=backup.verifyBackup(name);if(!chk.ok)throw new Error(`checksum verification failed: ${chk.error||chk.actual}`);const tmp=path.join(os.tmpdir(),`acs-verify-${process.pid}.db`);try{await pipeline(fs.createReadStream(backup.pathFor(name)),zlib.createGunzip(),fs.createWriteStream(tmp,{mode:0o600}));const db=new DatabaseSync(tmp,{readOnly:true});const rows=db.prepare('PRAGMA integrity_check').all();db.close();const ok=rows.length===1&&Object.values(rows[0])[0]==='ok';if(!ok)throw new Error('sqlite integrity_check failed: '+JSON.stringify(rows));console.log(JSON.stringify({ok:true,name,sha256:chk.actual,size:chk.size,sqlite:'ok'},null,2));}finally{try{fs.unlinkSync(tmp);}catch(_){}}})().catch(e=>{console.error(e.stack||e);process.exit(1);});

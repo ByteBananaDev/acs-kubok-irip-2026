@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="noindex, nofollow" name="robots"/>
+<title>404 · Спутник сбит · ACS</title>
+<link rel="stylesheet" href="/assets/theme-light.css?v=1.8.1.24-lasttest83-otherpages1-b340"/><script src="/assets/theme-boot.js?v=1.8.1.24-lasttest83-otherpages1-b340"></script>
+<style>
+  /* ACS 404 (B285): the requested page has left orbit. Stays dark in both themes: it is a night sky. */
+  :root { color-scheme: dark; --sky:#030812; --ink:#e9f2ff; --soft:#9fb3cc; --mute:#5f7690; --line:#1c3350;
+    --cyan:#69dcdf; --amber:#ffb14d; --red:#ff4d5e; --fire:#ff7a2f; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; min-height:100%; background:var(--sky); color:var(--ink);
+    font-family:"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  body { min-height:100vh; overflow:hidden auto; position:relative; }
+  .mono { font-family:"IBM Plex Mono", ui-monospace, "SF Mono", Consolas, monospace; }
+
+  /* sky: stars + earth limb */
+  .sky { position:fixed; inset:0; pointer-events:none; z-index:0;
+    background:
+      radial-gradient(1px 1px at 12% 18%, #fff8 50%, transparent 51%),
+      radial-gradient(1px 1px at 33% 9%, #fff6 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 58% 22%, #fffa 50%, transparent 51%),
+      radial-gradient(1px 1px at 77% 13%, #fff7 50%, transparent 51%),
+      radial-gradient(1px 1px at 88% 34%, #fff5 50%, transparent 51%),
+      radial-gradient(1px 1px at 22% 41%, #fff5 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 45% 37%, #fff8 50%, transparent 51%),
+      radial-gradient(1px 1px at 67% 46%, #fff4 50%, transparent 51%),
+      radial-gradient(1px 1px at 8% 62%, #fff4 50%, transparent 51%),
+      radial-gradient(1px 1px at 93% 58%, #fff6 50%, transparent 51%),
+      radial-gradient(120% 70% at 50% -10%, #0c1d3a 0%, transparent 60%),
+      var(--sky); }
+  .earth { position:fixed; left:-20vw; right:-20vw; bottom:-118vw; height:140vw; border-radius:50%; z-index:0; pointer-events:none;
+    background:radial-gradient(circle at 50% 8%, #10345c 0%, #071a31 35%, #030a15 70%);
+    box-shadow:0 -2px 0 #3d8bd955, 0 -14px 60px #2d7fd844, inset 0 18px 40px #2d7fd833; }
+
+  /* B285: the shoot-down scene (canvas, driven by the script below) */
+  #scene { position:fixed; inset:0; width:100%; height:100%; z-index:1; pointer-events:none; }
+  body.shake main { animation:shake .45s cubic-bezier(.36,.07,.19,.97) both; }
+  @keyframes shake { 10%,90% { transform:translate(-1px,0); } 20%,80% { transform:translate(3px,1px); }
+    30%,50%,70% { transform:translate(-5px,-1px); } 40%,60% { transform:translate(5px,1px); } }
+
+  main { position:relative; z-index:2; width:min(980px, 100% - 32px); margin:0 auto; padding:clamp(150px, 26vh, 230px) 0 40px;
+    display:grid; grid-template-columns:1.15fr .85fr; gap:28px; align-items:center; }
+  .brand { display:flex; align-items:center; gap:10px; color:var(--soft); text-decoration:none; font-size:13px; letter-spacing:.06em; }
+  .brand b { color:var(--ink); letter-spacing:.12em; }
+  .brand .dot { width:8px; height:8px; border-radius:50%; background:var(--red); box-shadow:0 0 10px var(--red); animation:blink 1.2s steps(2) infinite; }
+  @keyframes blink { 50% { opacity:.2; } }
+
+  .code { position:relative; display:inline-block; padding-right:.1em; margin:18px 0 6px; font-size:clamp(84px, 17vw, 168px); line-height:.9; font-weight:800; letter-spacing:-.02em;
+    color:transparent; -webkit-text-stroke:2px #8fb7e6; text-shadow:0 0 40px #2d7fd833; }
+  .code span { color:var(--ink); -webkit-text-stroke:0; }
+  .code .zero { display:inline-block; position:relative; color:transparent; -webkit-text-stroke:2px var(--cyan); }
+  .code .zero::after { content:""; position:absolute; left:50%; top:52%; width:118%; height:34%; transform:translate(-50%,-50%) rotate(-18deg);
+    border:2px dashed #69dcdf88; border-radius:50%; }
+  .stamp { position:absolute; z-index:2; right:-.62em; top:56%; font-size:.2em; transform:rotate(-14deg); padding:6px 14px; border:3px solid var(--red);
+    border-radius:8px; color:var(--red); font-weight:800; line-height:1; font-family:"IBM Plex Mono", ui-monospace, monospace; letter-spacing:.12em;
+    background:#170811eb; text-shadow:0 0 12px #ff4d5e66; box-shadow:0 0 0 4px #03081280, 0 8px 24px #0009; opacity:0; }
+  body.hit .stamp { animation:thud .5s cubic-bezier(.2,1.6,.4,1) .35s both; }
+  @keyframes thud { from { transform:rotate(-14deg) scale(2.2); opacity:0; } to { transform:rotate(-14deg) scale(1); opacity:1; } }
+
+  h1 { margin:8px 0 10px; font-size:clamp(26px, 4vw, 36px); line-height:1.15; }
+  p.lead { margin:0 0 22px; color:var(--soft); font-size:16px; line-height:1.6; max-width:52ch; }
+  .actions { display:flex; flex-wrap:wrap; gap:10px; }
+  .btn { display:inline-flex; align-items:center; gap:8px; padding:11px 18px; border-radius:10px; border:1px solid #2f5582;
+    background:#0b1a2f; color:var(--ink); text-decoration:none; font-weight:600; font-size:14px; cursor:pointer; }
+  .btn:hover { border-color:var(--cyan); }
+  .btn.primary { background:var(--cyan); border-color:var(--cyan); color:#04121c; }
+  .btn.primary:hover { filter:brightness(1.08); }
+
+  /* telemetry card */
+  .card { border:1px solid var(--line); border-radius:14px; background:linear-gradient(180deg, #0b1830ee, #07111fee);
+    box-shadow:0 20px 60px #0008; overflow:hidden; }
+  .card header { display:flex; justify-content:space-between; align-items:center; padding:12px 14px; border-bottom:1px solid var(--line);
+    font:600 11px/1 "IBM Plex Mono", ui-monospace, monospace; letter-spacing:.1em; color:var(--soft); text-transform:uppercase; }
+  .card header .los { color:var(--red); }
+  dl { margin:0; padding:12px 14px 4px; display:grid; grid-template-columns:auto 1fr; gap:7px 14px; font-size:13px; }
+  dt { color:var(--mute); font:500 12px/1.5 "IBM Plex Mono", ui-monospace, monospace; }
+  dd { margin:0; color:var(--ink); font:500 12.5px/1.5 "IBM Plex Mono", ui-monospace, monospace; overflow-wrap:anywhere; }
+  dd.bad { color:var(--red); } dd.warn { color:var(--amber); } dd.ok { color:#67e29a; }
+  .card header .los.live { color:#67e29a; }
+  .wf .none { opacity:0; transition:opacity .4s; } body.hit .wf .none { opacity:1; }
+  .again { background:none; border:0; padding:0; color:var(--mute); font:inherit; font-size:12px; text-decoration:underline dotted; cursor:pointer; }
+  .again:hover { color:var(--soft); }
+  .wf { position:relative; margin:10px 14px 14px; border:1px solid var(--line); border-radius:8px; overflow:hidden; background:#02060e; }
+  .wf canvas { display:block; width:100%; height:120px; image-rendering:pixelated; }
+  .wf .tag { position:absolute; left:8px; top:6px; font:600 10px/1 "IBM Plex Mono", ui-monospace, monospace; color:#cfe3ff; background:#02060ecc; padding:4px 6px; border-radius:4px; }
+  .wf .none { position:absolute; inset:0; display:grid; place-items:center; font:700 12px/1 "IBM Plex Mono", ui-monospace, monospace;
+    color:#ffb14d; letter-spacing:.14em; text-shadow:0 0 8px #000; }
+
+  footer { position:relative; z-index:2; text-align:center; color:var(--mute); font-size:12px; padding:0 16px 28px; }
+
+  @media (max-width: 760px) {
+    main { grid-template-columns:1fr; gap:22px; padding-top:150px; }
+    .stamp { right:-.3em; top:60%; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .brand .dot, body.hit .stamp, body.shake main { animation:none; }
+    body.hit .stamp { opacity:1; }
+  }
+</style>
+</head>
+<body>
+<div class="sky" aria-hidden="true"></div>
+<div class="earth" aria-hidden="true"></div>
+<canvas id="scene" aria-hidden="true"></canvas>
+
+<main>
+  <section>
+    <a class="brand" href="/"><span class="dot"></span><b>ACS</b> GROUND STATION</a>
+    <div class="code mono" aria-label="Ошибка 404"><span>4</span><span class="zero">0</span><span>4</span><div class="stamp">СБИТО</div></div>
+    <h1>Спутник сбит. Страница сошла с орбиты</h1>
+    <p class="lead">Мы навели антенну точно туда, где должна быть эта страница, но там только шум. Похоже, она сгорела в плотных слоях атмосферы или никогда не выходила на орбиту.</p>
+    <div class="actions">
+      <a class="btn primary" href="/dashboard">На главную</a>
+      <a class="btn" href="/space/">ACS Space</a>
+      <button class="btn" type="button" id="back">← Назад</button>
+    </div>
+  </section>
+
+  <aside class="card" aria-label="Телеметрия">
+    <header><span>Телеметрия сеанса</span><span class="los live" id="los">● AOS</span></header>
+    <dl>
+      <dt>Объект</dt><dd id="obj">-</dd>
+      <dt>NORAD</dt><dd>404</dd>
+      <dt>Статус</dt><dd class="ok" id="st">сопровождение</dd>
+      <dt>Захват LRPT</dt><dd class="ok" id="lrpt">есть</dd>
+      <dt>SNR</dt><dd class="ok" id="snr">+6.2 dB</dd>
+      <dt>Viterbi</dt><dd id="vit">синхронизирован</dd>
+      <dt>Время</dt><dd id="when">-</dd>
+    </dl>
+    <div class="wf">
+      <canvas id="wf" width="160" height="60" aria-hidden="true"></canvas>
+      <span class="tag">137.900 МГц · водопад</span>
+      <span class="none">СИГНАЛА НЕТ</span>
+    </div>
+  </aside>
+</main>
+<footer>Код 404 · если вы попали сюда по ссылке внутри ACS, сообщите администратору станции. · <button class="again" type="button" id="again">сбить ещё раз</button></footer>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var path = location.pathname + location.search;
+  $('obj').textContent = path.length > 64 ? path.slice(0, 61) + '...' : path;
+  try { $('when').textContent = new Date().toLocaleString('ru-RU', { timeZone: 'Europe/Moscow', hour12: false }) + ' МСК'; }
+  catch (_) { $('when').textContent = new Date().toISOString(); }
+  $('back').addEventListener('click', function () { if (history.length > 1) history.back(); else location.href = '/dashboard'; });
+  var still = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var hit = false;
+
+  // ---- telemetry: live until the hit, then lost ----
+  function setDd(id, text, cls) { var e = $(id); e.textContent = text; e.className = cls || ''; }
+  function telemetry(lost) {
+    hit = lost;
+    document.body.classList.toggle('hit', lost);
+    $('los').textContent = lost ? '● LOS' : '● AOS'; $('los').className = 'los' + (lost ? '' : ' live');
+    setDd('st', lost ? 'сбит, сход с орбиты' : 'сопровождение', lost ? 'bad' : 'ok');
+    setDd('lrpt', lost ? 'нет' : 'есть', lost ? 'bad' : 'ok');
+    setDd('snr', lost ? '-∞ dB' : '+6.2 dB', lost ? 'warn' : 'ok');
+    setDd('vit', lost ? 'ничего не нашёл' : 'синхронизирован', '');
+  }
+
+  // ---- waterfall: a carrier while the satellite lives, noise after ----
+  var wc = $('wf'), wx = wc.getContext('2d'), WW = wc.width, WH = wc.height;
+  function wfRow() {
+    var img = wx.createImageData(WW, 1);
+    for (var i = 0; i < WW; i++) {
+      var t = 0.18 + (Math.random() - 0.5) * 0.35 + (Math.random() < 0.01 ? 0.3 : 0);
+      if (!hit && Math.abs(i - WW / 2) < 2) t = 0.95;
+      if (!hit && Math.abs(i - WW / 2) < 6) t = Math.max(t, 0.55);
+      t = Math.min(1, Math.max(0, t));
+      var o = i * 4, hot = t > 0.8;
+      img.data[o] = hot ? 255 : Math.round(10 + 40 * t); img.data[o + 1] = hot ? 160 : Math.round(30 + 110 * t);
+      img.data[o + 2] = hot ? 60 : Math.round(90 + 140 * t); img.data[o + 3] = 255;
+    }
+    return img;
+  }
+  for (var y = 0; y < WH; y++) wx.putImageData(wfRow(), 0, y);
+  if (!still) setInterval(function () { wx.drawImage(wc, 0, 0, WW, WH - 1, 0, 1, WW, WH - 1); wx.putImageData(wfRow(), 0, 0); }, 90);
+
+  // ---- the shoot-down scene ----
+  var cv = $('scene'), cx = cv.getContext('2d'), W = 0, H = 0, dpr = 1;
+  function resize() {
+    dpr = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  addEventListener('resize', resize); resize();
+  // Earth limb of the .earth element: a circle of radius 0.7*W centred below the screen.
+  function limbY(x) { var r = 0.7 * W, top = H - 0.22 * W, cy = top + r, dx = x - W / 2;
+    return Math.abs(dx) >= r ? H + 50 : cy - Math.sqrt(r * r - dx * dx); }
+  function geom() {
+    var narrow = W < 760;
+    return { hx: W * (narrow ? 0.7 : 0.66), hy: narrow ? 74 : Math.min(110, H * 0.13),
+             dx: W * (narrow ? 0.9 : 0.9) };
+  }
+
+  var T0 = 0, pieces = [], sparks = [], smoke = [], flash = null, ring = null, last = 0, shook = false;
+  var APPROACH = 2.6, BEAM = 1.7;              // seconds: satellite arrives at the hit point at APPROACH
+  function reset() {
+    T0 = performance.now(); pieces = []; sparks = []; smoke = []; flash = null; ring = null; shook = false;
+    telemetry(false); document.body.classList.remove('shake');
+  }
+  function satPos(t) {                         // along a gentle orbit arc from off-screen left
+    var g = geom(), k = Math.min(1, t / APPROACH), x0 = -60, y0 = g.hy + 70;
+    var x = x0 + (g.hx - x0) * k, y = y0 + (g.hy - y0) * k - Math.sin(k * Math.PI) * 26;
+    return { x: x, y: y, a: -0.12 + 0.18 * k };
+  }
+  function drawSat(x, y, a, s) {
+    cx.save(); cx.translate(x, y); cx.rotate(a); cx.scale(s, s);
+    cx.fillStyle = '#2c5f9e'; cx.strokeStyle = '#9cc3f0'; cx.lineWidth = 0.8;
+    cx.fillRect(-27, -4, 18, 8); cx.strokeRect(-27, -4, 18, 8); cx.fillRect(9, -4, 18, 8); cx.strokeRect(9, -4, 18, 8);
+    cx.beginPath(); cx.moveTo(-18, -4); cx.lineTo(-18, 4); cx.moveTo(18, -4); cx.lineTo(18, 4); cx.stroke();
+    cx.fillStyle = '#d6e2f2'; cx.strokeStyle = '#7f95b2'; cx.fillRect(-6, -8, 12, 16); cx.strokeRect(-6, -8, 12, 16);
+    cx.strokeStyle = '#d6e2f2'; cx.lineWidth = 1.2; cx.beginPath(); cx.moveTo(0, -8); cx.lineTo(0, -15); cx.moveTo(0, -15); cx.lineTo(-4, -18); cx.moveTo(0, -15); cx.lineTo(4, -18); cx.stroke();
+    cx.fillStyle = (performance.now() / 400 | 0) % 2 ? '#67e29a' : '#1d4d33'; cx.fillRect(-2, -2, 4, 4);
+    cx.restore();
+  }
+  function drawDish(t, tx, ty) {
+    var g = geom(), x = g.dx, y = limbY(x) + 2, ang = Math.atan2(ty - y, tx - x);
+    var k = W < 760 ? 1.2 : 1.7;
+    cx.save(); cx.translate(x, y); cx.scale(k, k);
+    cx.strokeStyle = '#5f7690'; cx.lineWidth = 3; cx.beginPath(); cx.moveTo(-6, 0); cx.lineTo(0, -16); cx.lineTo(6, 0); cx.stroke();
+    cx.translate(0, -16); cx.rotate(ang + Math.PI / 2);
+    cx.fillStyle = '#c9d8ea'; cx.beginPath(); cx.ellipse(0, 0, 15, 6, 0, Math.PI, 0); cx.fill();
+    cx.strokeStyle = '#69dcdf'; cx.lineWidth = 1.2; cx.beginPath(); cx.moveTo(0, 0); cx.lineTo(0, -14); cx.stroke();
+    cx.fillStyle = '#69dcdf'; cx.beginPath(); cx.arc(0, -14, 2, 0, 7); cx.fill();
+    cx.restore();
+    return { x: x, y: y - 16 * k };
+  }
+  function boom(x, y) {
+    flash = { x: x, y: y, t: 0 }; ring = { x: x, y: y, t: 0 };
+    var parts = [ { kind: 'body', w: 12, h: 16, c: '#d6e2f2' }, { kind: 'panel', w: 18, h: 8, c: '#2c5f9e' },
+                  { kind: 'panel', w: 18, h: 8, c: '#2c5f9e' }, { kind: 'mast', w: 2, h: 10, c: '#d6e2f2' },
+                  { kind: 'bit', w: 5, h: 3, c: '#9cc3f0' }, { kind: 'bit', w: 4, h: 4, c: '#ffb14d' } ];
+    pieces = parts.map(function (p, i) {
+      var a = -Math.PI / 2 + (i - 2.5) * 0.55 + (Math.random() - 0.5) * 0.4, sp = 70 + Math.random() * 90;
+      return { x: x, y: y, vx: Math.cos(a) * sp - 30, vy: Math.sin(a) * sp, a: Math.random() * 6, va: (Math.random() - 0.5) * 9,
+               w: p.w, h: p.h, c: p.c, alive: true, heat: 1 };
+    });
+    for (var i = 0; i < 90; i++) {
+      var a2 = Math.random() * Math.PI * 2, s2 = 60 + Math.random() * 260;
+      sparks.push({ x: x, y: y, vx: Math.cos(a2) * s2, vy: Math.sin(a2) * s2, life: 0.5 + Math.random() * 0.8, t: 0 });
+    }
+  }
+  function frame(now) {
+    var dt = Math.min(0.05, (now - (last || now)) / 1000); last = now;
+    var t = (now - T0) / 1000, g = geom();
+    cx.clearRect(0, 0, W, H);
+    // orbit line
+    cx.save(); cx.setLineDash([4, 6]); cx.lineWidth = 1;
+    cx.strokeStyle = hit ? 'rgba(255,77,94,' + Math.max(0, 0.35 - (t - APPROACH) * 0.1) + ')' : 'rgba(105,220,223,.28)';
+    cx.beginPath(); for (var k = 0; k <= 1.0001; k += 0.02) { var p = satPos(k * APPROACH); var px = p.x + (k > 0.98 ? 0 : 0); k ? cx.lineTo(px, p.y) : cx.moveTo(px, p.y); }
+    var e = satPos(APPROACH); cx.lineTo(e.x + 400, e.y - 30); cx.stroke(); cx.restore();
+    var sp = satPos(Math.min(t, APPROACH));
+    var dish = drawDish(t, t < APPROACH ? sp.x : g.hx, t < APPROACH ? sp.y : g.hy);
+    // beam pulses from the dish to the satellite
+    if (t > BEAM && t < APPROACH + 0.05) {
+      var bt = (t - BEAM) / (APPROACH - BEAM);
+      cx.save(); cx.strokeStyle = 'rgba(105,220,223,' + (0.25 + 0.35 * bt) + ')'; cx.lineWidth = 1.5 + 2 * bt;
+      cx.shadowColor = '#69dcdf'; cx.shadowBlur = 14;
+      cx.beginPath(); cx.moveTo(dish.x, dish.y); cx.lineTo(sp.x, sp.y); cx.stroke();
+      for (var q = 0; q < 3; q++) {
+        var f = ((bt * 2.2) + q / 3) % 1, qx = dish.x + (sp.x - dish.x) * f, qy = dish.y + (sp.y - dish.y) * f;
+        cx.fillStyle = '#e9fdff'; cx.beginPath(); cx.arc(qx, qy, 2.5 + 1.5 * bt, 0, 7); cx.fill();
+      }
+      cx.restore();
+    }
+    if (t < APPROACH) drawSat(sp.x, sp.y, sp.a, W < 760 ? 1.1 : 1.5);
+    else if (!hit) { telemetry(true); boom(g.hx, g.hy); if (!still) { document.body.classList.add('shake'); setTimeout(function () { document.body.classList.remove('shake'); }, 500); } }
+    // explosion
+    if (flash) { flash.t += dt; var fr = 10 + flash.t * 260, fa = Math.max(0, 1 - flash.t / 0.45);
+      if (fa > 0) { var gr = cx.createRadialGradient(flash.x, flash.y, 0, flash.x, flash.y, fr);
+        gr.addColorStop(0, 'rgba(255,255,255,' + fa + ')'); gr.addColorStop(0.3, 'rgba(255,190,90,' + fa * 0.8 + ')'); gr.addColorStop(1, 'rgba(255,77,94,0)');
+        cx.fillStyle = gr; cx.beginPath(); cx.arc(flash.x, flash.y, fr, 0, 7); cx.fill(); } }
+    if (ring) { ring.t += dt; var ra = Math.max(0, 0.7 - ring.t); if (ra > 0) { cx.strokeStyle = 'rgba(255,177,77,' + ra + ')'; cx.lineWidth = 2;
+      cx.beginPath(); cx.arc(ring.x, ring.y, 12 + ring.t * 220, 0, 7); cx.stroke(); } }
+    for (var i = sparks.length - 1; i >= 0; i--) { var s = sparks[i]; s.t += dt; if (s.t > s.life) { sparks.splice(i, 1); continue; }
+      s.vx *= 0.96; s.vy = s.vy * 0.96 + 40 * dt; s.x += s.vx * dt; s.y += s.vy * dt; var l = 1 - s.t / s.life;
+      cx.fillStyle = 'rgba(255,' + Math.round(120 + 120 * l) + ',' + Math.round(60 * l) + ',' + l + ')'; cx.fillRect(s.x, s.y, 2, 2); }
+    // debris falls into the atmosphere and burns
+    for (var n = 0; n < pieces.length; n++) { var pc = pieces[n]; if (!pc.alive) continue;
+      pc.vx += (-14) * dt; pc.vy += 55 * dt; pc.x += pc.vx * dt; pc.y += pc.vy * dt; pc.a += pc.va * dt;
+      var depth = Math.max(0, 1 - (limbY(pc.x) - pc.y) / Math.max(1, limbY(pc.x) - g.hy));   // 0 high .. 1 at the limb
+      if (Math.random() < 0.9) smoke.push({ x: pc.x, y: pc.y, t: 0, life: 0.5 + 0.9 * depth + Math.random() * 0.3, r: 1.5 + pc.w / 8 + 3 * depth });
+      cx.save(); cx.translate(pc.x, pc.y); cx.rotate(pc.a); cx.fillStyle = pc.c; cx.shadowColor = '#ff7a2f'; cx.shadowBlur = 8 + 14 * depth;
+      cx.fillRect(-pc.w / 2, -pc.h / 2, pc.w, pc.h); if (depth > 0.3) { cx.fillStyle = 'rgba(255,140,60,' + (depth - 0.3) + ')'; cx.fillRect(-pc.w / 2, -pc.h / 2, pc.w, pc.h); }
+      cx.restore();
+      if (pc.y >= limbY(pc.x) - 2) { pc.alive = false; for (var z = 0; z < 14; z++) sparks.push({ x: pc.x, y: pc.y, vx: (Math.random() - 0.5) * 120, vy: -Math.random() * 90, life: 0.4 + Math.random() * 0.4, t: 0 }); }
+    }
+    for (var m = smoke.length - 1; m >= 0; m--) { var sm = smoke[m]; sm.t += dt; if (sm.t > sm.life) { smoke.splice(m, 1); continue; }
+      var lf = 1 - sm.t / sm.life; cx.fillStyle = 'rgba(255,' + Math.round(110 + 110 * lf) + ',' + Math.round(40 * lf) + ',' + 0.55 * lf + ')';
+      cx.beginPath(); cx.arc(sm.x, sm.y - sm.t * 6, sm.r * (0.6 + lf * 0.6), 0, 7); cx.fill(); }
+    if (!still) requestAnimationFrame(frame);
+  }
+  $('again').addEventListener('click', function () { reset(); if (still) { telemetry(true); } });
+  if (still) { telemetry(true); return; }
+  reset(); requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

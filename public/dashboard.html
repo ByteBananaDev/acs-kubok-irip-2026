@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+
+<html lang="ru">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<title>Пульт управления · ACS</title>
+<link href="/assets/theme.css?v=1.8.1.24-lasttest83-otherpages1-b340" rel="stylesheet"/><link rel="stylesheet" href="/assets/theme-light.css?v=1.8.1.24-lasttest83-otherpages1-b340"/><script src="/assets/theme-boot.js?v=1.8.1.24-lasttest83-otherpages1-b340"></script>
+<link href="/assets/shell19.css?v=1.8.1.65-lasttest124-plutomgr1-b388" rel="stylesheet"/>
+<style>
+.hub-control-strip{display:none;margin:14px 0;border:1px solid var(--ux-border);background:var(--ux-panel);border-radius:12px;padding:14px}
+.hub-control-strip.show{display:block}.hub-control-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:10px}
+.hub-control-title{font-weight:800;font-size:15px}.hub-control-meta{font-size:11px;color:var(--ux-dim);margin-top:3px}
+.hub-control-grid{display:grid;grid-template-columns:repeat(4,minmax(125px,1fr));gap:8px}.hub-kpi{border:1px solid var(--ux-border);background:var(--ux-panel2);border-radius:9px;padding:9px}
+.hub-kpi span{display:block;font-size:9px;letter-spacing:.07em;text-transform:uppercase;color:var(--ux-dim)}.hub-kpi b{display:block;margin-top:4px;font-size:13px}
+.hub-services{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.hub-svc{display:flex;gap:6px;align-items:center;border:1px solid var(--ux-border);border-radius:8px;padding:6px 8px;background:var(--ux-panel2)}
+.hub-svc-dot{width:7px;height:7px;border-radius:50%;background:#707987}.hub-svc-dot.ok{background:#36a269}.hub-svc-dot.bad{background:#c84e4e}
+.hub-svc button{border:0;background:transparent;color:#8bbfff;cursor:pointer;padding:0;font-size:11px}.hub-control-actions{display:flex;gap:7px;flex-wrap:wrap}
+.hub-control-actions a,.hub-control-actions button{border:1px solid var(--ux-border);background:var(--ux-panel2);color:var(--ux-text);border-radius:8px;padding:7px 10px;text-decoration:none;cursor:pointer;font:inherit}
+.hub-control-error{color:#ffb2b2;font-size:12px}@media(max-width:900px){.hub-control-grid{grid-template-columns:repeat(2,minmax(125px,1fr))}}@media(max-width:560px){.hub-control-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body class="ux19" data-acs-active="dashboard">
+<header class="top-bar" id="topBar" style="display:none"></header><div class="shell">
+<aside class="side">
+<div class="brand-row"><a class="brand" href="/dashboard"><span class="brand-mark"><img alt="" src="/assets/mirea-logo.svg"/></span><span><b>ACS</b><small>GROUND STATION</small></span></a></div>
+<nav aria-label="Основная навигация" class="side-nav" id="acsShellNav"></nav>
+<div class="side-foot">
+<div class="user-card"><span class="user-avatar" id="shellUserAvatar">?</span><span class="user-meta"><span class="user-name" id="shellUserName">—</span><br/><span class="user-role" id="shellUserRole">—</span></span></div>
+<div class="side-actions"><button class="side-action" id="shellLogout">Выйти</button></div>
+</div>
+</aside>
+<main class="shell-main">
+<div class="page-head">
+<div><div class="crumb">ОПЕРАТОР / ПУЛЬТ</div><h1>Пульт управления</h1><div class="page-subtitle">Управление антенной системой в реальном времени</div></div>
+<div class="head-badges"><span class="status-chip warn" id="onlinePill">OFFLINE</span><span class="status-chip warn" id="sysStatePill">UNKNOWN</span></div>
+</div>
+<div aria-label="Состояние станции" class="station-strip">
+<div class="station-cell"><div class="station-label">Hub</div><div class="station-value mono" id="hubId">—</div></div>
+<div class="station-cell"><div class="station-label">Контроль</div><div class="station-value" id="controlSummary">нет данных</div></div>
+<div class="station-cell"><div class="station-label">В очереди</div><div class="station-value mono"><span id="qCount">0</span> команд</div></div>
+<div class="station-cell"><div class="station-label">Текущая команда</div><div class="station-value mono" id="currentCommand">нет активной команды</div></div>
+<div class="station-cell"><div class="station-label">Телеметрия</div><div class="station-value lost" id="telemetryFreshness">нет данных</div></div>
+</div>
+<section class="dashboard-mission-card" aria-label="Текущая операция">
+<div><div class="dashboard-mission-kicker">ТЕКУЩАЯ ОПЕРАЦИЯ</div><div class="dashboard-mission-title" id="dashMissionTitle">Нет активного трекинга</div><div class="dashboard-mission-meta" id="dashMissionMeta">Ожидание данных операционного контекста…</div></div>
+<div class="dashboard-mission-next"><div class="dashboard-mission-kicker">СЛЕДУЮЩАЯ ЗАДАЧА</div><b id="dashNextTitle">—</b><div class="dashboard-mission-meta" id="dashNextMeta">—</div></div>
+<div class="dashboard-mission-actions"><a href="/map-installer" title="Установщик карты ACS Space для вашей системы (Windows, Linux, macOS): ставит и обновляет карту по ключу («Ключи Unreal»)">Установить карту ↓</a><a href="#" id="dashMapKeys" style="display:none" title="Карта с ключами на год (только суперадминистратор): ставится на любое число ПК; архив — секрет">Карта с ключами (на год) ↓</a><a href="/missions">Миссии</a><a href="/observe">Наблюдения</a><a href="/schedule">Расписание</a></div>
+</section>
+<section class="hub-control-strip" id="hubControlStrip" aria-label="Управление HUB">
+  <div class="hub-control-head">
+    <div><div class="hub-control-title">HUB infrastructure</div><div class="hub-control-meta" id="hubControlMeta">Проверка Node Control…</div></div>
+    <div class="hub-control-actions"><button id="hubControlRefresh">Обновить</button><a href="/node-control">Открыть HUB Control</a></div>
+  </div>
+  <div class="hub-control-grid" id="hubControlKpis"></div>
+  <div class="hub-services" id="hubControlServices"></div>
+  <div class="hub-control-error" id="hubControlError"></div>
+</section>
+<div class="notice-stack">
+<div class="msg warn" id="welcomeMsg" style="display:none"></div>
+<div class="msg err" id="limitBanner" style="display:none"></div>
+<div class="msg warn" id="moverBanner" style="display:none"></div>
+<div id="msg"></div>
+</div>
+<div class="ctrl-grid">
+<div>
+<section class="card">
+<h2>Текущее положение</h2>
+<div class="azel-display">
+<div class="azel-box"><span class="azel-delta" id="azDelta">Δ —</span><div class="label">Азимут</div><div class="value" id="azCurrent">—</div><div class="target" id="azTarget">target: —</div></div>
+<div class="azel-box"><span class="azel-delta" id="elDelta">Δ —</span><div class="label">Угол места</div><div class="value" id="elCurrent">—</div><div class="target" id="elTarget">target: —</div></div>
+</div>
+</section>
+<section class="card">
+<h2>Команды движения</h2>
+<div class="control-box" id="controlBar" style="display:none">
+<div id="controlWho"></div>
+<div class="control-actions"><button class="btn secondary" id="btnTakeControl" style="display:none;height:32px">Взять управление</button><button class="btn secondary" id="btnReleaseControl" style="display:none;height:32px">Освободить</button></div>
+<div id="controlMsg"></div>
+</div>
+<div id="manualMoveBlock">
+<div class="move-form">
+<div class="form-row"><label for="moveAz" id="moveAzLabel">AZ · по профилю Mover</label><input id="moveAz" max="350" min="0" step="0.1" type="number" value="180"/></div>
+<div class="form-row"><label for="moveEl" id="moveElLabel">EL · по профилю Mover</label><input id="moveEl" max="90" min="0" step="0.1" type="number" value="45"/></div>
+<div><button class="btn" id="btnMove">В очередь</button></div>
+</div>
+<div class="immediate-hint">Срочное выполнение отменит все ожидающие команды.</div>
+<button class="btn secondary" id="btnMoveImmediate" style="width:100%">Выполнить сразу · очистить очередь</button>
+</div>
+<div class="msg warn" id="manualMoveLocked" style="display:none">Ручное наведение на произвольные координаты доступно только администраторам. Обычные команды Park, Home, Stop и аварийная остановка остаются доступны.</div>
+<div class="section-kicker">Быстрые команды</div>
+<div class="ctrl-actions">
+<button class="btn secondary" data-cmd="park">Park · в зенит</button>
+<button class="btn secondary" data-admin-only="" data-cmd="goto_zero">Goto zero</button>
+<button class="btn secondary" data-cmd="home">Home</button>
+<button class="btn secondary" data-cmd="stop">Stop</button>
+</div>
+<div class="emergency-zone">
+<h3>Аварийные команды</h3>
+<div class="ctrl-actions"><button class="btn danger" data-cmd="emergency_stop">EMERGENCY STOP</button><button class="btn secondary" data-cmd="emergency_reset">Reset emergency</button></div>
+<div class="emergency-note">Аварийная остановка отправляется сразу. Сброс аварии требует подтверждения.</div>
+</div>
+</section>
+</div>
+<aside class="queue-panel">
+<section class="card queue-card">
+<div class="queue-head"><h2>Очередь команд</h2><button class="btn secondary" id="btnClearQueue" style="height:28px;padding:0 10px;font-size:10.5px">Очистить</button></div>
+<div class="queue-list" id="queueList"><div class="queue-empty">Очередь пуста</div></div>
+</section>
+<section class="card"><h2>История · последние 20</h2><div class="history-list" id="historyList"></div></section>
+</aside>
+</div>
+</main>
+</div>
+<script src="/assets/common.js?v=1.8.1.24-lasttest83-otherpages1-b340"></script>
+<script src="/assets/shell19.js?v=1.8.1.83-lasttest142-fans1-b406"></script>
+<script>
+
+  const $ = (sel) => document.querySelector(sel);
+
+  const ERR = {
+    no_hub_registered: 'Нет зарегистрированных hub. Откройте /devices и добавьте узел.',
+    device_not_found: 'Hub не найден',
+    device_not_hub: 'Указанный device_id — не hub',
+    device_disabled: 'Hub заблокирован',
+    multiple_hubs_specify_device_id: 'Несколько hub-ов, нужно явно указать device_id',
+    target_must_be_active_hub: 'Команды можно слать только активному hub',
+    az_out_of_range: 'Азимут вне базового диапазона',
+    az_outside_motion_envelope: 'Азимут вне текущих механических границ Mover',
+    el_out_of_range: 'Угол места вне базового диапазона',
+    el_outside_motion_envelope: 'Угол места вне текущих механических границ Mover',
+    hub_offline: 'HUB offline',
+    mover_offline: 'Mover offline',
+    antenna_pc_offline: 'Нет связи с ПК антенны / СПО СУА',
+    telemetry_stale: 'Телеметрия антенны устарела',
+    motion_profile_unavailable: 'Mover не передал механические границы',
+    stand_not_ready: 'Антенна не готова к движению',
+    control_locked: 'Управление заблокировано Mover',
+    capability_locked: 'Этот тип движения заблокирован Mover',
+    az_invalid: 'Азимут — некорректное число',
+    el_invalid: 'Угол места — некорректное число',
+    forbidden: 'У вас нет нужного права',
+    unauthenticated: 'Нужна авторизация',
+  };
+  const errText = (e) => {
+    const code = e?.body?.error;
+    let text = ERR[code] || ACS.errorText(e, code || e.message || 'Ошибка');
+    if (e?.body?.required) text += ' (нужно: ' + e.body.required + ')';
+    return text;
+  };
+
+  function msg(text, cls, where = '#msg') {
+    const el = $(where); if (!el) return;
+    el.innerHTML = text ? '<div class="msg ' + cls + '">' + text + '</div>' : '';
+  }
+
+  function fmtAz(v) { return (v === null || v === undefined) ? '—' : Number(v).toFixed(1) + '°'; }
+  function fmtEl(v) { return (v === null || v === undefined) ? '—' : Number(v).toFixed(1) + '°'; }
+  function fmtTs(ts) {
+    if (!ts) return '—';
+    return new Date(ts * 1000).toLocaleTimeString('ru-RU');
+  }
+
+  function dashTaskLabel(t) {
+    const map = { tracking:'Трекинг', scanning:'Сканирование', park:'Park', goto_zero:'Goto zero', sdr_record:'IQ запись', script:'Скрипт' };
+    return t ? (t.name || map[t.task_type] || t.task_type || 'Задача') : '—';
+  }
+  function dashTargetLabel(s) {
+    const map = { sun:'Солнце', moon:'Луна', fixed:'Фиксированная цель' };
+    return s ? (map[s.target_type] || s.target_type || 'Активная цель') : 'Нет активного трекинга';
+  }
+  function dashCountdown(ts) {
+    const d = Math.floor(Number(ts || 0) - Date.now()/1000);
+    if (!ts) return '—'; if (d <= 0) return 'сейчас'; if (d < 60) return 'через ' + d + ' с';
+    if (d < 3600) return 'через ' + Math.ceil(d/60) + ' мин';
+    return 'через ' + Math.floor(d/3600) + ' ч ' + Math.ceil((d%3600)/60) + ' мин';
+  }
+  function hubFmtBytes(x) {
+    const n=Number(x); if(!Number.isFinite(n)) return '—';
+    const u=['B','KB','MB','GB','TB']; let i=0,v=n; while(v>=1024&&i<u.length-1){v/=1024;i++}
+    return v.toFixed(i<2?0:1)+' '+u[i];
+  }
+  function hubServiceState(n,alias){
+    return n?.services?.[alias]?.active_state || n?.processes?.[alias]?.active_state || 'unknown';
+  }
+  function hubQueueSummary(flow){
+    const q=flow?.dataset_states||{}; let count=0,bytes=0;
+    for(const v of Object.values(q)){count+=Number(v?.count||0);bytes+=Number(v?.bytes||0)}
+    return count+' · '+hubFmtBytes(bytes);
+  }
+  function renderHubControl(nodes){
+    const box=$('#hubControlStrip'); if(!box)return;
+    if(!ACS.hasPermission('hub.view')&&!ACS.atLeast('admin')){box.classList.remove('show');return}
+    box.classList.add('show');
+    const hubs=(nodes||[]).filter(n=>n.kind==='hub');
+    const n=hubs[0];
+    if(!n){
+      $('#hubControlMeta').textContent='HUB не зарегистрирован в Node Control';
+      $('#hubControlKpis').innerHTML='';
+      $('#hubControlServices').innerHTML='';
+      return;
+    }
+    const comp=n.components?.hub||{},flow=n.data_flow||{},res=n.resources||{},disk=res.disk||{},wg=n.network?.wireguard||{};
+    $('#hubControlMeta').textContent=(n.hostname||n.id)+' · '+(n.online?'ONLINE':'OFFLINE')+' · '+(comp.version||'—')+' · '+(n.protocol||'—');
+    $('#hubControlKpis').innerHTML=[
+      ['Связь',n.online?'ONLINE':'OFFLINE'],
+      ['WireGuard',wg.configured?(wg.ok?'OK':'FAULT'):'N/A'],
+      ['WG route',wg.route_device?String(wg.route_device):'—'],
+      ['WG handshake',wg.handshake_available===false?'OPTIONAL':(wg.handshake_age_sec==null?'—':String(wg.handshake_age_sec)+' s')],
+      ['Datasets',String(flow.dataset_target||'vps').toUpperCase()],
+      ['Research',String(flow.research_target||'vps').toUpperCase()],
+      ['Очередь данных',hubQueueSummary(flow)],
+      ['CPU',String(res.cpu_logical||'—')+' cores'],
+      ['RAM',res.memory_total_mb?Math.round(Number(res.memory_total_mb)/1024*10)/10+' GB':'—'],
+      ['Data free',disk.free_bytes!=null?hubFmtBytes(disk.free_bytes):'—'],
+      ['Apply',String(n.apply_status||'—')]
+    ].map(([k,v])=>'<div class="hub-kpi"><span>'+ACS.escapeHtml(k)+'</span><b>'+ACS.escapeHtml(v)+'</b></div>').join('');
+    const aliases=['hub','mover','rx','research','worker','sandbox','dataset-sync','updater'];
+    $('#hubControlServices').innerHTML=aliases.filter(a=>n.services?.[a]||n.processes?.[a]).map(a=>{
+      const state=hubServiceState(n,a),ok=state==='active'||state==='running';
+      const quick=ACS.hasPermission('hub.control')?'<button data-hub-quick="'+ACS.escapeHtml(n.id)+'" data-hub-service="'+ACS.escapeHtml(a)+'" data-hub-action="'+(ok?'restart':'start')+'">'+(ok?'Restart':'Start')+'</button>':'';
+      return '<div class="hub-svc"><span class="hub-svc-dot '+(ok?'ok':state==='failed'?'bad':'')+'"></span><b>'+ACS.escapeHtml(a)+'</b><span>'+ACS.escapeHtml(state)+'</span>'+quick+'</div>';
+    }).join('');
+    const errs=[];
+    if(n.apply_error)errs.push('Node Control: '+String(n.apply_error));
+    if(wg.configured&&!wg.ok)errs.push('WireGuard: '+String((wg.errors||[]).join(', ')||'transport unavailable'));
+    $('#hubControlError').textContent=errs.join(' · ');
+    document.querySelectorAll('[data-hub-quick]').forEach(b=>b.onclick=()=>hubQuickAction(b));
+  }
+  async function loadHubControl(){
+    if(!ACS.hasPermission('hub.view')&&!ACS.atLeast('admin'))return;
+    try{
+      const r=await ACS.api('/api/v1/node-control/nodes');
+      renderHubControl(r.nodes||[]);
+    }catch(e){
+      const box=$('#hubControlStrip'); if(box)box.classList.add('show');
+      const er=$('#hubControlError'); if(er)er.textContent='HUB Control недоступен: '+ACS.errorText(e);
+    }
+  }
+  async function hubQuickAction(btn){
+    const id=btn.dataset.hubQuick,svc=btn.dataset.hubService,action=btn.dataset.hubAction;
+    if(!confirm(action+' '+svc+' на '+id+'?'))return;
+    btn.disabled=true;
+    try{
+      await ACS.api('/api/v1/node-control/nodes/'+encodeURIComponent(id)+'/services/'+encodeURIComponent(svc),{method:'POST',body:JSON.stringify({action})});
+      await loadHubControl();
+    }catch(e){ACS.toast?.(ACS.errorText(e),'err')}finally{btn.disabled=false}
+  }
+
+  function renderDashboardMission(snap) {
+    if (!snap) return;
+    const mission = snap.currentMission || null;
+    const session = snap.tracking?.session || null;
+    if (mission) {
+      const end = Number(mission.start_at || 0) + Number(mission.duration_sec || 0);
+      $('#dashMissionTitle').textContent = '#' + mission.id + ' · ' + (mission.name || 'Миссия');
+      $('#dashMissionMeta').textContent = 'MISSION2 · ' + (mission.mission_type || 'наблюдение') + ' · завершение ' + dashCountdown(end);
+    } else if (session) {
+      const end = Number(session.started_at || 0) + Number(session.duration_sec || 0);
+      $('#dashMissionTitle').textContent = dashTargetLabel(session);
+      $('#dashMissionMeta').textContent = 'Трекинг вне Mission · завершение ' + dashCountdown(end) + ' · до ' + fmtTs(end);
+    } else {
+      $('#dashMissionTitle').textContent = 'Нет активной миссии';
+      $('#dashMissionMeta').textContent = snap.missionFlowOk ? 'Создайте или запланируйте наблюдение в разделе «Миссии».' : 'Состояние Mission workflow недоступно.';
+    }
+    const tasks = (snap.schedule?.tasks || []).filter(t => t.status === 'planned').sort((a,b) => a.start_at - b.start_at);
+    const next = tasks[0];
+    $('#dashNextTitle').textContent = next ? dashTaskLabel(next) : 'Нет запланированных задач';
+    $('#dashNextMeta').textContent = next ? dashCountdown(next.start_at) + ' · ' + new Date(Number(next.start_at)*1000).toLocaleString('ru-RU') : 'Расписание свободно';
+  }
+  window.addEventListener('acs:mission-update', e => renderDashboardMission(e.detail));
+
+  // ── State ─────────────────────────────────────────────
+  let pollTimer = null;
+  let knownHubId = null;
+  let lastTelemetryAt = 0;
+  let freshnessTimer = null;
+  let hubControlTimer = null;
+
+  (async () => {
+    const u = await ACS.loadCurrentUser();
+    if (!u) return;
+    if (!ACS.hasPermission('antenna.read')) {
+      document.querySelector('main').innerHTML = '<div class="msg err">У вас нет права <code>antenna.read</code>.</div>';
+      ACSShell19.render({ active: 'dashboard' });
+      return;
+    }
+    ACSShell19.render({ active: 'dashboard' });
+    if (ACS.hasPermission('hub.view') || ACS.atLeast('admin')) {
+      await loadHubControl();
+      hubControlTimer = setInterval(loadHubControl, 5000);
+      const hr=$('#hubControlRefresh'); if(hr)hr.onclick=loadHubControl;
+    }
+
+    // Free manual rotation is admin+ only (booking grants it temporarily later).
+    if (!ACS.atLeast('admin')) {
+      const mb = $('#manualMoveBlock'); if (mb) mb.style.display = 'none';
+      const ml = $('#manualMoveLocked'); if (ml) ml.style.display = 'block';
+      document.querySelectorAll('[data-admin-only]').forEach(el => { el.style.display = 'none'; });
+    }
+
+    if (u.mustChangePassword) {
+      const m = $('#welcomeMsg');
+      m.innerHTML = '⚠ <b>Используется одноразовый пароль первичной настройки.</b> Смените пароль в <a href="/settings">настройках</a>.';
+      m.style.display = 'block';
+    }
+    await tick();
+    pollTimer = setInterval(tick, 2000);
+    freshnessTimer = setInterval(updateFreshness, 1000);
+  })();
+
+  async function tick() {
+    try {
+      const [state, queue, history, control] = await Promise.all([
+        ACS.api('/api/v1/antenna/state').catch(e => ({ error: e })),
+        ACS.api('/api/v1/antenna/queue').catch(e => ({ error: e })),
+        ACS.api('/api/v1/antenna/history?limit=20').catch(e => ({ error: e })),
+        ACS.api('/api/v1/antenna/control').catch(e => ({ error: e })),
+      ]);
+      if (state.error) {
+        const availability = ACS.inferDeviceState(state.error);
+        if (availability) {
+          msg('<b>' + ACS.escapeHtml(availability.title) + '</b><br>' + ACS.escapeHtml(availability.text), 'warn');
+          renderState(null);
+          renderQueue(null);
+          renderHistory(null);
+          renderControl(null);
+          return;
+        }
+        msg(ACS.escapeHtml(errText(state.error)), 'err');
+        return;
+      }
+      msg('', '');
+      lastTelemetryAt = Date.now();
+      updateFreshness();
+      renderState(state);
+      renderQueue(queue);
+      renderHistory(history);
+      renderControl(control);
+    } catch (_) { updateFreshness(); /* keep ticking */ }
+  }
+
+
+  function updateFreshness() {
+    const el = $('#telemetryFreshness');
+    if (!el) return;
+    if (!lastTelemetryAt) { el.textContent = 'нет данных'; el.className = 'station-value lost'; return; }
+    const age = Math.max(0, Math.floor((Date.now() - lastTelemetryAt) / 1000));
+    el.textContent = age < 2 ? 'сейчас' : age + ' с назад';
+    el.className = 'station-value ' + (age <= 4 ? 'fresh' : age <= 9 ? 'stale' : 'lost');
+  }
+
+  function setDelta(id, current, target) {
+    const el = $(id); if (!el) return;
+    if (current === null || current === undefined || target === null || target === undefined) { el.textContent = 'Δ —'; return; }
+    const d = Number(target) - Number(current);
+    el.textContent = 'Δ ' + (d >= 0 ? '+' : '') + d.toFixed(1) + '°';
+  }
+
+  function renderState(s) {
+    if (!s || s.error) {
+      $('#hubId').textContent = '—';
+      const op = $('#onlinePill'); if (op) { op.textContent = 'OFFLINE'; op.className = 'status-chip err'; }
+      const sp0 = $('#sysStatePill'); if (sp0) { sp0.textContent = 'NO DATA'; sp0.className = 'status-chip warn'; }
+      return;
+    }
+    knownHubId = s.device_id;
+    $('#hubId').textContent = s.device_id;
+    const onlinePill = $('#onlinePill');
+    if (s.online) { onlinePill.textContent = 'ONLINE'; onlinePill.className = 'status-chip ok'; }
+    else          { onlinePill.textContent = 'OFFLINE'; onlinePill.className = 'status-chip err'; }
+    const sp = $('#sysStatePill');
+    sp.textContent = s.system_state || 'UNKNOWN';
+    sp.className = 'status-chip' + (
+      s.system_state === 'OPERATIONAL' ? ' ok' :
+      ['EMERGENCY', 'FROZEN', 'FAULT', 'LIMIT_FAULT'].includes(s.system_state) ? ' err' :
+      s.system_state ? ' warn' : ''
+    );
+
+    const st = s.state || {};
+    // Limit-switch fault banner (our redundant rx safety channel).
+    const lb = $('#limitBanner');
+    if (st.limit_fault && Array.isArray(st.limits) && st.limits.length) {
+      const names = st.limits.map(l =>
+        `${l.name}${l.source ? ' ('+l.source+')' : ''}`).join(', ');
+      lb.innerHTML = `🛑 <b>Сработал концевик:</b> ${names}. Антенна остановлена. ` +
+        `Доступно только движение от концевика — защита снимется автоматически при отходе.`;
+      lb.style.display = 'block';
+    } else {
+      lb.style.display = 'none';
+    }
+
+    $('#azCurrent').textContent = fmtAz(st.az);
+    $('#elCurrent').textContent = fmtEl(st.el);
+    $('#azTarget').textContent  = 'target: ' + fmtAz(st.target_az);
+    $('#elTarget').textContent  = 'target: ' + fmtEl(st.target_el);
+    setDelta('#azDelta', st.az, st.target_az);
+    setDelta('#elDelta', st.el, st.target_el);
+
+    const mt = st.mover_telemetry || {};
+    const safety = mt.safety || {};
+    const auth = mt.control_authorization || mt.control_capabilities || {};
+    const pb = $('#moverBanner');
+    const pcConnected = !!mt.controller_connected;
+    const writeLocked = safety.write_locked === true || auth.write_authorized === false;
+    const standReady = !!safety.stand_ready;
+    const reasons = [...(auth.blockers || []), ...(safety.blockers || [])].join(', ');
+    if (!pcConnected || writeLocked || !standReady) {
+      pb.innerHTML = !pcConnected
+        ? '⚠ <b>Нет связи с ПК антенны / СПО СУА.</b> HUB и embedded mover доступны, но физическое управление заблокировано. <a href="/pun9">Открыть Mover</a>'
+        : writeLocked
+          ? `🔒 <b>Mover работает без разрешения записи.</b> Телеметрия доступна, команды движения заблокированы. <a href="/pun9">Открыть Mover</a>${reasons ? ` · ${reasons}` : ''}`
+          : `⚠ <b>Антенна не готова к управлению:</b> ${reasons || 'не выполнены условия безопасности'}`;
+      pb.style.display = 'block';
+    } else {
+      pb.style.display = 'none';
+    }
+
+    const profile = mt.coordinate_profile || {};
+    const setAxisBounds = (inputId, labelId, lo, hi, prefix) => {
+      const input = $(inputId), label = $(labelId);
+      const a = Number(lo), b = Number(hi);
+      if (input && Number.isFinite(a)) input.min = a;
+      if (input && Number.isFinite(b)) input.max = b;
+      if (label && Number.isFinite(a) && Number.isFinite(b)) label.textContent = prefix + ' · ' + a + '–' + b + '°';
+    };
+    setAxisBounds('#moveAz','#moveAzLabel',profile.az_mechanical_min_deg,profile.az_mechanical_max_deg,'AZ');
+    setAxisBounds('#moveEl','#moveElLabel',profile.el_min_deg,profile.el_max_deg,'EL');
+
+    const lockMotion = !pcConnected || writeLocked || !standReady;
+    document.querySelectorAll('#btnMove,#btnMoveImmediate,[data-cmd="park"],[data-cmd="home"],[data-cmd="goto_zero"]').forEach(btn => {
+      btn.disabled = lockMotion;
+      btn.title = lockMotion ? 'Движение заблокировано Mover / состоянием ПК антенны' : '';
+    });
+  }
+
+  function renderControl(c) {
+    const bar = $('#controlBar');
+    if (!c || c.error) { bar.style.display = 'none'; const s=$('#controlSummary'); if(s)s.textContent='нет данных'; return; }
+    // Only show the control bar to users who could ever drive (admin+ or anyone
+    // the server says can take it). Pure viewers don't need it.
+    const relevant = ACS.atLeast('admin') || c.is_mine || c.can_take || c.controller;
+    if (!relevant) { bar.style.display = 'none'; return; }
+    bar.style.display = 'block';
+    const who = $('#controlWho');
+    if (c.controller) {
+      const src = c.controller.source === 'booking' ? 'по брони' : 'вручную';
+      const summary = $('#controlSummary'); if (summary) summary.textContent = c.is_mine ? 'у вас · ' + src : (c.controller.username || 'занято') + ' · ' + src;
+      who.innerHTML = c.is_mine
+        ? `🟢 Управление у <b>вас</b> (${src}).`
+        : `🔵 Сейчас за рулём: <b>${c.controller.username || '—'}</b> (${src}).`;
+    } else {
+      who.innerHTML = '⚪ Антенна свободна — управление не занято.';
+      const summary = $('#controlSummary'); if (summary) summary.textContent = 'свободно';
+    }
+    const take = $('#btnTakeControl');
+    const rel = $('#btnReleaseControl');
+    // Show "take/override" when allowed and not already mine.
+    take.style.display = (!c.is_mine && c.can_take) ? '' : 'none';
+    take.textContent = c.can_override ? 'Перехватить управление' : 'Взять управление';
+    rel.style.display = c.is_mine ? '' : 'none';
+  }
+
+  $('#btnTakeControl').onclick = async () => {
+    msg('', '', '#controlMsg');
+    try {
+      await ACS.api('/api/v1/antenna/control/take', { method: 'POST' });
+      await tick();
+    } catch (e) {
+      const b = e.body || {};
+      let t = b.error === 'cannot_override_senior'
+        ? `Нельзя перехватить у ${b.holder?.username || 'старшего'} — он не младше вас по званию`
+        : (b.error || 'Ошибка');
+      msg(t, 'err', '#controlMsg');
+    }
+  };
+  $('#btnReleaseControl').onclick = async () => {
+    try { await ACS.api('/api/v1/antenna/control/release', { method: 'POST' }); await tick(); }
+    catch (e) { msg(errText(e), 'err', '#controlMsg'); }
+  };
+
+  function renderQueue(q) {
+    if (!q || q.error) return;
+    $('#qCount').textContent = q.queue.length;
+    const cur = $('#currentCommand');
+    if (cur) {
+      const running = q.queue.find(c => c.status === 'executing' || c.status === 'sent') || q.queue[0];
+      if (!running) cur.textContent = 'нет активной команды';
+      else {
+        const p = running.payload || {};
+        cur.textContent = running.command_type === 'move' ? `#${running.id} move · AZ ${p.az} · EL ${p.el}` : `#${running.id} ${running.command_type}`;
+      }
+    }
+    const list = $('#queueList');
+    if (q.queue.length === 0) {
+      list.innerHTML = '<div class="queue-empty">Очередь пуста</div>';
+      return;
+    }
+    list.innerHTML = q.queue.map((c, i) => {
+      const isExec = c.status === 'executing' || c.status === 'sent';
+      const p = c.payload || {};
+      const detail = c.command_type === 'move' || c.command_type === 'move_relative'
+        ? '<b>' + c.command_type + '</b> ' + (c.command_type === 'move'
+            ? 'az=' + p.az + ' el=' + p.el
+            : 'd_az=' + p.d_az + ' d_el=' + p.d_el)
+        : '<b>' + c.command_type + '</b>';
+      const badge = isExec ? '<span class="qbadge exec">RUN</span>'
+                   : c.mode === 'immediate' ? '<span class="qbadge imm">IMM</span>'
+                   : '<span class="qbadge pend">Q</span>';
+      const cls = 'queue-item' + (isExec ? ' executing' : '') + (c.mode === 'immediate' ? ' immediate' : '');
+      const xBtn = isExec ? '' : '<button class="qx" data-cancel="' + c.id + '" title="Отменить">×</button>';
+      return '<div class="' + cls + '">' +
+        '<div class="qnum">#' + c.id + '</div>' +
+        '<div class="qcmd">' + detail + '</div>' +
+        '<div>' + badge + '</div>' +
+        '<div>' + xBtn + '</div>' +
+      '</div>';
+    }).join('');
+    list.querySelectorAll('[data-cancel]').forEach(b => b.onclick = () => cancelCommand(Number(b.dataset.cancel)));
+  }
+
+  function renderHistory(h) {
+    if (!h || h.error) return;
+    $('#historyList').innerHTML = h.history.map(c => {
+      const p = c.payload || {};
+      const detail = c.command_type === 'move' ? ' az=' + p.az + ' el=' + p.el : '';
+      const time = fmtTs(c.created_at);
+      const statusColor =
+        c.status === 'done'      ? 'var(--green)' :
+        c.status === 'cancelled' ? 'var(--text-mute)' :
+        c.status === 'failed'    ? 'var(--red)' :
+                                   'var(--text)';
+      return '<div style="display: flex; gap: 8px; padding: 2px 0;">' +
+        '<span style="color: var(--text-mute);">' + time + '</span>' +
+        '<span style="color: ' + statusColor + '; min-width: 70px;">' + c.status + '</span>' +
+        '<span>' + c.command_type + detail + '</span>' +
+      '</div>';
+    }).join('') || '<div style="color:var(--text-mute); font-style:italic;">пусто</div>';
+  }
+
+  // ── Commands ─────────────────────────────────────────
+  async function sendCommand(path, body) {
+    try {
+      await ACS.api('/api/v1/antenna/' + path, {
+        method: 'POST',
+        body: body ? JSON.stringify(body) : '{}',
+      });
+      await tick();
+    } catch (e) {
+      msg(errText(e), 'err');
+    }
+  }
+
+  $('#btnMove').onclick = () => sendCommand('move', {
+    az: Number($('#moveAz').value), el: Number($('#moveEl').value),
+  });
+  $('#btnMoveImmediate').onclick = () => {
+    if (!confirm('Срочная команда очистит текущую очередь и начнёт движение сразу. Продолжить?')) return;
+    sendCommand('move', { az: Number($('#moveAz').value), el: Number($('#moveEl').value), mode: 'immediate' });
+  };
+
+  document.querySelectorAll('[data-cmd]').forEach(btn => {
+    btn.onclick = async () => {
+      const cmd = btn.dataset.cmd;
+      if (cmd === 'emergency_reset' && !confirm('Снять аварийное состояние? Убедитесь, что причина аварии устранена.')) return;
+      await sendCommand(cmd);
+    };
+  });
+
+  $('#btnClearQueue').onclick = async () => {
+    if (!confirm('Очистить очередь?')) return;
+    await sendCommand('clear');
+  };
+
+  async function cancelCommand(id) {
+    try {
+      await ACS.api('/api/v1/antenna/queue/' + id, { method: 'DELETE' });
+      await tick();
+    } catch (e) { msg(errText(e), 'err'); }
+  }
+  
+</script>
+<script>
+// KEYKIT1 B418: the map with its keys, a year, from the main screen (superadministrators; antenna/camera keys: «Ключи Unreal»)
+(function(){let n=0;function go(){n++;if(!(window.ACS&&ACS.getUser&&ACS.getUser())){if(n<60)setTimeout(go,250);return;}
+  if(!(ACS.atLeast&&ACS.atLeast('superadmin')))return;const a=document.getElementById('dashMapKeys');if(!a)return;a.style.display='';
+  a.onclick=async(ev)=>{ev.preventDefault();if(!confirm('Скачать карту с ключами на год? В архиве рабочие ключи (только карта и кластер) — не пересылайте его.'))return;
+    a.textContent='Готовлю архив…';try{const r=await fetch('/map-launcher/test-kit',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({days:365})});
+      if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(j.error||('HTTP '+r.status));}
+      const b=await r.blob();const l=document.createElement('a');l.href=URL.createObjectURL(b);l.download='ACS-Map-Keys.zip';document.body.appendChild(l);l.click();l.remove();
+      setTimeout(()=>URL.revokeObjectURL(l.href),10000);a.textContent='Карта с ключами (на год) ↓';}catch(e){a.textContent='Ошибка: '+e.message;}};}go();})();
+</script>
+</body>
+</html>

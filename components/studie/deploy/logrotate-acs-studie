@@ -1,0 +1,10 @@
+/var/log/acs-studie/*.log {
+  weekly
+  rotate 8
+  compress
+  delaycompress
+  missingok
+  notifempty
+  copytruncate
+  create 0640 acs-studie acs-studie
+}

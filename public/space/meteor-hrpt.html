@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ACS Space · Meteor HRPT</title>
+  <link rel="stylesheet" href="/assets/theme.css?v=1.8.1.24-lasttest83-otherpages1-b340">
+  <link rel="stylesheet" href="/assets/theme-light.css?v=1.8.1.24-lasttest83-otherpages1-b340">
+  <script src="/assets/theme-boot.js?v=1.8.1.24-lasttest83-otherpages1-b340"></script>
+  <link rel="stylesheet" href="/assets/shell19.css?v=1.8.1.65-lasttest124-plutomgr1-b388">
+  <link rel="stylesheet" href="./meteor-schedule.css?v=1.8.1.24-lasttest83-otherpages1-b340">
+  <link rel="stylesheet" href="/assets/sdr-web.css?v=1.8.1.65-lasttest124-plutomgr1-b388">
+  <link rel="stylesheet" href="./iq-replay.css?v=1.8.1.24-lasttest83-otherpages1-b340">
+</head>
+<body class="ux19">
+<header class="top-bar" id="topBar" style="display:none"></header>
+<div class="shell">
+  <aside class="side">
+    <div class="brand-row"><a class="brand" href="/dashboard"><span class="brand-mark"><img alt="" src="/assets/mirea-logo.svg"></span><span><b>ACS</b><small>GROUND STATION</small></span></a></div>
+    <nav id="acsShellNav" class="side-nav" aria-label="Основная навигация"></nav>
+    <div class="side-foot"><div class="user-card"><span class="user-avatar" id="shellUserAvatar">?</span><span class="user-meta"><span class="user-name" id="shellUserName">—</span><br><span class="user-role" id="shellUserRole">—</span></span></div><button class="side-action" id="shellLogout">Выйти</button></div>
+  </aside>
+  <main class="shell-main">
+    <div class="page-head">
+      <h1>Meteor HRPT · 1700 МГц</h1>
+      <div class="meteor-head-actions"><a class="btn secondary" href="./meteor">Пролёты LRPT</a><a class="btn secondary" href="./iq-replay">Просмотр IQ</a></div>
+    </div>
+    <div class="page-content meteor-page">
+      <div class="meteor-toolbar">
+        <label>Горизонт <select id="hours"><option value="24">24 часа</option><option value="48" selected>48 часов</option><option value="72">72 часа</option></select></label>
+        <button class="btn secondary" id="refresh">Обновить</button>
+      </div>
+      <section class="hrpt-card">
+        <h2>Профиль приёма</h2>
+        <div>Антенна 2,4 м · RHCP на входе · SatDump meteor_hrpt</div>
+        <p id="best"></p>
+      </section>
+      <p id="status" role="status"></p>
+      <section class="hrpt-card">
+        <h2>Положение спутников</h2>
+        <div id="live">Ожидаю данные станции…</div>
+      </section>
+      <div id="passes"></div>
+      <section class="hrpt-card">
+        <h2>Последние приёмы HRPT</h2>
+        <div id="jobs"></div>
+      </section>
+    </div>
+  </main>
+</div>
+<script src="/assets/common.js?v=1.8.1.24-lasttest83-otherpages1-b340"></script>
+<script src="/assets/shell19.js?v=1.8.1.83-lasttest142-fans1-b406"></script>
+<script src="/assets/sdr-core.js?v=1.8.1.24-lasttest83-otherpages1-b340"></script>
+<script src="/assets/sdr-analyzer.js?v=1.8.1.65-lasttest124-plutomgr1-b388"></script>
+<script type="module" src="./meteor-hrpt.mjs?v=1.8.1.65-lasttest124-plutomgr1-b388"></script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+'use strict';
+const express=require('express');
+const remote=require('../services/remoteCompute');
+const {requirePermission}=require('../auth/sessions');
+const audit=require('../util/actions');
+const router=express.Router();
+router.use(express.json({limit:'256kb'}));
+router.use(requirePermission('compute.workers.manage'));
+router.get('/',(_req,res)=>res.json({workers:remote.listWorkers()}));
+router.post('/',(req,res)=>{ const name=String(req.body?.name||'GPU Worker').trim().slice(0,100); const x=remote.createWorker({name,userId:req.user.id}); audit.record({userId:req.user.id,action:'compute.worker.create',targetType:'compute_worker',targetId:x.worker.id,ip:req.ip}); res.status(201).json(x); });
+router.patch('/:id',(req,res)=>{ if(req.body?.enabled===undefined)return res.status(400).json({error:'enabled_required'}); const w=remote.setWorkerEnabled(req.params.id,!!req.body.enabled); if(!w)return res.status(404).json({error:'not_found'}); audit.record({userId:req.user.id,action:'compute.worker.enable',targetType:'compute_worker',targetId:w.id,payload:{enabled:w.enabled},ip:req.ip}); res.json({worker:w}); });
+router.post('/:id/rotate-token',(req,res)=>{ const x=remote.rotateWorkerToken(req.params.id); if(!x)return res.status(404).json({error:'not_found'}); audit.record({userId:req.user.id,action:'compute.worker.rotate_token',targetType:'compute_worker',targetId:x.worker.id,ip:req.ip}); res.json(x); });
+module.exports=router;

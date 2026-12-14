@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<title>Смена временного пароля · ACS</title>
+<link href="/assets/theme.css?v=1.8.0.0-studie1-b297" rel="stylesheet"/>
+<link href="/assets/auth19.css?v=1.8.0.0-studie1-b297" rel="stylesheet"/>
+</head>
+<body class="auth19 landing-photo login-photo">
+<!-- STUDIEPWD1: an account with a temporary password (set by an administrator)
+     or the bootstrap account changes it here; the ACS Studie sign-in then
+     continues through /studie (src/routes/studieSso.js). -->
+<div class="auth-top"><a class="auth-brand" href="/"><span class="auth-mark"><img alt="" src="/assets/mirea-logo.svg"/></span><span><b>ACS</b><small>GROUND STATION</small></span></a></div>
+<main class="login-photo-main">
+  <section class="landing-photo-hero login-photo-hero">
+    <div class="landing-photo-kicker">Космоцентр ИРИ · РТУ МИРЭА</div>
+    <h1>Смена<br/>временного пароля</h1>
+    <p class="landing-photo-desc">Пароль этого аккаунта выдал администратор. Задайте свой пароль - после этого откроется вход в ACS Studie и в остальные сервисы космоцентра.</p>
+  </section>
+  <section class="auth-card login-photo-card">
+    <div class="auth-eyebrow">Космоцентр ИРИ · РТУ МИРЭА</div><h1>Новый пароль</h1>
+    <div class="auth-sub" id="sub">Проверка аккаунта…</div>
+    <div class="msg err" id="err" style="display:none"></div>
+    <div class="msg ok" id="ok" style="display:none"></div>
+    <form id="form" style="display:none" novalidate>
+      <div class="form-row"><label for="current_password">Текущий (временный) пароль</label><input autocomplete="current-password" id="current_password" maxlength="200" required type="password"/></div>
+      <div class="form-row"><label for="new_password">Новый пароль</label><input autocomplete="new-password" id="new_password" maxlength="200" required type="password"/></div>
+      <div class="form-row"><label for="new_password2">Новый пароль ещё раз</label><input autocomplete="new-password" id="new_password2" maxlength="200" required type="password"/></div>
+      <div class="form-row" id="emailRow" style="display:none"><label for="email">Рабочий email для кодов входа</label><input autocomplete="email" id="email" inputmode="email" maxlength="254" type="email"/></div>
+      <button class="btn" id="submit" type="submit">Сменить пароль</button>
+    </form>
+    <div class="auth-foot">radio.rtymirea.ru · после смены пароля войдите заново</div>
+  </section>
+</main>
+<script src="/assets/common.js?v=1.8.0.0-studie1-b297"></script>
+<script>
+  const $ = (id) => document.getElementById(id);
+  // Only fixed local destinations, never an arbitrary URL.
+  const next = ['/studie','/nas'].includes(new URLSearchParams(location.search).get('next')) ? new URLSearchParams(location.search).get('next') : '/dashboard';
+  let user = null;
+  function showErr(msg) { $('err').textContent = msg; $('err').style.display = 'block'; }
+  // Browser-native form constraints may silently prevent the submit handler in
+  // Safari. Validate explicitly so every refusal has an actionable message.
+  function validateChange(current, nextPassword, confirmation, email) {
+    if (!current) return 'Введите текущий (временный) пароль';
+    if (!nextPassword) return 'Введите новый пароль';
+    if (nextPassword !== confirmation) return 'Новые пароли не совпадают';
+    if (nextPassword.length < 12) return 'Новый пароль должен содержать не меньше 12 символов';
+    if (nextPassword.length > 200) return 'Новый пароль слишком длинный (максимум 200 символов)';
+    if (!/\p{L}/u.test(nextPassword) || !/\p{Nd}/u.test(nextPassword))
+      return 'Новый пароль должен содержать буквы (русские или латинские) и цифры';
+    if (nextPassword === current) return 'Новый пароль должен отличаться от временного';
+    if (user?.isBootstrap && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
+      return 'Укажите рабочий email для получения кодов входа';
+    return null;
+  }
+  function returnToSetupLogin() {
+    const resume = next === '/dashboard' ? '/account-setup' : '/account-setup?next=' + encodeURIComponent(next);
+    location.replace('/login?next=' + encodeURIComponent(resume));
+  }
+  (async () => {
+    try { user = (await ACS.api('/api/me')).user; }
+    catch (err) {
+      // The login must resume at this form, not at NAS/Studie where the
+      // temporary password would still be refused.
+      if (err.status === 401) {
+        returnToSetupLogin();
+        return;
+      }
+      $('sub').style.display = 'none'; showErr('Не удалось проверить аккаунт. Перезагрузите страницу.'); return;
+    }
+    if (!user.mustChangePassword && !user.isBootstrap) { location.replace(next); return; }
+    $('sub').textContent = 'Аккаунт ' + user.username + '. Не короче 12 символов, с буквами и цифрами.';
+    if (user.isBootstrap) { $('emailRow').style.display = 'block'; $('email').required = true; $('email').value = user.email || ''; }
+    $('form').style.display = 'block';
+    $('current_password').focus();
+  })();
+  $('form').addEventListener('submit', async (e) => {
+    e.preventDefault(); $('err').style.display = 'none';
+    if (!user) { showErr('Сессия не подтверждена. Войдите ещё раз.'); returnToSetupLogin(); return; }
+    const current = $('current_password').value;
+    const np = $('new_password').value;
+    const email = $('email').value.trim();
+    const validationError = validateChange(current, np, $('new_password2').value, email);
+    if (validationError) { showErr(validationError); return; }
+    const b = $('submit'); b.disabled = true; b.textContent = 'Сохранение…';
+    try {
+      await ACS.api('/api/change-password', { method: 'POST', body: JSON.stringify({
+        current_password: current, new_password: np,
+        email: user.isBootstrap ? email : undefined,
+      }) });
+      $('form').style.display = 'none'; $('sub').style.display = 'none';
+      $('ok').textContent = 'Пароль изменён. Сейчас откроется вход - войдите с новым паролем.'; $('ok').style.display = 'block';
+      setTimeout(() => { location.replace('/login?pwd_changed=1&next=' + encodeURIComponent(next)); }, 1500);
+    } catch (err) {
+      const c = err.body && err.body.error;
+      if (c === 'missing_fields') showErr('Введите текущий и новый пароли');
+      else if (c === 'password_too_short') showErr('Пароль слишком короткий: нужно не меньше ' + (err.body.min_length || 12) + ' символов');
+      else if (c === 'password_too_long') showErr('Пароль слишком длинный (максимум 200 символов)');
+      else if (c === 'password_complexity') showErr('Пароль должен содержать буквы (русские или латинские) и цифры');
+      else if (c === 'password_unchanged') showErr('Новый пароль должен отличаться от временного');
+      else if (c === 'password_change_unavailable') showErr('Сервис временно недоступен. Повторите запрос позднее.');
+      else if (c === 'invalid_credentials') showErr('Текущий (временный) пароль неверный');
+      else if (c === 'bootstrap_email_required') showErr('Укажите рабочий email для кодов входа');
+      else if (c === 'email_taken') showErr('Этот email уже занят другим аккаунтом');
+      else if (err.status === 401 || c === 'unauthenticated') returnToSetupLogin();
+      else if (c === 'csrf_origin_rejected') showErr('Запрос заблокирован проверкой безопасности (HTTP 403). Откройте смену пароля на том же адресе ACS, где выполнялся вход.');
+      else if (err.code === 'request_timeout' || err.name === 'AbortError') showErr('Сервер не ответил вовремя. Проверьте соединение и повторите.');
+      else showErr('Ошибка смены пароля: HTTP ' + (err.status || 'сеть') + ', код ' + (c || err.code || 'unknown') + '. Сообщите этот код администратору, не отправляя пароль.');
+    } finally { b.disabled = false; b.textContent = 'Сменить пароль'; }
+  });
+</script>
+</body>
+</html>
+

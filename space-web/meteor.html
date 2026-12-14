@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <meta name="theme-color" content="#070f1c"/>
+  <title>ACS Space · Пролёты Meteor</title>
+  <link rel="stylesheet" href="/assets/theme.css?v=1.8.1.24-lasttest83-otherpages1-b340"/><link rel="stylesheet" href="/assets/theme-light.css?v=1.8.1.24-lasttest83-otherpages1-b340"/><script src="/assets/theme-boot.js?v=1.8.1.24-lasttest83-otherpages1-b340"></script>
+  <link rel="stylesheet" href="/assets/shell19.css?v=1.8.1.65-lasttest124-plutomgr1-b388"/>
+  <link rel="stylesheet" href="./meteor-schedule.css?v=1.8.1.24-lasttest83-otherpages1-b340"/>
+  <link rel="stylesheet" href="/assets/sdr-web.css?v=1.8.1.65-lasttest124-plutomgr1-b388">
+  <link rel="stylesheet" href="./iq-replay.css?v=1.8.1.24-lasttest83-otherpages1-b340"/>
+</head>
+<body class="ux19" data-acs-active="meteor">
+<header class="top-bar" id="topBar" style="display:none"></header>
+<div class="shell">
+  <aside class="side">
+    <div class="brand-row"><a class="brand" href="/dashboard"><span class="brand-mark"><img alt="" src="/assets/mirea-logo.svg"/></span><span><b>ACS</b><small>GROUND STATION</small></span></a></div>
+    <nav aria-label="Основная навигация" class="side-nav" id="acsShellNav"></nav>
+    <div class="side-foot"><div class="user-card"><span class="user-avatar" id="shellUserAvatar">?</span><span class="user-meta"><span class="user-name" id="shellUserName">—</span><br/><span class="user-role" id="shellUserRole">—</span></span></div><div class="side-actions"><button class="side-action" id="shellLogout">Выйти</button></div></div>
+  </aside>
+  <main class="shell-main">
+    <div class="page-head">
+      <div>
+        <div class="crumb">ПРИЁМ ДАННЫХ / METEOR</div>
+        <h1>Пролёты Meteor</h1>
+        <div class="page-subtitle">Когда спутник появится над станцией, какое будет максимальное возвышение и в какой интервал запускать приём.</div>
+      </div>
+      <div class="meteor-head-actions">
+        <a class="btn secondary" href="./meteor-gallery">Снимки</a>
+        <a class="btn secondary" href="./satellite-acquisition">Другие спутники</a>
+        <a class="btn secondary" href="/space/">Орбитальная карта</a>
+        <button class="btn" id="refresh">Обновить</button>
+      </div>
+    </div>
+    <div class="page-content meteor-page">
+      <section class="meteor-status-grid">
+        <article class="status-card"><span>SPACE COMPUTE</span><strong id="computeState">Проверяю…</strong><small id="computeMeta">—</small></article>
+        <article class="status-card"><span>RTL-SDR</span><strong id="rtlState">Проверяю…</strong><small id="rtlMeta">—</small></article>
+        <article class="status-card"><span>УПРАВЛЕНИЕ</span><strong id="ownerState">—</strong><small id="ownerMeta">—</small></article>
+        <article class="status-card"><span>БЛИЖАЙШИЙ ПРИЁМ</span><strong id="nextState">Рассчитываю…</strong><small id="nextMeta">—</small></article>
+        <article class="status-card"><span>ТЕКУЩИЙ ЗАХВАТ</span><strong id="captureState">Нет</strong><small id="captureMeta">Приёмник свободен</small></article>
+      </section>
+
+      <div id="readiness" class="meteor-readiness" hidden></div>
+
+      <section class="meteor-plan">
+        <div class="section-title"><div><h2>Расписание записи · 24 часа</h2><p>Пролёты LRPT и HRPT с временем записи и приёмником. При пересечении окон на одном узле действует приоритет правила.</p></div></div>
+        <div id="plan" class="meteor-plan-list"><article class="meteor-loading">Загружаю расписание…</article></div>
+      </section>
+
+      <section class="meteor-note">
+        <strong>Логика приёма</strong>
+        <span>Правило запускает приём автоматически по AOS/LOS и порогу максимального возвышения. SDRSharp имеет ручной приоритет. IQ и снимки хранятся на HUB. LRPT и HRPT настраиваются отдельно в карточке спутника.</span>
+      </section>
+
+      <section class="meteor-toolbar">
+        <label>Горизонт прогноза
+          <select id="hours"><option value="24">24 часа</option><option value="48" selected>48 часов</option><option value="72">72 часа</option></select>
+        </label>
+        <label>Минимальный угол
+          <select id="minEl"><option value="0">0°</option><option value="5" selected>5°</option><option value="10">10°</option><option value="15">15°</option></select>
+        </label>
+        <span id="updated">—</span>
+      </section>
+
+      <div id="error" class="meteor-error" hidden></div>
+      <section id="satellites" class="meteor-satellites" aria-live="polite">
+        <article class="meteor-loading">Загрузка каталога и расчёт пролётов…</article>
+      </section>
+
+      <section class="meteor-history">
+        <div class="section-title"><div><h2>Последние приёмы</h2><p>Раскройте приём, чтобы посмотреть его параметры и запись IQ.</p></div><span class="history-actions"><a class="btn secondary" href="./meteor-gallery">Все снимки →</a><button class="btn secondary" id="historyRefresh">Обновить историю</button></span></div>
+        <div id="jobs" class="meteor-jobs"><article class="meteor-loading">История загружается…</article></div>
+      </section>
+
+      <section class="meteor-legend">
+        <span><i class="dot good"></i> Ловить — проход выше порога правила</span>
+        <span><i class="dot low"></i> Низкий — геометрически виден, но ниже рекомендуемого максимума</span>
+        <span><i class="dot active"></i> Сейчас в окне приёма</span>
+      </section>
+    </div>
+  </main>
+</div>
+<script src="/assets/common.js?v=1.8.1.24-lasttest83-otherpages1-b340"></script>
+<script src="/assets/shell19.js?v=1.8.1.65-lasttest124-plutomgr1-b388"></script>
+<script>
+(function bootMeteorShell(){
+  if(window.ACS&&ACS.getUser&&ACS.getUser()){ACSShell19.render({active:'meteor'});return;}
+  setTimeout(bootMeteorShell,80);
+})();
+</script>
+<script src="/assets/sdr-core.js?v=1.8.1.24-lasttest83-otherpages1-b340"></script>
+<script src="/assets/sdr-analyzer.js?v=1.8.1.65-lasttest124-plutomgr1-b388"></script>
+<script type="module" src="./meteor-schedule.mjs?v=1.8.1.65-lasttest124-plutomgr1-b388"></script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+.sat-page{max-width:1440px;margin:0 auto;padding-bottom:32px;color:var(--text,#dce7f6)}
+.sat-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sat-btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;text-decoration:none;padding:9px 12px;border:1px solid #34465e;border-radius:8px;background:#162338;color:#dbe9fa;cursor:pointer;font:inherit;font-size:13px}
+.sat-btn.primary{background:#214c70;border-color:#4676a1}.sat-btn:disabled{opacity:.55;cursor:not-allowed}
+.sat-intro{margin:16px 0;color:#aabbd1;padding:14px 16px;border:1px solid #31435b;border-radius:10px;background:#0d1828;font-size:13px;line-height:1.7}
+.sat-overview{display:flex;gap:9px;flex-wrap:wrap;margin:16px 0}.sat-status{border:1px solid #2e4158;background:#142135;border-radius:10px;padding:10px 13px;font-size:13px}
+.sat-status strong{color:#e7f1fd}.sat-status.warn{border-color:#805e37}.sat-status.ok{border-color:#327765}
+.sat-section{margin-top:24px}.sat-section h2{font-size:19px;margin:0 0 12px}.sat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px}
+.sat-card{background:#111d2e;border:1px solid #30435d;border-radius:12px;overflow:hidden;display:flex;flex-direction:column;min-height:244px}
+.sat-top{padding:14px 15px;display:flex;align-items:start;justify-content:space-between;gap:8px}
+.sat-card h3{font-size:17px;color:#ecf4ff;margin:0 0 5px}.sat-tag{font-size:11px;color:#99bddb;background:#1a324c;border-radius:5px;padding:4px 6px;white-space:nowrap}
+.sat-metadata{font-size:12px;color:#9fb0c5;line-height:1.8}.sat-reason{font-size:12px;color:#a8bbd2;padding:0 15px 12px;line-height:1.6}
+.sat-image{height:158px;object-fit:cover;width:100%;background:linear-gradient(130deg,#132a3b,#101b32);border-block:1px solid #263c52}
+.sat-nopic{height:90px;display:flex;align-items:center;justify-content:center;color:#6985a7;font-size:12px;background:#0e1929;margin:0 15px 10px;border-radius:8px}
+.sat-foot{margin-top:auto;padding:12px 14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-top:1px solid #27394e}
+.sat-link{font-size:12px;color:#87c5fb;text-decoration:none}
+.sat-foot button{font:inherit;border:1px solid #4775a3;background:#1e4c72;color:white;border-radius:7px;padding:8px 10px;cursor:pointer;font-size:12px}
+.sat-foot button:disabled{opacity:.5;cursor:not-allowed}.sat-small{font-size:11px;color:#9dacbc}
+.sat-error{padding:12px;margin:12px 0;border:1px solid #a25a57;border-radius:8px;color:#ffcebd}
+@media(max-width:700px){.sat-grid{grid-template-columns:1fr}.sat-head{margin-top:10px}}

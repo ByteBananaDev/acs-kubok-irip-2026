@@ -1,0 +1,13 @@
+[Unit]
+Description=ACS Security AI web interface
+Requires=acs-security-web.socket
+After=acs-security-web.socket
+
+[Service]
+ExecStart=/usr/bin/python3 -I /opt/acs-security-web/serve.py
+DynamicUser=yes
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+UMask=0077

@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Post2 — ручное и автоматическое наведение ACS</title>
+<link rel="stylesheet" href="/assets/theme.css">
+<link rel="stylesheet" href="/assets/theme-light.css">
+<script src="/assets/theme-boot.js"></script>
+<link rel="stylesheet" href="/assets/shell19.css?v=1.8.1.65-lasttest124-plutomgr1-b388">
+<style>
+.meteor-ai-layout{display:grid;grid-template-columns:minmax(320px,1fr) minmax(320px,1fr);gap:16px;align-items:start}
+/* B354: extra AI recovery, survey and archived signal pages are paused.
+ * Keep their elements for rollback and existing JS handlers, but no polling. */
+.meteor-ai-layout > section.card:not(#post2ScheduleSection){display:none!important}
+#post2ScheduleSection{grid-column:1/-1}
+.meteor-ai-layout .full{grid-column:1/-1}
+.meteor-ai-layout label{font-weight:600;font-size:13px;display:block;margin:12px 0 6px}
+.meteor-ai-layout input[type=text],.meteor-ai-layout input[type=number],.meteor-ai-layout textarea,.meteor-ai-layout select{width:100%;min-width:0}
+.meteor-ai-layout textarea{min-height:100px;resize:vertical}
+.meteor-ai-layout .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.meteor-ai-layout .check{display:flex;align-items:center;gap:8px;font-size:13px;margin:12px 0}
+.meteor-ai-layout .check input{flex:none}
+.meteor-ai-layout .small{font-size:12px;color:var(--text-soft);line-height:1.5}
+.meteor-ai-layout .status{font:12px ui-monospace,monospace;padding:8px 10px;background:var(--bg-soft);border:1px solid var(--border);border-radius:10px;white-space:pre-wrap;overflow-wrap:anywhere}
+.meteor-ai-layout .history{display:grid;gap:10px}
+.meteor-ai-layout .entry{border:1px solid var(--border);border-radius:10px;padding:12px;background:var(--bg-soft)}
+.meteor-ai-layout .entry summary{cursor:pointer;overflow-wrap:anywhere;font-size:13px}
+.meteor-ai-layout pre{overflow:auto;max-height:420px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;line-height:1.4}
+.meteor-ai-layout .pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.meteor-ai-layout .pill{padding:4px 8px;border-radius:999px;background:var(--bg-soft);border:1px solid var(--border);font-size:12px}
+@media(max-width:1000px){.meteor-ai-layout{grid-template-columns:1fr}}
+</style>
+</head>
+<body class="ux19" data-acs-active="meteor-ai">
+<header class="top-bar" id="topBar" style="display:none"></header>
+<div class="shell">
+<aside class="side">
+<div class="brand-row"><a class="brand" href="/dashboard"><span class="brand-mark"><img alt="" src="/assets/mirea-logo.svg"></span><span><b>ACS</b><small>GROUND STATION</small></span></a></div>
+<nav aria-label="Основная навигация" class="side-nav" id="acsShellNav"></nav>
+<div class="side-foot"><div class="user-card"><span class="user-avatar" id="shellUserAvatar">?</span><span class="user-meta"><span class="user-name" id="shellUserName">—</span><br><span class="user-role" id="shellUserRole">—</span></span></div><div class="side-actions"><button class="side-action" id="shellLogout">Выйти</button></div></div>
+</aside>
+<main class="shell-main">
+<div class="page-head"><div><div class="crumb">НАСТРОЙКИ / СПУТНИКОВОЕ НАВЕДЕНИЕ</div><h1>Наведение Post2 — ручной / автоматический режим</h1><div class="page-subtitle">Автоматический режим использует только включённые HRPT-цели из расписания с назначенным Post2 и готовым SDR. Доля целей настраивается от 0 до 100%. Безопасность приводов не обходится.</div></div></div>
+<div class="page-content meteor-ai-layout">
+<section class="card">
+<h2>Модель и настройки</h2>
+<div class="small">Изменения применяются к следующим обращениям; без перезагрузки ACS. Пароли и сетевой адрес GPU на этой странице не меняются.</div>
+<div id="settingsError" class="small" role="status"></div>
+<form id="aiSettings">
+<label class="check"><input type="checkbox" id="aiEnabled"> Использовать ИИ-советника для проверенных пролётов</label>
+<label for="aiModel">Идентификатор модели на V100</label><input type="text" id="aiModel" maxlength="120" required placeholder="Qwen3-8B">
+<div class="pair">
+<div><label for="aiTemp">Температура (0–0.5)</label><input type="number" id="aiTemp" min="0" max="0.5" step="0.05"></div>
+<div><label for="aiTokens">Максимум токенов</label><input type="number" id="aiTokens" min="64" max="1024" step="1"></div>
+<div><label for="aiTimeout">Тайм-аут (мс)</label><input type="number" id="aiTimeout" min="2000" max="30000" step="1000"></div>
+<div><label for="aiRetention">Хранить историю (дней)</label><input type="number" id="aiRetention" min="1" max="30" step="1"></div>
+</div>
+<label for="aiInstructions">Дополнительные инструкции ИИ (до 1500 символов)</label>
+<textarea id="aiInstructions" maxlength="1500" placeholder="Например: Отвечай кратко, указывай причину отказа"></textarea>
+<p class="small">Базовые ограничения безопасности заданы в ACS и не заменяются этим полем.</p>
+<label class="check"><input type="checkbox" id="aiKeepHistory"> Сохранять промпты и ответы (без ключей доступа)</label>
+<div class="row"><button class="btn" type="submit" id="saveBtn">Сохранить настройки</button><button type="button" class="btn secondary" id="probeBtn">Тестовый запрос к V100</button></div>
+</form>
+<h3>Ответ на тест</h3><pre id="probeResult" class="status">Тест ещё не запускался.</pre>
+</section>
+<section class="card">
+<h2>Состояние подключения и наведения</h2>
+<div id="modelStatus" class="status">Загрузка…</div>
+<p class="small">Ключ API хранится только в системном окружении VPS. Ответ 401 от GPU означает необходимость проверить токен или конфигурацию сервера модели.</p>
+<hr style="border:none;border-top:1px solid var(--border);margin:16px 0">
+<h2>Проверка Meteor</h2>
+<label for="objectId">Спутник</label>
+<select id="objectId"><option value="satellite:59051">Meteor M2-4 · 59051</option><option value="satellite:57166">Meteor M2-3 · 57166</option></select>
+<div class="row" style="margin-top:12px">
+<button type="button" class="btn secondary" id="statusBtn">Проверить готовность</button>
+<button type="button" class="btn secondary" id="adviceBtn">Спросить ИИ о пролёте</button>
+</div>
+<pre id="passStatus" class="status">Только проверка. Антенна не движется.</pre>
+<div class="row" style="margin-top:12px">
+<button type="button" class="btn" id="recoverBtn">Запросить восстановление сопровождения</button>
+</div>
+<p class="small">Последняя кнопка может запустить физическое движение Post2. ACS перепроверяет расписание, телеметрию, права оператора, приводы и отсутствие активного управления. Требуется отдельное подтверждение. Функция по умолчанию выключена.</p>
+</section>
+<section class="card full" id="post2ScheduleSection">
+<div class="row" style="justify-content:space-between">
+<div><h2>Наведение большой антенны — Post2 2,4 м</h2>
+<p class="small">Ручной режим: оператор управляет через штатный ACS Tracking, а автоматика не вмешивается. Авто: выбираются включённые HRPT-цели, назначенные на Post2; Meteor имеет приоритет при пересечении пролётов. Неизвестные объекты карты и обломки не считаются заданиями.</p></div>
+<div class="row"><button type="button" id="post2Refresh" class="btn secondary">Перепроверить Post2</button><a class="btn secondary" href="/space/meteor">Правила приёма</a></div></div>
+<div class="row" style="gap:14px;align-items:center;margin-top:12px;margin-bottom:10px">
+<label for="post2Mode">Режим наведения</label>
+<select id="post2Mode" style="min-width:180px">
+<option value="manual">Ручной</option>
+<option value="auto">Автоматический по расписанию</option>
+</select>
+<label for="post2Percent">Доля целей по расписанию: <strong id="post2PercentLabel">100%</strong></label>
+<input id="post2Percent" type="range" min="0" max="100" step="5" value="100" style="min-width:130px">
+<button type="button" id="post2SaveMode" class="btn secondary">Сохранить режим</button>
+</div>
+<p class="small">100% — все подходящие задания; 50% — приблизительно половина, выбранная стабильно по спутнику и времени пролёта; 0% — ни одного. Это доля <strong>пролётов</strong>, не скорость двигателя. Порог пика EL: <span id="post2MinPeak">30</span>°; участок пролёта задаёт «Минимум над горизонтом» правила HRPT.</p>
+<div id="post2Summary" class="small" role="status">Загрузка состояния Post2…</div>
+<pre id="post2Blockers" class="status">Проверка аппаратных блокировок…</pre>
+<div style="overflow:auto;max-height:450px"><table class="table" style="width:100%;font-size:13px">
+<thead><tr><th>Пролёт</th><th>Подготовка</th><th>AOS / LOS</th><th>Макс. EL</th><th>SDR</th><th>Решение ACS</th></tr></thead>
+<tbody id="post2Rows"><tr><td colspan="6">Загрузка…</td></tr></tbody></table></div>
+<div class="row" style="margin-top:12px">
+<button type="button" class="btn secondary" id="post2Start" disabled>Запустить ближайшее подтверждённое сопровождение</button>
+<button type="button" class="btn secondary" id="post2Arm" disabled>Разрешить автоматическое сопровождение на 30 мин</button>
+<button type="button" class="btn" id="post2ArmStanding" disabled>Постоянное автосопровождение (до отмены)</button>
+<button type="button" class="btn secondary" id="post2Disarm">Запретить автоматический запуск</button>
+</div>
+<p class="small">Выбор режима «Авто» сам по себе не двигает антенну. Отдельная кнопка разрешает автоматические пуски на 30 минут или постоянно — до нажатия «Запретить» или переключения на «Ручной». Постоянное разрешение переживает перезапуск VPS; при неисправности антенна ждёт следующего пролёта, а не снимает разрешение. При LIMIT_FAULT, неисправной EL/AZ, занятом Post2 или непроверенном AZ-маршруте запуск будет отклонён. Серверная настройка ACS_POST2_SCHEDULER_AUTO=0 полностью запрещает автоматический запуск. Переключение на «Ручной» отменяет будущие автопуски, но не прерывает уже активный сеанс; остановка доступна в Tracking.</p>
+<pre class="status" id="post2ActionResult">Двигатели не запускаются при открытии этой страницы.</pre>
+</section>
+<section class="card full" id="scoutSection">
+<div class="row" style="justify-content:space-between">
+<div><h2>Поиск спутников по карте ACS Space</h2>
+<p class="small">Проверяет реальные объекты каталога карты, прогноз пролётов, доступные профили Meteor/MetOp, SDR и расписание записи. Автоматическое наблюдение выполняется без движения антенны или перенастройки приёмников.</p></div>
+<div class="row"><button type="button" class="btn secondary" id="scoutRefresh">Обновить прогноз</button>
+<a class="btn secondary" href="/space">Открыть карту</a>
+<a class="btn secondary" href="/space/meteor">Настроить автоматическую запись</a></div>
+</div>
+<div id="scoutStatus" class="small" role="status">Прогноз ещё не получен.</div>
+<h3>Сейчас над станцией выше 50°</h3>
+<p class="small">Отображаются все спутники карты с расчётной EL &gt; 50°. Подтверждение RF отдельно. Неизвестная частота не считается сигналом.</p>
+<div style="overflow:auto;max-height:400px">
+<table class="table" style="width:100%;font-size:13px"><thead><tr>
+<th>Объект карты</th><th>AZ / EL</th><th>Орбита</th><th>Радиосигнал</th>
+</tr></thead><tbody id="skyRows"><tr><td colspan="4">Загрузка…</td></tr></tbody></table>
+</div>
+<div style="overflow:auto">
+<table class="table" style="width:100%;font-size:13px" id="scoutTable">
+<thead><tr><th>Спутник</th><th>Сигнал</th><th>Следующий пролёт</th><th>Макс. EL</th><th>Приёмник</th><th>Статус</th></tr></thead>
+<tbody id="scoutRows"><tr><td colspan="6">Загрузка…</td></tr></tbody>
+</table></div>
+<div class="row" style="margin-top:12px">
+<label for="scoutChoice" style="margin:0">Пролёт для анализа ИИ</label>
+<select id="scoutChoice" style="max-width:440px"><option value="">Выбери спутник</option></select>
+<button type="button" class="btn secondary" id="scoutAskBtn">Оценить следующий пролёт через ИИ</button></div>
+<pre class="status" id="scoutAdvice">Предварительный анализ не запускался. Антенна не движется.</pre>
+<p class="small">Автоматическое декодирование запускает существующий планировщик Meteor только для включённых оператором правил и подтверждённых SDR. Остальные объекты карты не декодируются без известной частоты и профиля. ИИ не может произвольно двигать антенну.</p>
+</section>
+<section class="card full" id="signalEvidence">
+<div class="row" style="justify-content:space-between"><div><h2>Архив сигналов и попыток декодирования</h2>
+<p class="small">Фактические отчёты планировщика Meteor/HUB и SatDump. Сохраняются метки, причина, уровень SNR при наличии и ссылка на исходную запись в существующем архиве. Пролёт по орбите сам по себе не является подтверждением RF.</p></div>
+<div class="row"><button type="button" class="btn secondary" id="evidenceRefresh">Обновить измерения</button>
+<a class="btn secondary" href="/space/meteor">Исходный архив Meteor</a></div>
+</div>
+<div id="evidenceStatus" class="small">Журнал ещё не загружен.</div>
+<div style="overflow:auto;max-height:500px"><table class="table" style="width:100%;font-size:13px">
+<thead><tr><th>Время</th><th>Спутник</th><th>Запись</th><th>RF/декодер</th><th>Основание</th><th>Архив</th></tr></thead>
+<tbody id="evidenceRows"><tr><td colspan="6">Загрузка…</td></tr></tbody></table></div>
+</section>
+<section class="card full">
+<div class="row" style="justify-content:space-between"><div><h2>Журнал запросов и ответов ИИ</h2><p class="small">Время, полный отправленный JSON, полученный JSON, ошибки и длительность. Последние 100 записей; журнал ограничен по сроку хранения.</p></div>
+<div class="row"><label class="check"><input type="checkbox" id="autoRefresh" checked> Автообновление 10 с</label>
+<button type="button" class="btn secondary" id="refreshBtn">Обновить</button>
+<button type="button" class="btn secondary" id="clearBtn">Очистить журнал</button></div></div>
+<div id="history" class="history"><span class="small">Загрузка…</span></div>
+</section>
+</div></main></div>
+<script src="/assets/common.js"></script>
+<script src="/assets/shell19.js?v=1.8.1.83-lasttest142-fans1-b406"></script>
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+const api=(url,opt)=>ACS.api(url,opt);
+const json=x=>JSON.stringify(x,null,2);
+const msg=(el,value)=>{el.textContent=typeof value==="string"?value:json(value)};
+const err=e=>String(e.body?.error||e.message||e);
+const object=()=> $("objectId").value;
+async function loadSettings(){
+  try{
+    const r=await api("/api/v1/meteor-ai/settings");
+    const s=r.settings||{};
+    $("aiEnabled").checked=!!s.enabled;
+    $("aiModel").value=s.model||"local-satellite-advisor";
+    $("aiTemp").value=s.temperature??0.1;
+    $("aiTokens").value=s.max_tokens??300;
+    $("aiTimeout").value=s.timeout_ms??15000;
+    $("aiRetention").value=s.retention_days??7;
+    $("aiInstructions").value=s.instructions||"";
+    $("aiKeepHistory").checked=s.keep_history!==false;
+    msg($("modelStatus"),{
+      model:s.model,endpoint:s.endpoint,source_ip:s.source_ip,
+      credential_configured:s.credential_configured,
+      advisor_enabled:s.enabled,hardware_fallback_master:s.fallback_master_enabled,
+      automatic_fallback_master:s.fallback_auto_enabled,
+      policy:s.policy,credentials:s.credentials_source
+    });
+  }catch(e){msg($("settingsError"),"Ошибка настроек: "+err(e));}
+}
+const post2Reasons={
+  peak_below_50:"Максимальная высота 50° или меньше",
+  peak_below_min:"Пик пролёта ниже порога Post2",
+  job_conflict:"Конфликт задания SDR",
+  receiver_not_commissioned_for_post2:"Выбран неподдерживаемый SDR Post2",
+  rspdx_not_online:"RSPdx не готов",
+  post2_conflict_higher_priority:"В это время запланирован приоритетный пролёт",
+  job_planned:"Запланировано",limit_fault:"LIMIT_FAULT",
+  not_selected_by_percent:"Не выбран по установленной доле целей",
+  receiver_not_online:"Приёмник SDR недоступен",
+  signal_profile_missing:"Нет подтверждённого профиля/частоты",
+  post2_conflict_higher_priority:"Конфликт: выбран более приоритетный пролёт",
+  el_disabled:"Ось EL отключена",az_disabled:"Ось AZ отключена",
+  el_calibration_required:"Калибровка EL не подтверждена",
+  az_calibration_required:"Калибровка AZ не подтверждена",
+};
+async function loadPost2(){
+  const refresh=$("post2Refresh");refresh.disabled=true;
+  msg($("post2Summary"),"Проверяем расписание, SDRplay и защиту Post2…");
+  try{
+    const d=await api("/api/v1/tracking/post2-scheduler/status?forecast=1");
+    const blockers=d.post2_blockers||[],plan=d.plans||[];
+    // Avoid overwriting unsubmitted operator selections except on refresh.
+    if(document.activeElement!==$("post2Mode"))$("post2Mode").value=d.mode||"manual";
+    if(document.activeElement!==$("post2Percent")){
+      $("post2Percent").value=d.target_percent??100;
+      $("post2PercentLabel").textContent=$("post2Percent").value+"%";
+    }
+    msg($("post2Summary"),"Post2 2,4 м · Режим: "+(d.mode==="auto"?"АВТО":"РУЧНОЙ")+
+      " · Доля целей: "+(d.target_percent??100)+"%"+
+      " · Подходящих заданий: "+(d.auto_selected_passes??plan.filter(x=>x.eligible).length)+"/"+plan.length+
+      " · Пуск автоматики: "+(d.auto_enabled?(d.auto_armed?(d.auto_standing?"разрешён постоянно":"разрешён до "+d.arm_expires_at):"требует подтверждения"):"запрещён настройкой сервера")+
+      " · Порог пика: "+(d.minimum_peak_elevation_deg??30)+"°"+
+      (d.latest_decision?" · Последнее решение: "+(d.latest_decision.outcome||"")+(d.latest_decision.reason?" ("+(post2Reasons[d.latest_decision.reason]||d.latest_decision.reason)+")":""):"")+
+      " · Телеметрия: "+(d.snapshot_age_sec??"—")+" с");
+    msg($("post2Blockers"),blockers.length?
+      "НАВЕДЕНИЕ ЗАПРЕЩЕНО: "+blockers.map(x=>post2Reasons[x]||x).join("; ")+
+        " | Ошибки AZ/EL: "+(d.diagnostics?.az_error_code??"—")+"/"+(d.diagnostics?.el_error_code??"—")+
+        " | Готовность приводов AZ/EL: "+(d.diagnostics?.az_drive_ready??"—")+"/"+(d.diagnostics?.el_drive_ready??"—")+
+        " | Концевики: "+JSON.stringify(d.diagnostics?.limit_switches||"нет телеметрии"):
+      "Аппаратных блокировок не обнаружено. Для старта обязательна отдельная проверка AZ-маршрута.");
+    const body=$("post2Rows");body.textContent="";
+    for(const x of plan){
+      const row=document.createElement("tr");
+      const values=[x.name+" · "+x.object_id,
+        new Date(x.prepare_at_ms).toLocaleString("ru-RU"),
+        new Date(x.aos_ms).toLocaleTimeString("ru-RU")+" / "+
+          new Date(x.los_ms).toLocaleTimeString("ru-RU"),
+        Number(x.max_el_deg).toFixed(1)+"°",
+        x.receiver_id+" · "+(x.receiver_state||"недоступен"),
+        x.eligible?"Запланирован · "+x.capture_state:(post2Reasons[x.reason]||x.reason)];
+      for(const v of values){const td=document.createElement("td");td.textContent=v;row.appendChild(td);}
+      body.appendChild(row);
+    }
+    if(!plan.length){const row=document.createElement("tr"),td=document.createElement("td");
+      td.colSpan=6;td.textContent="Нет подходящих HRPT-правил для Post2 за следующие 24 ч.";row.appendChild(td);body.appendChild(row);}
+    const fit=d.forecast&&d.forecast.ok===true&&d.forecast.checked===true&&d.forecast.verdict==="fits";
+    $("post2Start").disabled=!!(d.mode!=="manual"||blockers.length||!fit||!plan.some(x=>x.can_start_now));
+    $("post2Arm").disabled=!!(d.mode!=="auto"||d.target_percent===0||
+      blockers.length||!d.auto_enabled);
+    $("post2ArmStanding").disabled=$("post2Arm").disabled||!!d.auto_standing;
+    $("post2MinPeak").textContent=String(d.minimum_peak_elevation_deg??30);
+    if(d.forecast)msg($("post2ActionResult"),{
+      mode:"read_only_forecast",forecast_verdict:d.forecast.verdict,
+      checked:d.forecast.checked,worst:d.forecast.worst||null,
+      note:"Запуск только после явного подтверждения и перепроверки на сервере."
+    });
+  }catch(e){msg($("post2Summary"),"Ошибка Post2: "+err(e));
+    $("post2Start").disabled=true;$("post2Arm").disabled=true;$("post2ArmStanding").disabled=true;}
+  finally{refresh.disabled=false;}
+}
+$("post2Refresh").addEventListener("click",()=>loadPost2());
+$("post2Percent").addEventListener("input",()=>{
+  $("post2PercentLabel").textContent=$("post2Percent").value+"%";
+});
+$("post2SaveMode").addEventListener("click",async()=>{
+  const mode=$("post2Mode").value,percent=Number($("post2Percent").value);
+  if(mode==="auto"&&!confirm("Включить режим АВТО? Отбор будет по существующему расписанию HRPT; физическое наведение потребует отдельного разрешения и исправных AZ/EL."))return;
+  const btn=$("post2SaveMode");btn.disabled=true;
+  try{
+    const result=await api("/api/v1/tracking/post2-scheduler/mode",{
+      method:"POST",body:json({intent:"set_post2_manual_auto_mode",
+        mode,target_percent:percent})});
+    msg($("post2ActionResult"),{
+      mode:result.mode,target_percent:result.target_percent,
+      auto_armed:result.auto_armed,
+      note:mode==="manual"?"Автоматические пуски отключены. Текущий сеанс при необходимости останови штатной кнопкой Tracking.":
+        "Автоматический режим выбран. Для физического старта требуется отдельное разрешение после проверки приводов."
+    });
+  }catch(e){msg($("post2ActionResult"),"Не удалось сохранить режим: "+err(e));}
+  finally{btn.disabled=false;}
+  await loadPost2();
+});
+$("post2Disarm").addEventListener("click",async()=>{
+  try{msg($("post2ActionResult"),await api("/api/v1/tracking/post2-scheduler/disarm",{
+    method:"POST",body:"{}"}));}
+  catch(e){msg($("post2ActionResult"),"Ошибка отключения: "+err(e));}
+  await loadPost2();
+});
+$("post2Arm").addEventListener("click",async()=>{
+  if(!confirm("Разрешить автоматическое наведение Post2 на выбранную долю HRPT-целей на 30 минут? Антенна может двигаться только после всех штатных аппаратных проверок."))return;
+  if(!confirm("Подтверди, что люди находятся вне зоны движения 2,4-метровой антенны и приводы полностью проверены."))return;
+  $("post2Arm").disabled=true;
+  try{msg($("post2ActionResult"),await api("/api/v1/tracking/post2-scheduler/arm",{
+    method:"POST",body:json({intent:"arm_post2_24m_automatic_hrpt",ttl_sec:1800})}));}
+  catch(e){msg($("post2ActionResult"),"Автоматическое сопровождение не разрешено: "+err(e));}
+  await loadPost2();
+});
+$("post2ArmStanding").addEventListener("click",async()=>{
+  if(!confirm("Разрешить ПОСТОЯННОЕ автоматическое сопровождение Post2 2,4 м? Антенна будет сама наводиться на каждый выбранный HRPT-пролёт Meteor до нажатия «Запретить» или переключения на «Ручной». Каждый пуск проходит все штатные проверки (LIMIT_FAULT, аварийный стоп, приводы, калибровка, AZ-маршрут)."))return;
+  if(!confirm("Подтверди, что зона движения 2,4-метровой антенны закрыта для людей постоянно и приводы проверены на месте."))return;
+  $("post2ArmStanding").disabled=true;
+  try{msg($("post2ActionResult"),await api("/api/v1/tracking/post2-scheduler/arm",{
+    method:"POST",body:json({intent:"arm_post2_24m_automatic_hrpt",ttl_sec:0})}));}
+  catch(e){msg($("post2ActionResult"),"Постоянное автосопровождение не разрешено: "+err(e));}
+  await loadPost2();
+});
+$("post2Start").addEventListener("click",async()=>{
+  if(!confirm("Внимание: запуск Post2 приводит в движение AZ и EL. Подтвердить попытку сопровождения ближайшего HRPT-пролёта?"))return;
+  if(!confirm("Территория ограждена, приводы проверены, экстренная остановка доступна?"))return;
+  $("post2Start").disabled=true;
+  try{msg($("post2ActionResult"),await api("/api/v1/tracking/post2-scheduler/start-next",{
+    method:"POST",body:json({intent:"start_verified_post2_24m_hrpt"})}));}
+  catch(e){msg($("post2ActionResult"),"Запуск отклонён: "+err(e));}
+  await loadPost2();
+});
+const skyReasonText={
+  space_clock_skew:"Часы VPS и Space расходятся — проверь NTP на обоих узлах",
+  orbit_epoch_missing:"Отсутствует время эпохи орбиты",
+  orbit_epoch_mismatch:"Эпоха в каталоге и расчёте Space не совпадает",
+  orbit_quality_stale:"Орбита устарела по ACS Space",
+  orbit_quality_invalid:"Некорректная орбита по ACS Space",
+  orbit_epoch_in_future:"Эпоха орбиты в будущем относительно VPS",
+  orbit_too_old_for_auto:"Возраст элементов больше 72 ч — автонаведение запрещено",
+  catalog_debris_not_rf_candidate:"Обломок или ступень ракеты, не сканировать как радиоспутник",
+  signal_profile_unknown:"Частота и протокол неизвестны — сигнал не проверен",
+  known_profile_check_below:"Есть профиль приёма, радиосигнал сейчас не измерен"
+};
+const recentEvidenceBySatellite=new Map();
+const evidenceLabels={
+  decoded_confirmed:"Декодировано (изображения)",demod_lock_detected:"Есть синхронизация декодера",
+  rf_candidate_unverified:"Есть энергия RF, источник не подтверждён",
+  no_decoder_lock:"Синхронизации нет (не означает отсутствие сигнала)",
+  capture_or_decode_failed:"Ошибка приёма/декодера",
+  iq_recorded_unverified:"Записано IQ, сигнал не подтверждён",
+  not_measured:"Сигнал не измерен"
+};
+async function loadEvidence(force=false){
+  const btn=$("evidenceRefresh"),body=$("evidenceRows");btn.disabled=true;
+  msg($("evidenceStatus"),"Читаем архив имеющихся записей IQ и результаты декодера…");
+  try{
+    const report=await api("/api/v1/satellite-scout/evidence"+(force?"?refresh=1":""));
+    const entries=report.entries||[],summary=report.summary||{};
+    recentEvidenceBySatellite.clear();
+    for(const row of entries){
+      if(!recentEvidenceBySatellite.has(row.object_id))
+        recentEvidenceBySatellite.set(row.object_id,row);
+    }
+    msg($("evidenceStatus"),"Проанализировано заданий: "+(summary.scanned_jobs??"—")+
+      " · В журнале: "+entries.length+
+      " · HUB: "+(summary.hub_reachable===true?"доступен":summary.hub_reachable===false?"недоступен":"не определено"));
+    body.textContent="";
+    if(!entries.length){const tr=document.createElement("tr"),td=document.createElement("td");
+      td.colSpan=6;td.textContent="Пока нет фактических приёмов. Спутники на карте — это не измеренные сигналы.";
+      tr.appendChild(td);body.appendChild(tr);}
+    for(const e of entries){
+      const tr=document.createElement("tr");
+      const fields=[new Date(e.updated_at).toLocaleString("ru-RU"),
+        e.object_id+" · "+e.profile,e.receiver_id+" · "+e.job_state,
+        evidenceLabels[e.signal_verdict]||e.signal_verdict,
+        e.measurement_basis+(Number.isFinite(e.rf_snr_db)?" · "+e.rf_snr_db.toFixed(1)+" dB":"")];
+      for(const value of fields){const td=document.createElement("td");td.textContent=value;tr.appendChild(td);}
+      const td=document.createElement("td");td.textContent=e.pass_id||"Нет файла";
+      tr.appendChild(td);body.appendChild(tr);
+    }
+  }catch(e){msg($("evidenceStatus"),"Ошибка журнала: "+err(e));}
+  finally{btn.disabled=false;}
+}
+$("evidenceRefresh").addEventListener("click",()=>loadEvidence(true));
+
+const scoutReasons={
+  recording_scheduled:"Запись запланирована",capture_rule_disabled:"Нет включённого правила",
+  tle_stale_or_missing:"Орбита устарела",no_pass_in_window:"Нет пролёта за 24 ч",
+  pass_too_low:"Низкий пролёт",mount_rate_exceeded:"Приводы могут не успеть",
+  post2_not_assigned:"Не назначен Post2",receiver_not_confirmed_ready:"SDR не подтверждён",
+  no_matching_recording_plan:"Нет задания записи",pass_prediction_unavailable:"Ошибка прогноза",
+  ready_for_operator_review:"Требует проверки"
+};
+async function loadScout(force=false){
+  const btn=$("scoutRefresh"),body=$("scoutRows");btn.disabled=true;
+  msg($("scoutStatus"),"Читаем каталог карты ACS Space и проверяем прогноз пролётов…");
+  try{
+    const scan=await api("/api/v1/satellite-scout/status"+(force?"?refresh=1":""));
+    msg($("scoutStatus"),"Каталог: "+scan.catalog_objects_scanned+" объектов · Найдено известных профилей: "+scan.decoder_profiles_known+
+      (scan.catalog_partial?" · Просмотрена только часть каталога":"")+" · "+new Date(scan.scan_at).toLocaleString("ru-RU")+
+      (scan.meteor_scheduler_error?" · Планировщик: "+scan.meteor_scheduler_error:"")+
+      (scan.clock_sync_healthy===false?
+        " · ВНИМАНИЕ: часы VPS/Space расходятся на "+scan.space_clock_skew_seconds+" с — проверь NTP":
+        scan.clock_sync_healthy===true?" · Часы VPS/Space синхронизированы":
+        " · Не получено время Space Compute"));
+    body.textContent="";
+    const skyBody=$("skyRows");
+    skyBody.textContent="";
+    const above=scan.currently_above_50||[];
+    if(!above.length){const tr=document.createElement("tr"),td=document.createElement("td");
+      td.colSpan=4;td.textContent=scan.catalog_partial?
+        "Проверена не вся карта: надёжный полный список недоступен.":
+        "Среди проверенных орбит сейчас нет спутников строго выше 50°.";
+      tr.appendChild(td);skyBody.appendChild(tr);}
+    for(const x of above){
+      const tr=document.createElement("tr");
+      const values=[x.name+" · "+x.object_id,
+        (x.current_az_deg??"—")+"° / "+x.current_el_deg+"°",
+        (x.orbit_trusted?"В пределах правил":"Проверка ограничена")+
+          " · "+x.orbit_quality+
+          (Number.isFinite(x.orbit_age_h)?" · возраст "+x.orbit_age_h+" ч":"")+
+          (x.orbit_epoch_source==="space_quality_epoch_utc"?" · эпоха из Space":
+            x.orbit_epoch_source==="space_catalog_epoch_ms"?" · эпоха из каталога":""),
+        (skyReasonText[x.reason]||"Радиосигнал не измерен")+
+          (x.clock_skew_seconds!==null&&Math.abs(x.clock_skew_seconds)>300?
+            " (расхождение часов "+x.clock_skew_seconds+" с)":"")+
+          (recentEvidenceBySatellite.has(x.object_id)?
+            " · Ранее: "+(evidenceLabels[recentEvidenceBySatellite.get(x.object_id).signal_verdict]||
+              recentEvidenceBySatellite.get(x.object_id).signal_verdict)+
+            " · "+new Date(recentEvidenceBySatellite.get(x.object_id).updated_at).toLocaleString("ru-RU"):"")];
+      for(const val of values){const td=document.createElement("td");td.textContent=val;tr.appendChild(td);}
+      skyBody.appendChild(tr);
+    }
+    const entries=scan.entries||[];
+    const select=$("scoutChoice"),saved=select.value;select.textContent="";
+    for(const e of entries.filter(x=>x.aos)){
+      const opt=document.createElement("option");opt.value=e.object_id+"|"+e.mode;
+      opt.textContent=e.name+" · "+e.mode.toUpperCase()+" · "+new Date(e.aos).toLocaleString("ru-RU");select.appendChild(opt);
+    }
+    if([...select.options].some(o=>o.value===saved))select.value=saved;
+    if(!entries.length){const row=document.createElement("tr"),c=document.createElement("td");c.colSpan=6;
+      c.textContent="Поддерживаемых для декодирования спутников в каталоге не найдено.";row.appendChild(c);body.appendChild(row);return;}
+    for(const x of entries){
+      const tr=document.createElement("tr");
+      const fields=[x.name+" · "+x.object_id,x.mode.toUpperCase()+" · "+(x.frequency_hz/1000000).toFixed(3)+" МГц",
+        x.aos?new Date(x.aos).toLocaleString("ru-RU"):"—",
+        Number.isFinite(x.max_el_deg)?x.max_el_deg.toFixed(1)+"°":"—",
+        x.receiver_id+" ("+(x.receiver_state||"не проверен")+")",
+        scoutReasons[x.reason]||x.reason];
+      for(const field of fields){const td=document.createElement("td");td.textContent=field;tr.appendChild(td);}
+      body.appendChild(tr);
+    }
+  }catch(e){msg($("scoutStatus"),"Ошибка каталога/прогноза: "+err(e));body.textContent="";}
+  finally{btn.disabled=false;}
+}
+$("scoutRefresh").addEventListener("click",()=>loadScout(true));
+$("scoutAskBtn").addEventListener("click",async()=>{
+  const selection=$("scoutChoice").value;if(!selection){msg($("scoutAdvice"),"Нет подтверждённого будущего пролёта.");return;}
+  const [object_id,mode]=selection.split("|"),button=$("scoutAskBtn");
+  button.disabled=true;msg($("scoutAdvice"),"ИИ анализирует прогноз, SDR и декодер…");
+  try{
+    const output=await api("/api/v1/satellite-scout/advice",{
+      method:"POST",body:json({object_id,mode})});
+    msg($("scoutAdvice"),output);
+    await loadHistory();
+  }catch(e){msg($("scoutAdvice"),"Ошибка: "+err(e));}
+  finally{button.disabled=false;}
+});
+
+async function loadHistory(){
+  try{
+    const res=await api("/api/v1/meteor-ai/history?limit=100");
+    const box=$("history");box.textContent="";
+    const arr=res.entries||[];
+    if(!arr.length){box.textContent="Журнал пуст.";return;}
+    for(const item of arr){
+      const entry=document.createElement("details");entry.className="entry";
+      const summary=document.createElement("summary");
+      const when=new Date(item.at_ms).toLocaleString("ru-RU");
+      summary.textContent=when+" · "+item.kind+" · "+(item.object_id||"Тест")+" · "+(item.ok?"OK":"ОШИБКА")+
+        " · "+item.duration_ms+" мс · "+(item.model||"");
+      entry.appendChild(summary);
+      const reqTitle=document.createElement("h3");reqTitle.textContent="Отправлено модели";entry.appendChild(reqTitle);
+      const pre1=document.createElement("pre");pre1.textContent=json(item.request);entry.appendChild(pre1);
+      const resTitle=document.createElement("h3");resTitle.textContent="Ответ модели";entry.appendChild(resTitle);
+      const pre2=document.createElement("pre");pre2.textContent=json(item.response||{error:item.error});entry.appendChild(pre2);
+      box.appendChild(entry);
+    }
+  }catch(e){msg($("history"),"Журнал недоступен: "+err(e));}
+}
+$("aiSettings").addEventListener("submit",async e=>{
+  e.preventDefault();const btn=$("saveBtn");btn.disabled=true;
+  try{
+    await api("/api/v1/meteor-ai/settings",{method:"PATCH",body:json({
+      enabled:$("aiEnabled").checked,model:$("aiModel").value.trim(),
+      temperature:Number($("aiTemp").value),max_tokens:Number($("aiTokens").value),
+      timeout_ms:Number($("aiTimeout").value),retention_days:Number($("aiRetention").value),
+      instructions:$("aiInstructions").value,keep_history:$("aiKeepHistory").checked
+    })});
+    msg($("settingsError"),"Настройки сохранены.");
+    await loadSettings();
+  }catch(e){msg($("settingsError"),"Не удалось сохранить: "+err(e));}
+  finally{btn.disabled=false;}
+});
+$("probeBtn").addEventListener("click",async()=>{
+  $("probeBtn").disabled=true;msg($("probeResult"),"Отправка запроса к V100…");
+  try{msg($("probeResult"),await api("/api/v1/meteor-ai/probe",{method:"POST",body:"{}"}));await loadHistory();}
+  catch(e){msg($("probeResult"),"Ошибка: "+err(e));await loadHistory();}
+  finally{$("probeBtn").disabled=false;}
+});
+$("statusBtn").addEventListener("click",async()=>{
+  msg($("passStatus"),"Проверка расписания и HUB…");
+  try{msg($("passStatus"),await api("/api/v1/tracking/meteor-fallback/status?object_id="+encodeURIComponent(object())));}
+  catch(e){msg($("passStatus"),"Ошибка: "+err(e));}
+});
+$("adviceBtn").addEventListener("click",async()=>{
+  msg($("passStatus"),"Ожидание рекомендации ИИ…");$("adviceBtn").disabled=true;
+  try{msg($("passStatus"),await api("/api/v1/tracking/meteor-fallback/ai-advice",{
+    method:"POST",body:json({object_id:object()})}));await loadHistory();}
+  catch(e){msg($("passStatus"),"Ошибка: "+err(e));await loadHistory();}
+  finally{$("adviceBtn").disabled=false;}
+});
+$("recoverBtn").addEventListener("click",async()=>{
+  if(!confirm("ВНИМАНИЕ: возможно физическое движение антенны Post2. Система проверит ограничения. Продолжить?"))return;
+  if(!confirm("Подтвердить восстановление сопровождения выбранного Meteor через ACS Tracking?"))return;
+  $("recoverBtn").disabled=true;
+  try{msg($("passStatus"),await api("/api/v1/tracking/meteor-fallback/recover",{
+    method:"POST",body:json({intent:"recover_verified_meteor",object_id:object()})}));}
+  catch(e){msg($("passStatus"),"Восстановление отклонено: "+err(e));}
+  finally{$("recoverBtn").disabled=false;}
+});
+$("refreshBtn").addEventListener("click",loadHistory);
+$("clearBtn").addEventListener("click",async()=>{
+  if(!confirm("Удалить все сохранённые запросы и ответы модели?"))return;
+  try{await api("/api/v1/meteor-ai/history",{method:"DELETE"});await loadHistory();}
+  catch(e){alert("Ошибка: "+err(e));}
+});
+// B354 Meteor-only mode: no periodic AI history polling.
+(async()=>{
+  const user=await ACS.loadCurrentUser();
+  if(!user)return;
+  if(!ACS.atLeast("admin")){location.assign("/dashboard");return;}
+  ACS.renderTopBar();
+  ACSShell19.render({active:"meteor-ai"});
+  await loadPost2();
+})();
+})();
+</script>
+</body></html>

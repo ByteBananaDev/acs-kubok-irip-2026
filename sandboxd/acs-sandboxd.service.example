@@ -1,0 +1,19 @@
+[Unit]
+Description=ACS local Docker sandbox daemon
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=simple
+EnvironmentFile=/etc/acs/acs.env
+ExecStart=/PATH/ON/MCS/ACS/current/sandboxd/run.sh
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/acs/sandbox /var/lib/acs/datasets /var/lib/acs/artifacts
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#070f1c" />
+    <title>ACS Space · Орбитальная карта</title>
+    <link rel="stylesheet" href="/assets/theme.css?v=1.8.1.24-lasttest83-otherpages1-b340" /><link rel="stylesheet" href="/assets/theme-light.css?v=1.8.1.24-lasttest83-otherpages1-b340"/><script src="/assets/theme-boot.js?v=1.8.1.24-lasttest83-otherpages1-b340"></script>
+    <link rel="stylesheet" href="/assets/shell19.css?v=1.8.1.65-lasttest124-plutomgr1-b388" />
+    <link rel="stylesheet" href="./cesium/Widgets/widgets.css" />
+    <link rel="stylesheet" href="./style.css?v=1.8.1.65-lasttest124-plutomgr1-b388" />
+    <link rel="stylesheet" href="./meteor.css?v=1.8.1.24-lasttest83-otherpages1-b340" />
+    <script src="./cesium-base.js"></script>
+    <script src="./cesium/Cesium.js"></script>
+  </head>
+  <body class="ux19" data-acs-active="space">
+    <header class="top-bar" id="topBar" style="display:none"></header>
+    <div class="shell">
+      <aside class="side">
+        <div class="brand-row"><a class="brand" href="/dashboard"><span class="brand-mark"><img alt="" src="/assets/mirea-logo.svg"/></span><span><b>ACS</b><small>GROUND STATION</small></span></a></div>
+        <nav aria-label="Основная навигация" class="side-nav" id="acsShellNav"></nav>
+        <div class="side-foot"><div class="user-card"><span class="user-avatar" id="shellUserAvatar">?</span><span class="user-meta"><span class="user-name" id="shellUserName">—</span><br/><span class="user-role" id="shellUserRole">—</span></span></div><div class="side-actions"><button class="side-action" id="shellLogout">Выйти</button></div></div>
+      </aside>
+      <main class="shell-main">
+        <div class="page-head">
+          <div>
+            <div class="crumb">КОСМИЧЕСКИЕ ОБЪЕКТЫ / ACS SPACE</div>
+            <h1>Орбитальная карта</h1>
+          </div>
+        </div>
+        <div class="page-content">
+          <div class="space-app">
+    <header class="space-header">
+      <span id="connection" class="badge">Подготовка</span>
+      <nav>
+        <div id="time-zone" class="tz-switch" role="group" aria-label="Время на карте"
+          ><button type="button" data-tz="msk" title="Московское время (UTC+3)">МСК</button
+          ><button type="button" data-tz="utc" title="Всемирное время UTC">UTC</button></div
+        >
+        <button id="wall-toggle" title="Режим большого экрана для монитора в аппаратной (B)">Большой экран</button>
+        <button id="capacity-open" title="Оценка нагрузки на канал">Нагрузка</button>
+        <a href="./satellite-acquisition" title="Получение спутниковых снимков и расписание" class="satellite-acquisition-nav">Приём снимков</a>
+        <button id="keys-open" class="icon" title="Горячие клавиши (?)" aria-label="Горячие клавиши">⌨</button>
+        <!-- SPACEHELP1: the user guide (opens next to the map) -->
+        <a id="help-open" class="icon" href="/space/help" target="_blank" rel="noopener" title="Справка ACS Space" aria-label="Справка ACS Space">?</a>
+        <!-- SPACEDESIGN1: rarely used settings live behind ⚙ instead of the bottom of the object card -->
+        <div class="settings-wrap">
+          <button id="settings-open" class="icon" type="button" title="Настройки карты" aria-label="Настройки карты" aria-expanded="false">⚙</button>
+          <div id="settings-pop" class="settings-pop" hidden>
+            <div class="quality-select">
+              <label for="quality">Режим графики</label
+              ><select id="quality">
+                <option value="low">Экономичный · 30 FPS</option>
+                <option value="normal" selected>Обычный · 60 FPS · FXAA</option>
+                <option value="ultra">Максимальный · HiDPI · свет · 4x MSAA</option>
+              </select>
+            </div>
+            <label class="terrain-check" id="terrain-box" hidden title="Объёмный рельеф Cesium World Terrain — виден при наклоне камеры"
+              ><input id="terrain" type="checkbox" /> Рельеф (горы)</label
+            >
+          </div>
+        </div>
+      </nav>
+    </header>
+    <section class="space-main">
+      <aside class="catalog">
+        <h1>Земля и спутники</h1>
+        <label class="search"
+          ><span>⌕</span
+          ><input
+            id="search"
+            placeholder="Название или NORAD"
+            aria-label="Поиск спутника"
+        /></label>
+        <div class="chips" id="groups">
+          <button data-group="all" class="active">Все</button
+          ><button data-group="stations">Станции</button
+          ><button data-group="starlink">Starlink</button
+          ><button data-group="oneweb">OneWeb</button
+          ><button data-group="other">Остальные</button>
+        </div>
+        <div class="orbit-filter" id="orbits" title="Тип орбиты по текущей высоте спутника">
+          <span class="orbit-filter-label">Орбита</span
+          ><button data-orbit="all" class="active">Все <small data-count="all"></small></button
+          ><button data-orbit="leo" title="Низкие: до 2 000 км (МКС, Starlink, метео, наблюдение Земли)">Низкие <small data-count="leo"></small></button
+          ><button data-orbit="meo" title="Средние: 2 000–34 500 км (GPS, ГЛОНАСС, Galileo, BeiDou)">Средние <small data-count="meo"></small></button
+          ><button data-orbit="geo" title="Геостационарные: около 35 800 км (34 500–37 000 км)">ГСО <small data-count="geo"></small></button
+          ><button data-orbit="high" title="Выше 37 000 км: высокоэллиптические в апогее и прочие">Выше <small data-count="high"></small></button>
+        </div>
+        <select class="ct-groups" id="ct-groups" title="Группа CelesTrak, которую загружает Space Compute" aria-label="Группа CelesTrak" hidden></select>
+        <div class="list-meta">
+          <span id="list-count">Загрузка…</span
+          ><button id="above-filter" title="Спутники, которые сейчас выше горизонта станции, по углу места">
+            Над станцией <span id="above-count">0</span></button
+          ><button id="selected-filter" title="Только «Мои объекты» (добавляются кнопкой + в списке)">
+            Мои <span id="selected-count">0</span>
+          </button>
+        </div>
+        <div id="list" class="list" role="list"></div>
+      </aside>
+      <section class="viewport">
+        <div id="globe"></div>
+        <div id="map-error" class="map-error" hidden></div>
+        <div id="antenna-alert" class="antenna-alert" role="alert" hidden></div>
+        <div class="map-top">
+          <div class="glass">
+            <span class="eyebrow" id="data-time-label">ВРЕМЯ ДАННЫХ · МСК</span
+            ><strong id="data-time">—</strong
+            ><span id="source-note">Подключение к источнику</span>
+          </div>
+          <div class="map-actions">
+            <button id="context-toggle" title="Показать на карте весь каталог спутников">Все спутники</button
+            ><button id="trajectory-mode" title="Виток выбранного спутника виден всегда. Кнопка: добавить витки «моих объектов»">Мои витки</button
+            ><button id="ground-track" class="active" title="Подспутниковая трасса выбранного спутника на поверхности Земли">Трасса</button
+            ><span class="sep" aria-hidden="true"></span
+            ><button id="sun-target" class="sun-target" title="Солнце: навести на него антенну станции (то же, что клик по ☀ на карте)">☀ Солнце</button
+            ><button id="day-night" title="Показать на Земле день и ночь (освещение Солнцем)">День/ночь</button
+            ><span class="sep" aria-hidden="true"></span
+            ><span class="seg" role="group" aria-label="Вид карты"
+              ><button id="mode-3d" class="active">3D</button
+              ><button id="mode-2d">2D</button></span
+            ><button id="home" class="icon" title="Показать Землю целиком">⌂</button>
+          </div>
+        </div>
+        <div class="map-bottom">
+          <div id="map-stats" hidden>— объектов · FPS —</div>
+        </div>
+        <div class="source-switch">
+          <button id="source-snapshot">Сохранённый снимок</button
+          ><button id="source-live">Подключить ACS</button>
+        </div>
+      </section>
+      <aside class="details">
+        <div class="eyebrow">ВЫБРАННЫЙ ОБЪЕКТ</div>
+        <h2 id="object-name">Выберите объект</h2>
+        <div class="object-sub"><span id="object-subtitle" class="muted">NORAD —</span><span id="object-quality" class="badge">—</span></div>
+        <!-- SPACEMAP15: the object actions in one compact row right under the name ("в мои" is the + in the list) -->
+        <div class="object-actions" role="toolbar" aria-label="Действия с выбранным спутником"
+          ><button id="focus" class="primary" title="Приблизить камеру к спутнику (F)">Приблизить</button
+          ><button id="only-focus" class="secondary" title="Скрыть на карте всё, кроме этого спутника">Только он</button
+          ><button id="share-link" class="secondary" title="Скопировать ссылку на этот спутник и выбранный пролёт (S)">Ссылка</button
+          ><button id="orbit" class="secondary icon" title="Пересчитать траекторию и пролёты" aria-label="Пересчитать траекторию и пролёты">↻</button
+          ><button id="follow" class="secondary follow" type="button" hidden title="Письмо на почту, когда станция примет снимок этого спутника или закончит его сопровождение (и при неудаче)">Следить</button>
+        </div>
+        <dl id="telemetry">
+          <div>
+            <dt>Широта</dt>
+            <dd id="lat">—</dd>
+          </div>
+          <div>
+            <dt>Долгота</dt>
+            <dd id="lon">—</dd>
+          </div>
+          <div>
+            <dt>Высота</dt>
+            <dd id="alt">—</dd>
+          </div>
+          <div>
+            <dt>Скорость ECEF</dt>
+            <dd id="speed">—</dd>
+          </div>
+          <div>
+            <dt>Азимут</dt>
+            <dd id="az">—</dd>
+          </div>
+          <div>
+            <dt>Угол места</dt>
+            <dd id="el">—</dd>
+          </div>
+          <div>
+            <dt>Дальность</dt>
+            <dd id="range">—</dd>
+          </div>
+          <div>
+            <dt>Солнце</dt>
+            <dd id="sunlit" title="Освещён ли спутник Солнцем (или находится в тени Земли)">—</dd>
+          </div>
+          <div>
+            <dt>У станции</dt>
+            <dd id="station-sky" title="Небо у станции: день, сумерки или ночь, и можно ли увидеть спутник глазом">—</dd>
+          </div>
+          <div>
+            <dt>Эпоха орбиты</dt>
+            <dd id="epoch">—</dd>
+          </div>
+          <div>
+            <dt>Время положения</dt>
+            <dd id="position-time">—</dd>
+          </div>
+        </dl>
+        <section id="pass-summary" class="pass-summary" hidden>
+          <div class="eyebrow" id="pass-title">ПРОХОДЫ НАД СТАНЦИЕЙ</div>
+          <div class="pass-controls">
+            <label
+              >Окно
+              <select id="pass-hours" title="На сколько часов вперёд искать пролёты">
+                <option value="24">24 ч</option>
+                <option value="48">48 ч</option>
+                <option value="72">72 ч</option>
+              </select></label
+            >
+            <label
+              >Верхняя точка ≥
+              <select id="pass-min-el" title="Показывать только пролёты, где спутник в верхней точке поднимается выше этого угла места. Появление и заход по-прежнему считаются от горизонта станции.">
+                <option value="0">любая</option>
+                <option value="10">10°</option>
+                <option value="20">20°</option>
+                <option value="30">30°</option>
+                <option value="45">45°</option>
+                <option value="60">60°</option>
+              </select></label
+            >
+          </div>
+          <figure id="sky-plot" class="sky-plot" hidden>
+            <svg id="sky-svg" viewBox="-112 -112 224 224" role="img" aria-label="Небо над станцией"></svg>
+            <figcaption id="sky-caption"></figcaption>
+          </figure>
+          <div id="doppler" class="doppler" hidden>
+            <label class="doppler-freq"
+              >Допплер на
+              <input id="doppler-freq" type="number" inputmode="decimal" step="0.0001" min="1" max="100000" list="doppler-presets" placeholder="частота" />
+              МГц</label
+            >
+            <datalist id="doppler-presets">
+              <option value="137.9">Метеор-М: LRPT</option>
+              <option value="137.1">Метеор-М: LRPT, вторая частота</option>
+              <option value="145.8">МКС: голос, SSTV</option>
+            </datalist>
+            <svg id="doppler-svg" viewBox="0 0 240 96" role="img" aria-label="Допплеровский сдвиг частоты по пролёту"></svg>
+            <small id="doppler-note"></small>
+          </div>
+          <ol id="pass-list" class="pass-list"></ol>
+          <div id="pass-note" class="pass-note">—</div>
+          <div id="pass-remind" class="pass-remind">
+            <label class="pass-remind-check"
+              ><input id="remind-enabled" type="checkbox" /> Напоминать о пролётах «моих объектов»</label
+            >
+            <label class="pass-remind-lead"
+              >за
+              <select id="remind-lead">
+                <option value="5">5</option>
+                <option value="10" selected>10</option>
+                <option value="15">15</option>
+                <option value="30">30</option>
+              </select>
+              мин</label
+            >
+            <label class="pass-remind-check" title="Короткий сигнал за минуту до появления и в момент появления спутника"
+              ><input id="remind-sound" type="checkbox" /> Звук</label
+            >
+            <button id="plan-open" class="secondary" type="button" title="Таблица пролётов на смену, можно распечатать (P)">План на смену</button>
+            <small id="remind-note"></small>
+          </div>
+          <details id="pass-schedule" class="pass-schedule">
+            <summary>Расписание пролётов «моих объектов»</summary>
+            <ol id="schedule-list" class="schedule-list"></ol>
+            <small id="schedule-note"></small>
+          </details>
+        </section>
+        <label class="sat-note"
+          >Заметка оператора
+          <textarea id="sat-note" rows="2" maxlength="300" placeholder="Например: LRPT 72k, брать выше 20°"></textarea
+        ></label>
+        <section id="meteor-panel" class="meteor-panel" hidden>
+          <div class="eyebrow">СНИМКИ МЕТЕОРА · RTL-SDR</div>
+          <strong id="meteor-state">Проверяю приёмник…</strong>
+          <small id="meteor-computer" class="meteor-computer">Запись и обработка на ПК Space</small>
+          <small id="meteor-shared" class="meteor-shared"></small>
+          <strong id="meteor-target">Выберите «Метеор» на карте</strong>
+          <div id="meteor-form">
+            <div class="meteor-fields">
+              <label>Частота<select id="meteor-frequency"><option value="137900000">137,900 МГц</option><option value="137100000">137,100 МГц</option></select></label>
+              <label>Профиль<select id="meteor-profile"><option value="72k">Метеор M2-x · 72k</option><option value="80k">Метеор M2-x · 80k</option><option value="legacy">Метеор M2 · 72k</option></select></label>
+              <label>Начало выше, °<input id="meteor-min-el" type="number" min="0" max="45" value="5" /></label>
+              <label>Максимум от, °<input id="meteor-min-peak" type="number" min="0" max="90" value="10" /></label>
+              <label>Запас до начала, с<input id="meteor-lead" type="number" min="0" max="120" value="60" /></label>
+            </div>
+            <label class="meteor-check"><input id="meteor-hub" type="checkbox" /> Копия сигнала на HUB / в шину</label>
+            <button id="meteor-toggle" class="primary">Включить автоприём</button>
+            <button id="meteor-save" class="secondary" hidden>Сохранить настройки</button>
+            <button id="meteor-remove" class="secondary" hidden>Убрать правило</button>
+          </div>
+          <ol id="meteor-plans" class="meteor-plans"></ol>
+          <button id="meteor-stop" class="danger" hidden>Остановить приём</button>
+          <p id="meteor-notice" class="meteor-notice"></p>
+          <div id="meteor-results"></div>
+        </section>
+        <section id="antenna-control" class="antenna-control">
+          <div class="antenna-control-head">
+            <div>
+              <div class="eyebrow">УПРАВЛЕНИЕ АНТЕННОЙ</div>
+              <strong id="tracking-state">Не сопровождается</strong>
+            </div>
+            <span id="tracking-lock" class="tracking-pill">—</span>
+          </div>
+          <label class="tracking-post">Антенна
+            <select id="tracking-post" aria-label="Антенна для захвата спутника">
+              <option value="post2">Антенна 2 · загрузка…</option>
+            </select>
+          </label>
+          <div class="tracking-antenna-meta">
+            <span id="tracking-antenna-state">Проверяю состояние антенны…</span>
+          </div>
+          <div class="tracking-kind" role="group" aria-label="Цель антенны">
+            <button type="button" id="target-kind-sat" class="active" title="Наводить на спутник, выбранный на карте">Спутник</button
+            ><button type="button" id="target-kind-sun" title="Наводить антенну на Солнце (положение считается по координатам станции)">☀ Солнце</button>
+          </div>
+          <div class="tracking-target">
+            <span id="tracking-target-label">Цель</span><strong id="tracking-target-azel">AZ — · EL —</strong>
+          </div>
+          <div class="tracking-target">
+            <span>Факт</span><strong id="tracking-actual-azel">AZ — · EL —</strong>
+          </div>
+          <div class="tracking-target">
+            <span>Ошибка</span><strong id="tracking-delta-azel">ΔAZ — · ΔEL —</strong>
+          </div>
+          <div class="tracking-target">
+            <span>Скорость</span><strong id="tracking-actual-speed">AZ — · EL —</strong>
+          </div>
+          <div id="antenna-twin" class="antenna-twin" hidden>
+            <div class="twin-head">
+              <span class="eyebrow">ЦИФРОВОЙ ДВОЙНИК</span
+              ><button id="twin-fly" class="secondary" type="button" title="Подлететь камерой к 3D-модели антенны на станции">Антенна на карте</button>
+            </div>
+            <svg id="twin-svg" viewBox="0 0 260 124" role="img" aria-label="Положение антенны: вид сверху и сбоку"></svg>
+            <div id="twin-rows" class="twin-rows"></div>
+            <small id="twin-route" class="twin-route" hidden></small>
+            <small id="twin-note" class="twin-note"></small>
+          </div>
+          <div id="observer-confirm" class="observer-confirm" hidden>
+            <strong>Координаты станции требуют подтверждения</strong>
+            <span id="observer-coords">—</span>
+            <button id="observer-confirm-button" class="secondary">Подтвердить координаты станции</button>
+          </div>
+          <div class="tracking-actions">
+            <button id="antenna-point" class="secondary">Навести один раз</button>
+            <button id="antenna-track" class="primary">Захватить спутник</button>
+            <button id="antenna-stop" class="danger" hidden>Остановить</button>
+          </div>
+          <div id="tracking-note" class="tracking-note">
+            Выберите спутник и антенну. При захвате ACS сам возьмёт управление, активирует обе оси и начнёт сопровождение.
+          </div>
+          <div id="track-trace" class="track-trace" hidden></div>
+        </section>
+        <div id="detail-note" class="hint"></div>
+      </aside>
+      <aside id="wall" class="wall" hidden>
+        <div class="wall-head">
+          <div class="eyebrow" id="wall-kind">БЛИЖАЙШИЙ ПРОЛЁТ</div>
+          <div id="wall-title" class="wall-title">—</div>
+          <div id="wall-count" class="wall-count">—</div>
+          <div id="wall-sub" class="wall-sub"></div>
+          <button id="wall-exit" class="secondary" type="button">Выйти из большого экрана (Esc)</button>
+        </div>
+        <div id="wall-slot" class="wall-slot"></div>
+      </aside>
+    </section>
+    <footer class="space-footer">
+      <span id="footer-status">Загрузка карты…</span
+      ><span id="link-chain" class="link-chain" hidden
+        ><b data-link="vps">VPS</b><i>→</i><b data-link="relay">Space Relay</b
+        ><i>→</i><b data-link="compute">Space Compute</b
+        ><small id="link-retry"></small
+        ><button id="link-retry-now" type="button" hidden>Повторить сейчас</button></span>
+    </footer>
+    <dialog id="shift-plan" class="shift-plan">
+      <div class="dialog-head">
+        <div>
+          <div class="eyebrow">ПЛАН НА СМЕНУ</div>
+          <h2 id="plan-title">Пролёты «моих объектов»</h2>
+        </div>
+        <button id="plan-close" aria-label="Закрыть">✕</button>
+      </div>
+      <div class="plan-controls">
+        <label>Начало <input id="plan-from" type="datetime-local" /> <span id="plan-zone">МСК</span></label>
+        <label
+          >на
+          <select id="plan-hours">
+            <option value="6">6 ч</option>
+            <option value="12" selected>12 ч</option>
+            <option value="18">18 ч</option>
+            <option value="24">24 ч</option>
+          </select></label
+        >
+        <button id="plan-build" class="primary" type="button">Обновить</button>
+        <button id="plan-print" class="secondary" type="button">Печать / PDF</button>
+      </div>
+      <p id="plan-note"></p>
+      <table id="plan-table" class="plan-table">
+        <thead>
+          <tr><th>Время</th><th>Спутник</th><th>Верхняя точка</th><th>Азимут</th><th>Длит.</th><th>Допплер</th><th>Глазом</th><th>Заметка</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </dialog>
+    <dialog id="keys-dialog">
+      <div class="dialog-head">
+        <div>
+          <div class="eyebrow">ГОРЯЧИЕ КЛАВИШИ</div>
+          <h2>Быстрые действия</h2>
+        </div>
+        <button id="keys-close" aria-label="Закрыть">✕</button>
+      </div>
+      <dl class="keys-list">
+        <dt>/</dt><dd>поиск спутника</dd>
+        <dt>↑ ↓</dt><dd>предыдущий / следующий спутник в списке</dd>
+        <dt>F</dt><dd>приблизить выбранный спутник</dd>
+        <dt>H</dt><dd>вся Земля</dd>
+        <dt>N</dt><dd>«Над станцией»</dd>
+        <dt>T</dt><dd>МСК / UTC</dd>
+        <dt>A</dt><dd>антенна на карте</dd>
+        <dt>B</dt><dd>большой экран (Esc — выход)</dd>
+        <dt>P</dt><dd>план на смену</dd>
+        <dt>S</dt><dd>скопировать ссылку на спутник и пролёт</dd>
+        <dt>?</dt><dd>эта подсказка</dd>
+      </dl>
+      <p>Клавиши работают на любой раскладке, кроме случаев, когда курсор стоит в поле ввода.</p>
+      <p><a href="/space/help" target="_blank" rel="noopener">Полная справка ACS Space →</a></p>
+    </dialog>
+    <dialog id="capacity">
+      <div class="dialog-head">
+        <div>
+          <div class="eyebrow">ПЛАНИРОВАНИЕ РЕСУРСОВ</div>
+          <h2>Сколько пользователей выдержит канал</h2>
+        </div>
+        <button id="capacity-close" aria-label="Закрыть">✕</button>
+      </div>
+      <p>
+        Расчёт трафика по измеренному снимку 567 КБ gzip. Параметры канала ниже
+        — вводимые предположения, а не характеристики вашего VPS.
+      </p>
+      <div class="form-grid">
+        <label
+          >Пользователи<input
+            id="budget-users"
+            type="number"
+            required
+            min="1"
+            max="128"
+            value="25" /></label
+        ><label
+          >Обновление обзора, с<select id="budget-interval">
+            <option>5</option>
+            <option>10</option>
+            <option>15</option>
+          </select></label
+        ><label
+          >Выбрано у каждого<input
+            id="budget-selected"
+            type="number"
+            required
+            min="1"
+            max="20"
+            value="5" /></label
+        ><label
+          >Канал VPS, Мбит/с<input
+            id="budget-bandwidth"
+            type="number"
+            required
+            min="1"
+            max="100000"
+            value="100" /></label
+        ><label
+          >Резерв канала, %<input
+            id="budget-reserve"
+            type="number"
+            required
+            min="0"
+            max="90"
+            value="30"
+        /></label>
+      </div>
+      <div class="budget-results" id="budget-results"></div>
+      <p class="hint">
+        Включён запас 25% к полезной нагрузке. Потоки выбранных объектов — 2 Гц.
+        Это оценка сети: предел по CPU, RAM, браузеру и остальным службам нужно
+        измерять отдельно. Текущий лимит — 128 подключений и 1000 уникальных
+        выбранных объектов.
+      </p>
+    </dialog>
+          </div>
+        </div>
+      </main>
+    </div>
+    <script src="/assets/common.js?v=1.8.1.24-lasttest83-otherpages1-b340"></script>
+    <script src="/assets/shell19.js?v=1.8.1.65-lasttest124-plutomgr1-b388"></script>
+    <script>
+      (function bootSpaceShell(){
+        if(window.ACS&&ACS.getUser&&ACS.getUser()){ACSShell19.render({active:'space'});return;}
+        setTimeout(bootSpaceShell,80);
+      })();
+    </script>
+    <script src="/assets/az-route.js?v=1.8.1.24-lasttest83-otherpages1-b340"></script>
+    <script type="module" src="./app.js?v=1.8.1.65-lasttest124-plutomgr1-b388"></script>
+  </body>
+</html>
+

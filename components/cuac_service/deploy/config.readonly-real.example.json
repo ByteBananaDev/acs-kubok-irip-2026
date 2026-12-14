@@ -1,0 +1,46 @@
+{
+  "service": {
+    "mode": "read_only",
+    "real_motion_enabled": false
+  },
+  "tcp": {
+    "host": "0.0.0.0",
+    "port": 8888,
+    "max_clients": 16
+  },
+  "serial": {
+    "backend": "real",
+    "device": "/dev/ttyS0",
+    "baud": 38400,
+    "data_bits": 8,
+    "parity": "even",
+    "stop_bits": 1,
+    "flow_control": "none"
+  },
+  "uss": {
+    "poll_interval_ms": 40,
+    "response_timeout_ms": 100,
+    "max_consecutive_timeouts": 3,
+    "profile_validated_against_capture": false
+  },
+  "axes": {
+    "az": {"address": 5, "enabled": true, "motion_enabled": false},
+    "el": {"address": 7, "enabled": true, "motion_enabled": false}
+  },
+  "front_panel": {
+    "enabled": true,
+    "mode": "legacy_observe",
+    "allow_state_polling": true,
+    "allow_motion_over_tcp": false,
+    "record_unknown_packets": true,
+    "source_hints": []
+  },
+  "diagnostics": {
+    "enabled": true,
+    "host": "127.0.0.1",
+    "port": 8889,
+    "log_dir": "/var/log/acs-cuac",
+    "record_raw_serial": true,
+    "record_raw_tcp_unknown": true
+  }
+}

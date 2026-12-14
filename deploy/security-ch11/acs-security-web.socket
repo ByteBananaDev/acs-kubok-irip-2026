@@ -1,0 +1,12 @@
+[Unit]
+Description=ACS Security AI web listener on WireGuard
+
+[Socket]
+ListenStream=10.70.0.2:18094
+FreeBind=yes
+Accept=no
+IPAddressDeny=any
+IPAddressAllow=10.70.0.1/32
+
+[Install]
+WantedBy=sockets.target

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>ACS Security AI</title>
+  <link rel="stylesheet" href="./assets/style.css">
+  <script defer src="./assets/archive.js"></script>
+  <script defer src="./assets/app.js"></script>
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <header class="brand"><span class="brand-icon" aria-hidden="true">A</span><div><strong>ACS Security</strong><small>Локальный мониторинг</small></div></header>
+    <nav aria-label="Разделы">
+      <button class="nav active" data-page="apparatus"><span aria-hidden="true">▦</span>Аппаратная</button>
+      <button class="nav" data-page="roof"><span aria-hidden="true">▱</span>Крыша</button>
+      <button class="nav" data-page="ch11"><span aria-hidden="true">◉</span>Камера 11 · речь</button>
+      <button class="nav" data-page="archive"><span aria-hidden="true">▶</span>Архив NVR</button>
+      <button class="nav" data-page="profiles"><span aria-hidden="true">◎</span>Посетители</button>
+      <button class="nav" data-page="devices"><span aria-hidden="true">⊞</span>Устройства</button>
+      <button class="nav" data-page="monitoring"><span aria-hidden="true">◫</span>Мониторинг</button>
+    </nav>
+    <footer class="side-bottom"><span class="dot good"></span><span id="connection">Подключение</span></footer>
+  </aside>
+  <main>
+    <div class="topbar"><span>Контроль доступа и активности</span><span class="demo" id="demo" hidden>ДЕМО</span></div>
+    <div class="content">
+      <header class="page-heading">
+        <div><p class="eyebrow" id="section-label">ВИДЕОНАБЛЮДЕНИЕ</p><h1 id="title">Аппаратная</h1><p class="description" id="description">Хронология действий и посещений</p></div>
+        <button class="btn secondary" id="refresh" title="Обновить данные">Обновить</button>
+      </header>
+      <p id="notice" class="notice" hidden role="status"></p>
+      <div id="page"><p class="empty" role="status">Загрузка…</p></div>
+    </div>
+  </main>
+</div>
+<dialog id="device-dialog">
+  <form id="device-form">
+    <header class="dialog-head"><h2 id="device-title">Добавить устройство</h2><button aria-label="Закрыть" class="close" type="button" data-close="device-dialog">×</button></header>
+    <div class="form-grid">
+      <label class="span">Название<input name="name" maxlength="96" required placeholder="Например, микрофон у рабочего стола"></label>
+      <label>Тип<select name="kind"><option value="camera">Камера</option><option value="microphone">Микрофон</option><option value="sensor">Датчик открытия</option></select></label>
+      <label>Помещение<select name="zone"><option value="apparatus">Аппаратная</option><option value="roof">Крыша и тамбур</option></select></label>
+      <label class="span" id="source-label">Адрес потока<input name="source" placeholder="rtsp://…"><small id="source-help">RTSP или HTTP. Адрес доступен только обработчикам.</small></label>
+      <label class="span check" id="clear-source" hidden><input name="clear_source" type="checkbox">Удалить сохранённый адрес потока</label>
+      <label class="span" id="archive-label">Адрес архива<input name="archive" placeholder="rtsp://…?starttime={start}&amp;endtime={end}"><small>По желанию. Шаблон зависит от модели NVR.</small></label>
+      <label class="span check" id="clear-archive" hidden><input name="clear_archive" type="checkbox">Удалить сохранённый адрес архива</label>
+      <label class="span" id="link-label">Камера для просмотра события<select name="media_device_id"></select></label>
+      <label id="axis-label" class="span">Линия прохода<select name="door_axis"><option value="">Выключена</option><option value="x">Вертикальная</option><option value="y">Горизонтальная</option></select></label>
+      <label id="line-label">Положение линии<input name="door_line" type="number" step="0.01" min="0.06" max="0.94" value="0.5"></label>
+      <label id="side-label">Сторона входа<select name="inside_side"><option value="greater">Справа / снизу</option><option value="less">Слева / сверху</option></select></label>
+      <label class="span check"><input name="enabled" type="checkbox" checked>Устройство включено</label>
+      <p class="span hint" id="sensor-help" hidden>После сохранения скопируйте ID. Датчик или шлюз отправляет открытие и закрытие через API обработчика.</p>
+    </div>
+    <p id="form-error" class="form-error" hidden role="alert"></p>
+    <footer class="dialog-actions"><button class="btn secondary" type="button" data-close="device-dialog">Отмена</button><button class="btn primary" type="submit">Сохранить</button></footer>
+  </form>
+</dialog>
+<dialog id="diagnostics-dialog" aria-labelledby="diagnostics-title">
+  <header class="dialog-head"><h2 id="diagnostics-title">Проверка устройства</h2><button aria-label="Закрыть" class="close" type="button" data-close="diagnostics-dialog">×</button></header>
+  <div id="diagnostics-content" role="status"></div>
+  <footer class="dialog-actions"><button class="btn secondary" type="button" data-close="diagnostics-dialog">Закрыть</button></footer>
+</dialog>
+<dialog id="review-dialog">
+  <form id="review-form">
+    <header class="dialog-head"><h2>Уточнить профиль</h2><button aria-label="Закрыть" class="close" type="button" data-close="review-dialog">×</button></header>
+    <p class="description" id="review-visit"></p>
+    <div class="form-grid">
+      <label class="span">Существующий профиль<select name="profile_id"></select></label>
+      <label class="span">Имя нового профиля<input name="new_label" maxlength="96" placeholder="Оставьте пустым для анонимного профиля"></label>
+      <label class="span check" id="sample-label"><input name="use_sample" type="checkbox">Использовать признаки из текущего события</label>
+    </div>
+    <p id="review-error" class="form-error" hidden role="alert"></p>
+    <footer class="dialog-actions"><button class="btn secondary" type="button" data-close="review-dialog">Отмена</button><button class="btn primary" type="submit">Подтвердить</button></footer>
+  </form>
+</dialog>
+</body>
+</html>

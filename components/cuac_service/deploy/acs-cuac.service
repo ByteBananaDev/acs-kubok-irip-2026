@@ -1,0 +1,33 @@
+# acs-cuac-service: drop-in replacement for the legacy CUAC low-level controller.
+#
+# Installed by `acs-cuacctl install` but neither enabled nor started by it.
+# The cutover (`acs-cuacctl cutover`) starts it in read-only mode.  Whether the
+# service may move anything is decided by /etc/acs-cuac/config.json and the
+# explicit activation record - never by this unit.
+[Unit]
+Description=ACS CUAC low-level controller (legacy :8888 contract, USS master)
+After=network.target
+Documentation=file:///opt/acs-cuac/current/cuac_service/README.md
+
+[Service]
+Type=simple
+Environment=PYTHONPATH=/opt/acs-cuac/current
+Environment=PYTHONDONTWRITEBYTECODE=1
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/usr/bin/env python3 -m cuac_service run --config /etc/acs-cuac/config.json
+# On every stop the service puts the drives on the idle telegram first.
+KillSignal=SIGTERM
+TimeoutStopSec=10
+# The independent watchdog exits with status 70 when the polling loop is stuck;
+# restarting brings the service back in its safe idle state.
+Restart=always
+RestartSec=2
+# Raw recordings and the event journal are size-limited by the service itself.
+LogsDirectory=acs-cuac
+NoNewPrivileges=true
+ProtectSystem=full
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

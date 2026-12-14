@@ -1,0 +1,9 @@
+{
+  "schema": "ACS-POST-INSTALL-1",
+  "component": "vps",
+  "version": "1.8.1.66",
+  "update_code": "LASTTEST125-SECURITY-WEB",
+  "script": "install.sh",
+  "sha256": "4693e9159daaac1a24c188d32864d83076648e3895013c2ffa9dc0f33cdd7f05",
+  "timeout_sec": 120
+}

@@ -1,0 +1,20 @@
+[Unit]
+Description=ACS SDK service example
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=acs-script
+Group=acs-script
+EnvironmentFile=/etc/acs-client/acs-service.env
+ExecStart=/opt/acs-script/.venv/bin/python /opt/acs-script/vps_service.py
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadOnlyPaths=/etc/acs-client
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

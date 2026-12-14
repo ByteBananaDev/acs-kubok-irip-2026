@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<title>Python SDK · ACS</title>
+<link href="/assets/theme.css?v=1.8.1.24-lasttest83-otherpages1-b340" rel="stylesheet"/><link rel="stylesheet" href="/assets/theme-light.css?v=1.8.1.24-lasttest83-otherpages1-b340"/><script src="/assets/theme-boot.js?v=1.8.1.24-lasttest83-otherpages1-b340"></script>
+<link href="/assets/shell19.css?v=1.8.1.65-lasttest124-plutomgr1-b388" rel="stylesheet"/>
+<style>
+  .sdk-page{max-width:1240px;margin:0 auto;padding:22px 22px 64px}
+  .sdk-hero{position:relative;overflow:hidden;border:1px solid var(--border);border-radius:22px;padding:28px;background:linear-gradient(135deg,var(--bg-card),var(--blue-soft));box-shadow:0 18px 55px rgba(15,37,69,.07)}
+  .sdk-hero:after{content:"PY";position:absolute;right:24px;top:8px;font:900 104px/1 ui-monospace,monospace;color:rgba(70,130,210,.08)}
+  .eyebrow{font:900 11px/1.3 ui-monospace,monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--blue);margin-bottom:9px}
+  .sdk-hero h1{margin:0 0 10px;font-size:38px;letter-spacing:-.04em}
+  .sdk-hero p{max-width:850px;margin:0;color:var(--text-soft);font-size:14px;line-height:1.65}
+  .badges,.hero-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+  .badge{border:1px solid var(--border);background:var(--bg-card);border-radius:999px;padding:6px 10px;font-size:11px;font-weight:800}
+  .hero-actions a{display:inline-flex;align-items:center;gap:7px;text-decoration:none;border-radius:10px;padding:9px 12px;font-size:12px;font-weight:900;border:1px solid var(--border)}
+  .hero-actions .primary{background:var(--blue);color:#fff;border-color:var(--blue)}
+  .hero-actions .secondary{color:var(--text);background:var(--bg-card)}
+  .notice{margin-top:14px;padding:12px 14px;border-radius:12px;border:1px solid rgba(245,166,35,.35);background:rgba(245,166,35,.09);font-size:12px;line-height:1.55}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
+  .panel{border:1px solid var(--border);background:var(--bg-card);border-radius:16px;padding:18px}
+  .panel h2{font-size:16px;margin:0 0 8px}.panel p,.panel li{font-size:12.5px;line-height:1.65;color:var(--text-soft)}
+  pre{position:relative;background:var(--bg-soft);border:1px solid var(--border);border-radius:11px;padding:13px 14px;overflow:auto;white-space:pre;font:12px/1.55 ui-monospace,monospace;color:var(--text);margin:10px 0}
+  code{font-family:ui-monospace,monospace;color:var(--blue-deep)}
+  .copy{position:absolute;right:8px;top:8px;border:1px solid var(--border);background:var(--bg-card);border-radius:7px;padding:5px 7px;font-size:10px;cursor:pointer;color:var(--text-soft)}
+  .section-head{display:flex;align-items:end;justify-content:space-between;gap:14px;margin:26px 0 11px}
+  .section-head h2{margin:0;font-size:21px}.section-head p{margin:4px 0 0;color:var(--text-soft);font-size:12px}
+  .search{min-width:290px;border:1px solid var(--border);background:var(--bg-card);color:var(--text);border-radius:10px;padding:10px 12px}
+  .method-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  .method-card{border:1px solid var(--border);background:var(--bg-card);border-radius:14px;padding:15px}
+  .method-card h3{margin:0 0 6px;font-size:14px}.method-card p{margin:0 0 10px;color:var(--text-soft);font-size:12px;line-height:1.55}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}.chip{font:700 10px/1.2 ui-monospace,monospace;border:1px solid var(--border);border-radius:7px;padding:5px 7px;background:var(--bg-soft)}
+  .method-card.hidden{display:none}
+  .sdk-toolbar{position:sticky;top:0;z-index:7;display:flex;gap:9px;align-items:center;flex-wrap:wrap;background:var(--bg);padding:12px 0 10px}
+  .sdk-toolbar input,.sdk-toolbar select{border:1px solid var(--border);background:var(--bg-card);color:var(--text);border-radius:10px;padding:10px 11px;font-size:12px}
+  .sdk-toolbar input{flex:1;min-width:270px}.sdk-count{font-size:11px;color:var(--text-mute)}
+  .sdk-group{margin:18px 0 26px}.sdk-group-head{display:flex;justify-content:space-between;gap:12px;align-items:end;margin-bottom:8px}.sdk-group-head h3{margin:0;font-size:17px}.sdk-group-head p{margin:4px 0 0;font-size:12px;color:var(--text-soft)}
+  .sdk-command{border:1px solid var(--border);border-radius:12px;background:var(--bg-card);margin-bottom:7px;overflow:hidden}
+  .sdk-command summary{list-style:none;cursor:pointer;padding:11px 12px;display:grid;grid-template-columns:minmax(230px,1fr) auto;gap:10px;align-items:center}.sdk-command summary::-webkit-details-marker{display:none}
+  .sdk-name{font:800 12px/1.35 ui-monospace,monospace;color:var(--blue-deep)}.sdk-desc{margin-top:4px;font-size:11px;color:var(--text-soft);line-height:1.45}
+  .sdk-tags{display:flex;justify-content:flex-end;gap:5px;flex-wrap:wrap}.sdk-tag{border:1px solid var(--border);border-radius:999px;padding:4px 7px;font-size:9px;font-weight:800;white-space:nowrap}
+  .sdk-tag.physical,.sdk-tag.critical{border-color:rgba(220,70,70,.38);color:#b63030}.sdk-tag.sensitive{border-color:rgba(215,150,20,.4);color:#8a6200}.sdk-tag.helper{color:var(--blue-deep)}
+  .sdk-body{border-top:1px solid var(--border);padding:12px}.sdk-kv{display:grid;grid-template-columns:120px 1fr;gap:6px 12px;font-size:11px;margin:8px 0}.sdk-kv b{color:var(--text-mute)}
+  .sdk-endpoint{display:flex;gap:8px;align-items:flex-start;margin:5px 0}.sdk-verb{font:900 9px/1 ui-monospace,monospace;border:1px solid var(--border);border-radius:6px;padding:5px 6px;min-width:45px;text-align:center}.sdk-path{font:700 11px/1.5 ui-monospace,monospace;word-break:break-all}
+  .sdk-empty{display:none;text-align:center;color:var(--text-mute);padding:28px}
+  .table-wrap{overflow:auto;border:1px solid var(--border);border-radius:13px}
+  table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;padding:9px 11px;border-bottom:1px solid var(--border);vertical-align:top}th{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--text-mute);background:var(--bg-soft)}
+  tr:last-child td{border-bottom:0}
+  .ok{color:#1f8a4c;font-weight:800}.warn{color:#a06a00;font-weight:800}
+  .footer-note{margin-top:18px;color:var(--text-mute);font-size:11px;line-height:1.6}
+  @media(max-width:980px){.method-grid{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr}}
+  @media(max-width:700px){.method-grid{grid-template-columns:1fr}.sdk-page{padding:14px 12px 50px}.sdk-hero h1{font-size:31px}.section-head{align-items:stretch;flex-direction:column}.search{min-width:0;width:100%}}
+</style>
+</head>
+<body class="ux19" data-acs-active="sdk">
+<header class="top-bar" id="topBar" style="display:none"></header>
+<div class="shell">
+<aside class="side">
+  <div class="brand-row"><a class="brand" href="/dashboard"><span class="brand-mark"><img alt="" src="/assets/mirea-logo.svg"/></span><span><b>ACS</b><small>GROUND STATION</small></span></a></div>
+  <nav aria-label="Основная навигация" class="side-nav" id="acsShellNav"></nav>
+  <div class="side-foot"><div class="user-card"><span class="user-avatar" id="shellUserAvatar">?</span><span class="user-meta"><span class="user-name" id="shellUserName">—</span><br/><span class="user-role" id="shellUserRole">—</span></span></div><div class="side-actions"><button class="side-action" id="shellLogout">Выйти</button></div></div>
+</aside>
+<main class="shell-main">
+<div class="page-head"><div><div class="crumb">РАЗРАБОТЧИКАМ / PYTHON SDK</div><h1>Python SDK</h1><div class="page-subtitle">Актуальный клиент ACS: 301 публичная команда с пояснением, сигнатурой, API-маршрутом, правами и риском.</div></div><div class="head-badges"></div></div>
+<div class="page-content sdk-page">
+
+<section class="sdk-hero">
+  <div class="eyebrow">ACS Python SDK · 0.9.0.13</div>
+  <h1>Единый клиент для актуального ACS</h1>
+  <p>SDK синхронизирован с текущим пользовательским и сервисным API ACS: <b>298 из 298 операций имеют именованный Python-метод</b>. Ниже теперь есть отдельное пояснение для <b>каждой из 301 публичной команды SDK</b>: что делает метод, его сигнатура, HTTP-маршрут, способ авторизации, требуемое право и уровень риска.</p>
+  <div class="badges">
+    <span class="badge">Python 3.11+</span><span class="badge">298/298 API</span><span class="badge">стандартная HTTP-библиотека</span><span class="badge">2FA</span><span class="badge">API-ключ</span><span class="badge">from_env()</span><span class="badge">бинарный ввод/вывод</span><span class="badge">Управление V2</span><span class="badge">асинхронный интерфейс</span><span class="badge">с учётом RBAC</span>
+  </div>
+  <div class="hero-actions">
+    <a class="primary" href="/sdk/releases/acs_sdk-0.9.0.13-py3-none-any.whl">Скачать wheel</a>
+    <a class="secondary" href="/sdk/releases/ACS_Python_SDK_0.9.0.13_SOURCE.zip">Исходники SDK</a>
+    <a class="secondary" href="/api-docs">HTTP API</a>
+    <a class="secondary" href="/docs">Документация</a>
+  </div>
+  <div class="notice"><b>Важно:</b> SDK не отключает safety lock и не обходит права. Команды движения, PTZ, Wi‑Fi, VM и администрирования проходят те же RBAC, права управления, межблокировки и аварийные ограничения, что и веб-интерфейс.</div>
+</section>
+
+<div class="grid2">
+<section class="panel">
+  <h2>Установка с ACS-сервера</h2>
+  <p>VPS и резервный веб HUB публикуют совместимый wheel. Для автоматизации не требуется браузерная сессия.</p>
+  <pre><button class="copy" type="button">копировать</button>python3 -m venv .venv
+source .venv/bin/activate
+python3 -m pip install \
+  "https://radio.rtymirea.ru/sdk/releases/latest.whl"
+
+python -c "from acs_sdk import __version__; print(__version__)"</pre>
+  <p>Манифест с точным именем, размером и SHA256: <a href="/sdk/releases/latest.json"><code>/sdk/releases/latest.json</code></a>.</p>
+  <p>Импорт: <code>from acs_sdk import ACSClient</code>. Старый <code>from acs_client import ACSClient</code> оставлен для совместимости.</p>
+</section>
+
+<section class="panel">
+  <h2>Вход + обязательная 2FA</h2>
+  <pre><button class="copy" type="button">копировать</button>from acs_sdk import ACS2FARequired, ACSClient
+
+acs = ACSClient("https://radio.rtymirea.ru")
+try:
+    acs.login("operator1", "strong-password")
+except ACS2FARequired as e:
+    code = input(f"Код {e.email_hint}: ")
+    acs.verify_2fa(e.challenge_id, code)
+
+print(acs.me())</pre>
+  <p>Обычные аккаунты всегда проходят e-mail 2FA. Единственное временное исключение — первоначальный bootstrap до смены пароля и привязки e-mail.</p>
+</section>
+</div>
+
+<div class="grid2">
+<section class="panel">
+  <h2>VPS / systemd / cron</h2>
+  <p>Для сервисов используйте API-ключ, а не пароль пользователя. Ключ можно хранить в root-only файле.</p>
+  <pre><button class="copy" type="button">копировать</button>export ACS_BASE="https://radio.rtymirea.ru"
+export ACS_API_KEY_FILE="/etc/acs-client/api.key"
+
+from acs_sdk import ACSClient
+acs = ACSClient.from_env(require_api_key=True)
+
+print(acs.status())
+print(acs.sdr_storage_status())</pre>
+  <p><code>from_env()</code> понимает <code>ACS_BASE</code>, <code>ACS_API_KEY</code>, <code>ACS_API_KEY_FILE</code>, <code>ACS_TIMEOUT</code>, <code>ACS_VERIFY_TLS</code>.</p>
+</section>
+
+<section class="panel">
+  <h2>Управление V2 / физические посты</h2>
+  <p><b>post1 = антенна 3,5 м, ремонт.</b> <b>post2 = антенна 2,4 м, рабочая.</b></p>
+  <pre><button class="copy" type="button">копировать</button>print(acs.control_posts())
+print(acs.control_state(post_id="post2"))
+
+acs.control_take(post_id="post2")
+try:
+    acs.control_move_degrees(
+        post_id="post2",
+        az=120, el=35,
+        speed_percent=20,
+    )
+finally:
+    acs.control_stop_all(post_id="post2")
+    acs.control_release(post_id="post2")</pre>
+  <p>Доступны также <code>control_relative()</code>, <code>control_timed()</code>, <code>control_manual()</code>, <code>control_stop_axis()</code>, <code>control_tuning()</code>.</p>
+</section>
+</div>
+
+<div class="section-head">
+  <div><h2>Покрытие SDK</h2><p>Поиск фильтрует разделы и имена методов.</p></div>
+  <input class="search" id="methodSearch" placeholder="Например: wifi, ptz, move, vm, mission"/>
+</div>
+
+<div class="method-grid" id="methodGrid">
+  <article class="method-card" data-search="system health ready status ha permissions hub sessions">
+    <h3>Система и HA</h3><p>Состояние VPS, readiness, расширенный health, HA/reconcile и каталог прав.</p>
+    <div class="chips"><span class="chip">health()</span><span class="chip">ready()</span><span class="chip">status()</span><span class="chip">full_health()</span><span class="chip">ha_status()</span><span class="chip">permissions_catalog()</span></div>
+  </article>
+  <article class="method-card" data-search="control v2 post1 post2 antenna физическая операция take move manual stop tuning">
+    <h3>Управление V2</h3><p>Физические посты станции, ownership, двухосевое движение, deadman/manual и tuning.</p>
+    <div class="chips"><span class="chip">control_posts()</span><span class="chip">control_state()</span><span class="chip">control_take()</span><span class="chip">control_move_degrees()</span><span class="chip">control_manual()</span><span class="chip">control_stop_all()</span></div>
+  </article>
+  <article class="method-card" data-search="antenna control move relative park home stop emergency jog motion queue">
+    <h3>API антенны</h3><p>Высокоуровневая очередь, право управления, абсолютное/относительное движение и безопасная остановка.</p>
+    <div class="chips"><span class="chip">antenna_state()</span><span class="chip">take_control()</span><span class="chip">move()</span><span class="chip">move_relative()</span><span class="chip">jog()</span><span class="chip">stop()</span><span class="chip">park()</span></div>
+  </article>
+  <article class="method-card" data-search="tracking scanning sun moon preview scan sessions">
+    <h3>Слежение и сканирование</h3><p>Preview, запуск/остановка сессий и просмотр текущего выполнения.</p>
+    <div class="chips"><span class="chip">tracking_preview()</span><span class="chip">start_tracking()</span><span class="chip">scanning_preview()</span><span class="chip">start_scanning()</span></div>
+  </article>
+  <article class="method-card" data-search="missions mission preflight plan report clone replay timeline templates">
+    <h3>Миссии</h3><p>Полный Работа с миссиями: preflight, plan, start, links, notes, report, clone и replay.</p>
+    <div class="chips"><span class="chip">missions()</span><span class="chip">mission_preflight()</span><span class="chip">plan_mission()</span><span class="chip">mission_report()</span><span class="chip">clone_mission()</span></div>
+  </article>
+  <article class="method-card" data-search="schedule bookings reservation booking">
+    <h3>Расписание и бронирование</h3><p>Задачи scheduler и эксклюзивные окна управления антенной.</p>
+    <div class="chips"><span class="chip">schedule_list()</span><span class="chip">schedule_create()</span><span class="chip">bookings()</span><span class="chip">create_booking()</span></div>
+  </article>
+  <article class="method-card" data-search="camera cameras nvr ptz stream long exposure stars">
+    <h3>Камеры и NVR/PTZ</h3><p>Реестр камер, NVR-метаданные, stream URL, PTZ и long-exposure capture.</p>
+    <div class="chips"><span class="chip">cameras()</span><span class="chip">nvr()</span><span class="chip">nvr_ptz()</span><span class="chip">long_exposure_capture()</span></div>
+  </article>
+  <article class="method-card" data-search="sdr iq recording tune profile diagnostics storage">
+    <h3>SDR / IQ приёмник</h3><p>Capabilities, tuning, профили, диагностика, запись и состояние хранилища.</p>
+    <div class="chips"><span class="chip">sdr_capabilities()</span><span class="chip">sdr_tune()</span><span class="chip">sdr_record_start()</span><span class="chip">sdr_recordings()</span></div>
+  </article>
+  <article class="method-card" data-search="datasets data projects streams registry">
+    <h3>Данные</h3><p>Dataset registry, проекты и потоки данных.</p>
+    <div class="chips"><span class="chip">datasets()</span><span class="chip">dataset()</span><span class="chip">data_projects()</span><span class="chip">data_streams()</span></div>
+  </article>
+  <article class="method-card" data-search="scripts research processor jobs resources compute">
+    <h3>Скрипты и Research</h3><p>Запуск пользовательских скриптов и Research processor jobs.</p>
+    <div class="chips"><span class="chip">scripts()</span><span class="chip">run_script()</span><span class="chip">research_readiness()</span><span class="chip">research_run()</span></div>
+  </article>
+  <article class="method-card" data-search="wifi gateway sso sessions access codes devices block">
+    <h3>Wi‑Fi шлюз</h3><p>Overview, SSO, сетевые сессии, устройства, политики и временные коды.</p>
+    <div class="chips"><span class="chip">wifi_overview()</span><span class="chip">wifi_sessions()</span><span class="chip">wifi_device_block()</span><span class="chip">create_wifi_access_code()</span></div>
+  </article>
+  <article class="method-card" data-search="nodes vm virtual machine requests storage">
+    <h3>HUB nodes и VM</h3><p>Узлы, capacity, VM, заявки и действия с виртуальными машинами.</p>
+    <div class="chips"><span class="chip">nodes()</span><span class="chip">node_vms()</span><span class="chip">create_vm()</span><span class="chip">vm_action()</span><span class="chip">vm_requests()</span></div>
+  </article>
+  <article class="method-card" data-search="users api keys mail smtp backups admin">
+    <h3>Администрирование</h3><p>Пользователи, устройства, API-ключs, SMTP и резервные копии.</p>
+    <div class="chips"><span class="chip">users()</span><span class="chip">registered_devices()</span><span class="chip">api_keys()</span><span class="chip">mail_settings()</span><span class="chip">backups()</span></div>
+  </article>
+</div>
+
+<div class="section-head">
+  <div><h2>Все команды SDK</h2><p>Полный справочник 301 публичного метода. Пояснения и метаданные безопасности берутся из того же каталога, что и HTTP API.</p></div>
+</div>
+<div class="sdk-toolbar">
+  <input id="sdkDetailSearch" placeholder="Поиск: control_move, Wi‑Fi, набор данных, VM, маршрут, разрешение..."/>
+  <select id="sdkDetailCategory"><option value="">Все разделы</option></select>
+  <select id="sdkDetailRisk"><option value="">Любой риск</option><option value="normal">обычный</option><option value="sensitive">чувствительный</option><option value="physical">физическая операция</option><option value="critical">критический</option><option value="helper">вспомогательный метод SDK</option></select>
+  <span class="sdk-count" id="sdkDetailCount">загрузка…</span>
+</div>
+<div id="sdkDetailCatalog"></div>
+<div class="sdk-empty" id="sdkDetailEmpty">Команды не найдены.</div>
+
+<div class="section-head"><div><h2>Рабочие сценарии</h2><p>Примеры используют реальные методы SDK 0.9.0.13.</p></div></div>
+<div class="grid2">
+<section class="panel">
+  <h2>Оператор: состояние станции</h2>
+  <pre><button class="copy" type="button">копировать</button>print(acs.antenna_state("hub-01"))
+print(acs.tracking_preview("sun"))
+print(acs.scanning_preview(
+    center_az=180, center_el=35,
+    width=10, height=6, step=2
+))
+print(acs.schedule_list(limit=10))
+print(acs.cameras())
+print(acs.sdr_capabilities("hub-01"))</pre>
+  <p><a href="/code/python_sdk_operator_full.py">Открыть полный сценарий оператора</a></p>
+</section>
+
+<section class="panel">
+  <h2>Управление антенной</h2>
+  <pre><button class="copy" type="button">копировать</button>acs.take_control("hub-01")
+try:
+    acs.move(
+        az=120, el=35,
+        device_id="hub-01",
+        mode="queued"
+    )
+finally:
+    acs.stop("hub-01")
+    acs.release_control("hub-01")</pre>
+  <p>Сервер отклонит команду при занятом праве управления, критической тревоге, активной межблокировке, недопустимой точке или недостаточных правах.</p>
+</section>
+
+<section class="panel">
+  <h2>PTZ через NVR</h2>
+  <pre><button class="copy" type="button">копировать</button>print(acs.nvr("hub-01"))
+
+# Только для PTZ-совместимого канала:
+acs.nvr_ptz(
+    6, "left",
+    speed=50,
+    timeout_ms=3000,
+    device_id="hub-01"
+)
+acs.nvr_ptz(6, "stop", device_id="hub-01")</pre>
+  <p>Наличие метода не означает, что конкретный NVR/канал физически поддерживает удалённый PTZ. Результат всегда проверяется по ответу ACS/NVR.</p>
+</section>
+
+<section class="panel">
+  <h2>Wi-Fi и VM</h2>
+  <pre><button class="copy" type="button">копировать</button>print(acs.wifi_overview())
+print(acs.wifi_sessions(active=1, limit=50))
+
+for node in acs.nodes().get("nodes", []):
+    print(node.get("id"), node.get("runtime", {}).get("vm_capacity"))
+
+print(acs.vm_requests())</pre>
+  <p><a href="/code/python_sdk_admin_full.py">Открыть полный сценарий администратора</a></p>
+</section>
+</div>
+
+<div class="section-head"><div><h2>Авторизация и безопасность</h2></div></div>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Механизм</th><th>SDK</th><th>Поведение</th></tr></thead>
+<tbody>
+<tr><td>Cookie session</td><td class="ok">Поддерживается</td><td><code>login()</code> + <code>verify_2fa()</code>; cookie хранится только в объекте клиента.</td></tr>
+<tr><td>E-mail 2FA</td><td class="ok">Для всех обычных аккаунтов</td><td><code>login()</code> поднимает <code>ACS2FARequired</code>. Код передаётся только в <code>verify_2fa()</code>.</td></tr>
+<tr><td>Bearer API-ключ</td><td class="ok">Поддерживается</td><td><code>ACSClient(base, api_key="...")</code>. Сервер применяет scopes, device allowlist и rate limit.</td></tr>
+<tr><td>Idempotency</td><td class="ok">Автоматически</td><td>Записывающие методы SDK ставят <code>Idempotency-Key</code> и <code>X-Request-ID</code>.</td></tr>
+<tr><td>Обход ограничений безопасности</td><td class="warn">Не поддерживается</td><td>SDK не снимает межблокировки и режим только чтения и не предоставляет прямую запись регистров PUN-9.</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="section-head"><div><h2>Полное покрытие и raw()</h2><p>Для всех операций каталога есть именованные методы; raw() остаётся только для будущих или экспериментальных маршрутов.</p></div></div>
+<div class="grid2">
+<section class="panel">
+<h2>AsyncACSClient</h2>
+<pre><button class="copy" type="button">копировать</button>import asyncio
+from acs_sdk import AsyncACSClient
+
+async def main():
+    acs = AsyncACSClient("https://radio.rtymirea.ru")
+    print(await acs.health())
+
+asyncio.run(main())</pre>
+<p>асинхронный интерфейс автоматически зеркалирует публичные методы синхронного клиента через worker thread.</p>
+</section>
+<section class="panel">
+<h2>Новый маршрут до обновления SDK</h2>
+<pre><button class="copy" type="button">копировать</button>data = acs.raw(
+    "GET",
+    "/api/v1/some-new-endpoint"
+)</pre>
+<p><code>raw()</code> разрешает только <code>/api/...</code>. Для внутренних маршрутов машинной аутентификации используйте штатные агенты ACS, а не пользовательский SDK.</p>
+</section>
+</div>
+
+<p class="footer-note">DEVRU1 B174 · Python SDK 0.9.0.13 · Каждая публичная команда SDK имеет отдельное пояснение и привязку к HTTP API. Серверная проверка RBAC, scopes и safety остаётся обязательной.</p>
+
+</div>
+</main>
+</div>
+<script src="/assets/common.js?v=1.8.1.24-lasttest83-otherpages1-b340"></script>
+<script src="/assets/shell19.js?v=1.8.1.83-lasttest142-fans1-b406"></script>
+<script>
+(async()=>{try{await ACS.loadCurrentUser();ACSShell19.render({active:'sdk'});ACS.renderTopBar();}catch(_){}})();
+document.querySelectorAll('pre .copy').forEach(btn=>{
+  btn.addEventListener('click', async ()=>{
+    const pre=btn.closest('pre'); const clone=pre.cloneNode(true); clone.querySelector('.copy')?.remove();
+    try{await navigator.clipboard.writeText(clone.textContent.trim());btn.textContent='готово';setTimeout(()=>btn.textContent='копировать',1200);}catch(_){}
+  });
+});
+const search=document.getElementById('methodSearch');
+search.addEventListener('input',()=>{
+  const q=search.value.trim().toLowerCase();
+  document.querySelectorAll('#methodGrid .method-card').forEach(card=>{
+    const hay=(card.dataset.search+' '+card.textContent).toLowerCase();
+    card.classList.toggle('hidden',!!q&&!hay.includes(q));
+  });
+});
+
+const sdkEsc=s=>String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const sdkAuthRu={public:'публичный',session_only:'только пользовательская сессия',session_or_api_key:'сессия или API-ключ'};
+const sdkRiskRu={normal:'обычный',sensitive:'чувствительный',physical:'физическая операция',critical:'критический',helper:'вспомогательный метод SDK'};
+const sdkPermissionRu=p=>p||'RBAC текущего пользователя или владельца API-ключа';
+const sdkQ=document.getElementById('sdkDetailSearch');
+const sdkCat=document.getElementById('sdkDetailCategory');
+const sdkRisk=document.getElementById('sdkDetailRisk');
+const sdkRoot=document.getElementById('sdkDetailCatalog');
+const sdkCount=document.getElementById('sdkDetailCount');
+const sdkEmpty=document.getElementById('sdkDetailEmpty');
+let sdkCatalog=null;
+
+function sdkRiskFor(method){
+  if(method.kind==='sdk_helper') return 'helper';
+  const levels=(method.endpoints||[]).map(e=>e.danger||'normal');
+  if(levels.includes('critical')) return 'critical';
+  if(levels.includes('physical')) return 'physical';
+  if(levels.includes('sensitive')) return 'sensitive';
+  return 'normal';
+}
+function renderSdkCatalog(){
+  if(!sdkCatalog)return;
+  const needle=sdkQ.value.trim().toLowerCase(), cv=sdkCat.value, rv=sdkRisk.value;
+  const grouped=new Map();
+  for(const m of sdkCatalog.methods){
+    const risk=sdkRiskFor(m);
+    const hay=[m.name,m.signature,m.description,m.category_title,m.usage,...(m.endpoints||[]).flatMap(e=>[e.method,e.path,e.summary,e.permission,e.auth])].filter(Boolean).join(' ').toLowerCase();
+    if(needle&&!hay.includes(needle))continue;
+    if(cv&&m.category!==cv)continue;
+    if(rv&&risk!==rv)continue;
+    if(!grouped.has(m.category))grouped.set(m.category,[]);
+    grouped.get(m.category).push({...m,_risk:risk});
+  }
+  let html='',shown=0;
+  const catMeta=new Map((sdkCatalog.categories||[]).map(x=>[x.id,x]));
+  for(const [catId,rows] of grouped){
+    const meta=catMeta.get(catId)||{title:rows[0]?.category_title||catId,description:''};
+    html+='<section class="sdk-group"><div class="sdk-group-head"><div><h3>'+sdkEsc(meta.title)+'</h3><p>'+sdkEsc(meta.description||'')+'</p></div><span class="sdk-count">'+rows.length+' команд</span></div>';
+    for(const m of rows){
+      shown++;
+      const tags=[
+        '<span class="sdk-tag '+sdkEsc(m._risk)+'">'+sdkEsc(sdkRiskRu[m._risk]||m._risk)+'</span>',
+        m.kind==='sdk_helper'?'<span class="sdk-tag helper">вспомогательный метод SDK</span>':'',
+        (m.endpoints||[]).some(e=>e.step_up)?'<span class="sdk-tag critical">повторное подтверждение</span>':''
+      ].join('');
+      html+='<details class="sdk-command"><summary><div><div class="sdk-name">acs.'+sdkEsc(m.signature)+'</div><div class="sdk-desc">'+sdkEsc(m.description)+'</div></div><div class="sdk-tags">'+tags+'</div></summary><div class="sdk-body">';
+      html+='<div class="sdk-kv"><b>Команда</b><span><code>'+sdkEsc(m.usage)+'</code></span><b>Что делает</b><span>'+sdkEsc(m.description)+'</span></div>';
+      if((m.endpoints||[]).length){
+        html+='<div class="sdk-kv"><b>HTTP API</b><div>';
+        for(const ep of m.endpoints){
+          html+='<div class="sdk-endpoint"><span class="sdk-verb">'+sdkEsc(ep.method)+'</span><span><span class="sdk-path">'+sdkEsc(ep.path)+'</span><br/><small>'+sdkEsc(ep.summary||'')+'</small></span></div>';
+        }
+        html+='</div><b>Авторизация</b><span>'+sdkEsc([...new Set(m.endpoints.map(e=>sdkAuthRu[e.auth]||e.auth))].join(', '))+'</span><b>Разрешение</b><span>'+sdkEsc([...new Set(m.endpoints.map(e=>sdkPermissionRu(e.permission)))].join(', '))+'</span></div>';
+      }else{
+        html+='<div class="sdk-kv"><b>HTTP API</b><span>вспомогательный метод SDK — прямого отдельного endpoint нет.</span></div>';
+      }
+      html+='<pre> '+sdkEsc(m.usage)+'</pre>';
+      html+='</div></details>';
+    }
+    html+='</section>';
+  }
+  sdkRoot.innerHTML=html;
+  sdkCount.textContent=shown+' команд';
+  sdkEmpty.style.display=shown?'none':'block';
+}
+async function bootSdkCatalog(){
+  const r=await fetch('/sdk-catalog.json',{credentials:'same-origin',cache:'no-store'});
+  if(!r.ok)throw new Error('sdk-catalog '+r.status);
+  sdkCatalog=await r.json();
+  const seen=new Set();
+  for(const m of sdkCatalog.methods){
+    if(seen.has(m.category))continue;seen.add(m.category);
+    const meta=(sdkCatalog.categories||[]).find(x=>x.id===m.category);
+    const o=document.createElement('option');o.value=m.category;o.textContent=meta?.title||m.category;sdkCat.appendChild(o);
+  }
+  renderSdkCatalog();
+}
+[sdkQ,sdkCat,sdkRisk].forEach(x=>x.addEventListener(x===sdkQ?'input':'change',renderSdkCatalog));
+bootSdkCatalog().catch(e=>{sdkCount.textContent='ошибка';sdkRoot.innerHTML='<div class="notice">Не удалось загрузить каталог SDK: '+sdkEsc(e.message)+'</div>';});
+</script>
+</body>
+</html>

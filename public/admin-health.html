@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Состояние системы — ACS</title>
+<link href="/assets/theme.css" rel="stylesheet"/><link rel="stylesheet" href="/assets/theme-light.css?v=1.8.1.24-lasttest83-otherpages1-b340"/><script src="/assets/theme-boot.js?v=1.8.1.24-lasttest83-otherpages1-b340"></script><link href="/assets/shell19.css?v=1.8.1.65-lasttest124-plutomgr1-b388" rel="stylesheet"/>
+<style>
+.health-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.health-card{border:1px solid var(--border);background:var(--surface-2);border-radius:10px;padding:16px;min-width:0}
+.health-card h2{font-size:18px;margin:0 0 12px}.health-card pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}
+.health-actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.health-card a{color:inherit}
+.hardware-panel{border:1px solid var(--border);background:var(--surface-2);border-radius:12px;padding:16px;margin:0 0 16px;min-width:0}
+.hardware-panel h2{font-size:20px;margin:0}.hardware-sub{color:var(--text-mute);font-size:12px;margin-top:4px}
+.hw-nodes{display:grid;gap:14px;margin-top:14px}
+.hw-node{border:1px solid var(--border);border-radius:10px;background:var(--surface-1);overflow:hidden}
+.hw-node-head{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--border);flex-wrap:wrap}
+.hw-node-title{font-weight:800}.hw-node-meta{font-size:12px;color:var(--text-mute)}
+.hw-summary{display:flex;gap:8px;flex-wrap:wrap}.hw-pill{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--border);border-radius:999px;padding:4px 9px;font-size:11px;font-weight:800}
+.hw-pill.ok{border-color:rgba(46,160,67,.45);color:var(--green)}.hw-pill.warn{border-color:rgba(210,153,34,.55);color:var(--amber)}.hw-pill.bad{border-color:rgba(248,81,73,.55);color:var(--red)}
+.hw-body{padding:12px 14px;display:grid;gap:14px}
+.hw-section h3{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--text-mute);margin:0 0 8px}
+.hw-table-wrap{overflow-x:auto}.hw-table{width:100%;border-collapse:collapse;font-size:12px}.hw-table th,.hw-table td{padding:8px 9px;border-bottom:1px solid var(--border);text-align:left;white-space:nowrap}.hw-table th{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--text-mute)}
+.hw-mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}.hw-empty{font-size:12px;color:var(--text-mute);padding:8px 0}
+@media(max-width:720px){.hardware-panel{padding:12px}.hw-node-head,.hw-body{padding:10px}.hw-table{font-size:11px}}
+</style>
+</head>
+<body class="ux19" data-acs-active="health">
+<header class="top-bar" id="topBar" style="display:none"></header>
+<div class="shell"><aside class="side"><div class="brand-row"><a class="brand" href="/dashboard"><span class="brand-mark"><img alt="" src="/assets/mirea-logo.svg"/></span><span><b>ACS</b><small>GROUND STATION</small></span></a></div><nav aria-label="Основная навигация" class="side-nav" id="acsShellNav"></nav><div class="side-foot"><div class="user-card"><span class="user-avatar" id="shellUserAvatar">?</span><span class="user-meta"><span class="user-name" id="shellUserName">—</span><br/><span class="user-role" id="shellUserRole">—</span></span></div><div class="side-actions"><button class="side-action" id="shellLogout">Выйти</button></div></div></aside>
+<main class="shell-main"><div class="page-head"><div><div class="crumb">СИСТЕМА / АДМИНИСТРИРОВАНИЕ</div><h1>Состояние системы</h1><div class="page-subtitle">Серверы, версии, оборудование и диагностика ACS.</div></div></div><div class="page-content">
+<div class="health-actions"><button class="btn secondary" id="refreshHealth">Обновить</button><button class="btn" id="checkUpdates">Проверить GitHub</button><button class="btn secondary" id="createBackup">Создать снимок БД</button></div>
+<section class="hardware-panel" aria-labelledby="serversTitle">
+  <h2 id="serversTitle">Серверы ACS</h2>
+  <p class="hardware-sub" id="serversSummary" role="status">Загрузка…</p>
+  <div id="serverStatus" class="hw-nodes"></div>
+</section>
+<p id="healthMessage" role="status"></p>
+<section class="hardware-panel">
+  <div><h2>Версии компонентов</h2><div class="hardware-sub">Фактическая версия каждого узла и сравнение с текущей suite-версией ACS.</div></div>
+  <div id="componentVersions" class="hw-nodes"><div class="hw-empty">Загрузка…</div></div>
+</section>
+<section class="hardware-panel">
+  <div><h2>Оборудование и диски</h2><div class="hardware-sub">Физические накопители, RAID/JBOD, SMART, файловые системы и ресурсы всех узлов ACS.</div></div>
+  <div class="hw-nodes" id="hardwareNodes"><div class="hw-empty">Загрузка…</div></div>
+</section>
+<div class="health-grid">
+<section class="health-card"><h2>Health</h2><pre id="healthSummary">Загрузка…</pre></section>
+<section class="health-card"><h2>Database</h2><pre id="healthDatabase">Загрузка…</pre><a href="/backups">Все резервные копии</a></section>
+<section class="health-card"><h2>Updates</h2><pre id="healthUpdates">Загрузка…</pre></section>
+<section class="health-card"><h2>Audit</h2><pre id="healthAudit">Загрузка…</pre><a href="/logs">Полный журнал</a></section>
+</div></div></main></div>
+<script src="/assets/common.js"></script><script src="/assets/shell19.js?v=1.8.1.83-lasttest142-fans1-b406"></script><script src="/assets/admin-health.js"></script>
+</body></html>

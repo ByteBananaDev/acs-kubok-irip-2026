@@ -1,0 +1,13 @@
+{
+  "node_id": "worker-vps-01",
+  "vps_url": "https://radio.rtymirea.ru",
+  "node_token": "REPLACE_ME",
+  "update_channel": "stable",
+  "auto_update_enabled": true,
+  "docker_binary": "/usr/bin/docker",
+  "work_root": "/data/acs-worker/work",
+  "cache_root": "/data/acs-worker/cache",
+  "dataset_mode": "vps-local",
+  "update_check_seconds": 300,
+  "status_file": "/run/acs-worker/status.json"
+}

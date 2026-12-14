@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+
+<html lang="ru">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<title>Расписание · ACS</title>
+<link href="/assets/theme.css?v=1.8.1.24-lasttest83-otherpages1-b340" rel="stylesheet"/><link rel="stylesheet" href="/assets/theme-light.css?v=1.8.1.24-lasttest83-otherpages1-b340"/><script src="/assets/theme-boot.js?v=1.8.1.24-lasttest83-otherpages1-b340"></script>
+<link href="/assets/shell19.css?v=1.8.1.65-lasttest124-plutomgr1-b388" rel="stylesheet"/>
+<style>
+  .toolbar { display: flex; gap: 10px; align-items: center; margin-bottom: 16px; flex-wrap: wrap; }
+  .toolbar .spacer { flex: 1; }
+  .task-row { display: grid; grid-template-columns: 150px 110px 1fr 110px 100px; gap: 12px; align-items: center; padding: 10px 14px; border-bottom: 1px solid var(--border); }
+  .task-row.head { font-size: 11px; color: var(--text-mute); text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700; border-bottom: 2px solid var(--border); background: var(--bg-soft); }
+  .task-row .tt { font-family: ui-monospace, monospace; font-size: 12px; }
+  @media (max-width: 900px) { .task-row { grid-template-columns: 1fr 1fr; } .task-row.head { display: none; } }
+  .modal-bg { position: fixed; inset: 0; background: rgba(15,37,69,.5); backdrop-filter: blur(4px); z-index: 100; display: none; align-items: flex-start; justify-content: center; padding: 40px 16px; overflow-y: auto; }
+  [data-theme="dark"] .modal-bg { background: rgba(0,0,0,.6); }
+  .modal-bg.show { display: flex; }
+  .modal { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; max-width: 560px; width: 100%; padding: 24px 28px; position: relative; }
+  .modal h2 { font-size: 20px; font-weight: 800; margin-bottom: 14px; }
+  .modal-close { position: absolute; top: 14px; right: 14px; width: 30px; height: 30px; background: none; border: none; cursor: pointer; color: var(--text-mute); font-size: 20px; border-radius: 6px; }
+  .modal-close:hover { background: var(--bg-hover); }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .tparams { display: none; }
+  .tparams.active { display: block; }
+</style>
+</head>
+<body class="ux19" data-acs-active="schedule">
+<header class="top-bar" id="topBar" style="display:none"></header><div class="shell">
+<aside class="side"><a class="brand" href="/dashboard"><span class="brand-mark"><img alt="" src="/assets/mirea-logo.svg"/></span><span><b>ACS</b><small>GROUND STATION</small></span></a><nav aria-label="Основная навигация" class="side-nav" id="acsShellNav"></nav><div class="side-foot"><div class="user-card"><span class="user-avatar" id="shellUserAvatar">?</span><span class="user-meta"><span class="user-name" id="shellUserName">—</span><br/><span class="user-role" id="shellUserRole">—</span></span></div><div class="side-actions"><button class="side-action" id="shellLogout">Выйти</button></div></div></aside>
+<main class="shell-main" id="main">
+<div class="page-head"><div><div class="crumb">ОПЕРАТОР / РАСПИСАНИЕ</div><h1>Расписание</h1><div class="page-subtitle">Планирование и контроль задач наблюдений</div></div></div>
+<div id="msg"></div>
+<div class="toolbar">
+<button class="btn" id="btnAdd">+ Запланировать задачу</button>
+<div class="spacer"></div>
+<span class="mono" id="counter" style="color:var(--text-mute);font-size:12px;"></span>
+</div>
+<div class="card" style="padding:0;">
+<div class="task-row head"><div>Время</div><div>Тип</div><div>Параметры</div><div>Статус</div><div></div></div>
+<div id="taskList"></div>
+</div>
+</main>
+</div>
+<div class="modal-bg" id="createBg">
+<div class="modal">
+<button class="modal-close" data-close="">×</button>
+<h2>Новая задача</h2>
+<div id="createErr"></div>
+<form id="createForm">
+<div class="form-row"><label>Название</label><input id="cName" placeholder="Утреннее наблюдение Солнца"/></div>
+<div class="form-row"><label>Тип</label>
+<select id="cType">
+<option value="tracking">Трекинг</option>
+<option value="scanning">Сканирование</option>
+<option value="park">Парковка</option>
+<option value="goto_zero">В ноль</option>
+<option value="sdr_record">Запись SDR</option>
+</select>
+</div>
+<div class="form-grid">
+<div class="form-row"><label>Дата и время старта</label><input id="cStart" type="datetime-local"/></div>
+<div class="form-row"><label>Длительность, сек</label><input id="cDuration" min="0" type="number" value="3600"/></div>
+</div>
+<div class="tparams active" data-for="tracking">
+<div class="form-row"><label>Цель</label><select id="pTarget"><option value="sun">Солнце</option><option value="moon">Луна</option></select></div>
+</div>
+<div class="tparams" data-for="scanning">
+<div class="form-grid">
+<div class="form-row"><label>Центр AZ</label><input id="pCAz" type="number" value="180"/></div>
+<div class="form-row"><label>Центр EL</label><input id="pCEl" type="number" value="45"/></div>
+<div class="form-row"><label>Ширина °</label><input id="pW" type="number" value="10"/></div>
+<div class="form-row"><label>Высота °</label><input id="pH" type="number" value="10"/></div>
+<div class="form-row"><label>Шаг °</label><input id="pStep" type="number" value="2"/></div>
+<div class="form-row"><label>Dwell сек</label><input id="pDwell" type="number" value="5"/></div>
+</div>
+</div>
+<div class="tparams" data-for="sdr_record">
+<div class="form-row"><label>Метка</label><input id="pLabel" placeholder="H21cm"/></div>
+</div>
+<div style="display:flex;gap:10px;margin-top:18px;">
+<button class="btn" type="submit">Запланировать</button>
+<button class="btn secondary" data-close="" type="button">Отмена</button>
+</div>
+</form>
+</div>
+</div>
+<script src="/assets/common.js?v=1.8.1.24-lasttest83-otherpages1-b340"></script>
+<script src="/assets/shell19.js?v=1.8.1.83-lasttest142-fans1-b406"></script>
+<script>
+  const $ = (s) => document.querySelector(s);
+  const ERR = { no_hub_available:'Нет активного hub', task_type_invalid:'Неизвестный тип', start_at_in_past:'Время старта в прошлом', target_must_be_active_hub:'Hub не активен', not_cancellable:'Нельзя отменить', not_found:'Не найдено' };
+  const errText = (e) => ERR[e?.body?.error] || e?.body?.error || e.message || 'Ошибка';
+  const fmtTs = (ts) => ts ? new Date(ts*1000).toLocaleString('ru-RU',{dateStyle:'short',timeStyle:'short'}) : '—';
+  const msg = (t,c,h) => { $('#'+(h||'msg')).innerHTML = t ? '<div class="msg '+c+'">'+t+'</div>' : ''; };
+  const canWrite = () => ACS.hasPermission('scheduling.write');
+
+  (async () => {
+    const u = await ACS.loadCurrentUser(); if (!u) return;
+    if (!ACS.hasPermission('scheduling.read')) {
+      document.querySelector('main').innerHTML='<div class="msg err">Нет права <code>scheduling.read</code>.</div>'; ACSShell19.render({ active: 'schedule' }); return;
+    }
+    ACSShell19.render({ active: 'schedule' });
+    if (!canWrite()) $('#btnAdd').style.display='none';
+    bindModal();
+    await refresh();
+    setInterval(refresh, 5000);
+  })();
+
+  const STATUS_COLOR = { planned:'var(--blue)', running:'var(--amber)', done:'var(--green)', cancelled:'var(--text-mute)', failed:'var(--red)', missed:'var(--red)' };
+
+  async function refresh() {
+    try {
+      const r = await ACS.api('/api/v1/schedule?limit=200');
+      const list = $('#taskList');
+      if (!r.tasks.length) { list.innerHTML = '<div style="padding:24px;text-align:center;color:var(--text-mute);">нет задач</div>'; $('#counter').textContent=''; return; }
+      list.innerHTML = r.tasks.map(t => {
+        const p = t.payload || {};
+        let params = '';
+        if (t.task_type==='tracking') params = 'цель: '+(p.target_type||'?');
+        else if (t.task_type==='scanning') params = 'сетка '+p.width+'×'+p.height+'° @'+p.step+'°';
+        else if (t.task_type==='sdr_record') params = p.label||'';
+        const canCancel = t.status==='planned' && canWrite();
+        return '<div class="task-row">'+
+          '<div class="tt">'+fmtTs(t.start_at)+'</div>'+
+          '<div><span class="pill">'+t.task_type+'</span></div>'+
+          '<div style="font-size:12px;color:var(--text-soft);">'+(t.name?('<b>'+t.name+'</b> '):'')+params+'</div>'+
+          '<div><span class="pill" style="color:'+(STATUS_COLOR[t.status]||'var(--text)')+'">'+t.status+'</span></div>'+
+          '<div style="text-align:right;">'+(canCancel?'<button class="btn secondary" style="height:26px;padding:0 10px;font-size:11px;" data-cancel="'+t.id+'">Отменить</button>':'')+'</div>'+
+        '</div>';
+      }).join('');
+      $('#counter').textContent = r.tasks.length + ' задач';
+      list.querySelectorAll('[data-cancel]').forEach(b => b.onclick = () => cancelTask(Number(b.dataset.cancel)));
+    } catch (e) { msg(errText(e),'err'); }
+  }
+
+  async function cancelTask(id) {
+    if (!confirm('Отменить задачу?')) return;
+    try { await ACS.api('/api/v1/schedule/'+id+'/cancel',{method:'POST'}); refresh(); }
+    catch (e) { msg(errText(e),'err'); }
+  }
+
+  function bindModal() {
+    $('#btnAdd').onclick = () => {
+      $('#createForm').reset(); msg('','','createErr');
+      const d = new Date(Date.now()+3600000); d.setSeconds(0,0);
+      $('#cStart').value = new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16);
+      updateParams();
+      $('#createBg').classList.add('show');
+    };
+    document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => $('#createBg').classList.remove('show'));
+    $('#cType').onchange = updateParams;
+    $('#createForm').onsubmit = submitTask;
+  }
+  function updateParams() {
+    const t = $('#cType').value;
+    document.querySelectorAll('.tparams').forEach(el => el.classList.toggle('active', el.dataset.for===t));
+  }
+
+  async function submitTask(e) {
+    e.preventDefault(); msg('','','createErr');
+    const type = $('#cType').value;
+    const startAt = Math.floor(new Date($('#cStart').value).getTime()/1000);
+    const body = { name: $('#cName').value.trim()||null, task_type: type, start_at: startAt, duration_sec: Number($('#cDuration').value)||null };
+    if (type==='tracking') body.payload = { target_type: $('#pTarget').value };
+    else if (type==='scanning') body.payload = { center_az:+$('#pCAz').value, center_el:+$('#pCEl').value, width:+$('#pW').value, height:+$('#pH').value, step:+$('#pStep').value, dwell_sec:+$('#pDwell').value };
+    else if (type==='sdr_record') body.payload = { label: $('#pLabel').value.trim()||null };
+    try {
+      await ACS.api('/api/v1/schedule',{method:'POST',body:JSON.stringify(body)});
+      $('#createBg').classList.remove('show'); msg('Задача запланирована','ok'); refresh();
+    } catch (err) { msg(errText(err),'err','createErr'); }
+  }
+  </script>
+</body>
+</html>

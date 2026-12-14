@@ -1,0 +1,14 @@
+[Unit]
+Description=ACS HUB Launcher (embedded Mover)
+After=network-online.target
+Wants=network-online.target
+[Service]
+Type=simple
+User=acs-hub
+Group=acs-hub
+ExecStart=/usr/bin/python3 /opt/acs-hub/launcher/acs_hub_launcher.py
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+[Install]
+WantedBy=multi-user.target

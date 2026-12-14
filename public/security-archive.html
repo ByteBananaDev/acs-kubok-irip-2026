@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<title>Архив камер · ACS</title>
+<link href="/assets/theme.css?v=1.8.1.66-b389-archive" rel="stylesheet"/><link rel="stylesheet" href="/assets/theme-light.css?v=1.8.1.66-b389-archive"/><script src="/assets/theme-boot.js?v=1.8.1.66-b389-archive"></script>
+<link href="/assets/shell19.css?v=1.8.1.66-b389-archive" rel="stylesheet"/>
+<style>
+  .arch-page{display:flex;flex-direction:column;gap:14px}
+  .arch-strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:1px solid var(--border);border-radius:12px;background:var(--bg-soft);overflow:hidden}
+  .arch-cell{padding:11px 14px;border-right:1px solid var(--border);min-width:0}
+  .arch-cell:last-child{border-right:0}
+  .arch-label{display:flex;align-items:center;gap:7px;font:700 10px "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--text-mute)}
+  .arch-value{font-size:13px;font-weight:650;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .arch-sub{font-size:11px;color:var(--text-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dot{width:7px;height:7px;border-radius:50%;background:#58697f;flex:none}
+  .dot.ok{background:#37d67a;box-shadow:0 0 0 3px rgba(55,214,122,.12)}
+  .dot.warn{background:#ffca5f;box-shadow:0 0 0 3px rgba(255,202,95,.12)}
+  .dot.err{background:#ff596b;box-shadow:0 0 0 3px rgba(255,89,107,.12)}
+  .arch-form{display:grid;grid-template-columns:minmax(220px,2fr) repeat(5,minmax(120px,1fr));gap:12px;align-items:end}
+  .arch-form .form-row{margin:0}
+  .arch-form select,.arch-form input{width:100%;margin:0}
+  .arch-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+  .chan-grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px}
+  .chan{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:58px;padding:8px 10px;border:1px solid var(--border);border-radius:10px;background:var(--bg-soft);color:var(--text-soft);cursor:pointer;text-align:left;font:inherit}
+  .chan:hover{border-color:var(--blue-border);color:var(--text)}
+  .chan.active{border-color:#58a9ff;background:rgba(88,169,255,.14);box-shadow:inset 0 0 0 1px rgba(88,169,255,.12);color:var(--text)}
+  .chan b{display:flex;align-items:center;gap:7px;font:800 12px "IBM Plex Mono",ui-monospace,monospace}
+  .chan small{font-size:11px;color:var(--text-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  .cov-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+  .cov-head h2{margin:0}
+  .legend{display:flex;gap:6px;flex-wrap:wrap}
+  .coverage{position:relative;height:38px;border:1px solid var(--border);border-radius:9px;background:#06101c;cursor:crosshair;overflow:hidden;margin-top:14px}
+  .coverage span{position:absolute;top:0;bottom:0}
+  .coverage .rec{background:linear-gradient(180deg,#2fbf73,#1f8f55)}
+  .coverage .gap{background:repeating-linear-gradient(135deg,rgba(255,113,113,.28) 0 6px,rgba(255,113,113,.10) 6px 12px)}
+  .coverage .error{background:rgba(255,202,95,.45)}
+  .coverage .future{background:#0b1728}
+  .coverage .cut{width:1px;background:#d5f5e6;opacity:.75}
+  .coverage .sel{top:-1px;bottom:-1px;min-width:3px;border:2px solid #58a9ff;background:rgba(88,169,255,.20);border-radius:3px}
+  .episodes-bar{position:relative;height:16px;margin-top:6px;border:1px solid var(--border);border-radius:6px;background:#06101c;overflow:hidden;cursor:pointer}
+  .episodes-bar span{position:absolute;top:2px;bottom:2px;border-radius:3px;min-width:2px}
+  .episodes-bar .person{background:#58a9ff}.episodes-bar .vehicle{background:#ffca5f}.episodes-bar .static{background:rgba(148,163,184,.35)}
+  .episodes{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px}
+  .episodes li{display:flex;gap:10px;align-items:center;border:1px solid var(--border);border-radius:9px;padding:6px 10px;font-size:13px;background:var(--bg-soft)}
+  .episodes img{width:96px;height:54px;object-fit:cover;border-radius:6px;background:#020711;flex:none}
+  .episodes .grow{flex:1;min-width:0}
+  .episodes small{display:block;color:var(--text-mute);font:11px "IBM Plex Mono",ui-monospace,monospace}
+  .cov-axis{position:relative;height:18px;color:var(--text-mute);font:10px "IBM Plex Mono",ui-monospace,monospace}
+  .cov-axis i{position:absolute;transform:translateX(-50%);font-style:normal}
+  .cov-axis i:first-child{transform:none}.cov-axis i:last-child{transform:translateX(-100%)}
+  .gaps{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px}
+  .gaps li{border:1px solid rgba(255,113,113,.35);background:rgba(255,113,113,.08);border-radius:9px;padding:8px 11px;font-size:13px}
+  .gaps li.warn{border-color:rgba(255,202,95,.4);background:rgba(255,202,95,.08)}
+  .gaps small{display:block;color:var(--text-mute);font:11px "IBM Plex Mono",ui-monospace,monospace}
+  .cam{background:#06101c;border:1px solid rgba(148,163,184,.24);border-radius:14px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.14)}
+  .cam-head{min-height:42px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 12px;border-bottom:1px solid rgba(148,163,184,.16)}
+  .cam-title{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:850;color:#e5efff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cam-view{position:relative;aspect-ratio:16/9;background:#020711;display:flex;align-items:center;justify-content:center}
+  .cam-view video{width:100%;height:100%;display:block;background:#020711}
+  .cam-state{color:#9fb0c9;font-size:13px;text-align:center;padding:20px;line-height:1.5}
+  .cam-state.err{color:#ff9baa}
+  .cam-foot{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;padding:8px 12px;border-top:1px solid rgba(148,163,184,.12);color:var(--text-mute);font:11px "IBM Plex Mono",ui-monospace,monospace}
+  .store-note{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+  .store-note div{border:1px solid var(--border);border-radius:10px;padding:10px 12px;background:var(--bg-soft);font-size:12px;color:var(--text-soft)}
+  .store-note b{display:block;font:700 10px "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--text-mute);margin-bottom:3px}
+  table.std td .btn{height:30px;min-height:30px;padding:0 10px;font-size:12px}
+  .mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+  @media(max-width:1200px){.arch-strip{grid-template-columns:repeat(3,minmax(0,1fr))}.arch-cell:nth-child(3){border-right:0}.arch-cell:nth-child(-n+3){border-bottom:1px solid var(--border)}.arch-form{grid-template-columns:repeat(3,minmax(0,1fr))}.chan-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+  @media(max-width:700px){.arch-strip,.arch-form,.store-note{grid-template-columns:1fr}.arch-cell{border-right:0;border-bottom:1px solid var(--border)}.chan-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .review-summary{white-space:pre-wrap;border:1px solid var(--border);border-radius:10px;padding:10px 14px;margin:10px 0;background:var(--bg-soft);line-height:1.5}
+  .review-cam{border:1px solid var(--border);border-radius:10px;padding:8px 12px;margin:10px 0}
+  .people-chart{display:block;width:100%;height:70px;margin-top:6px;background:#06101c;border-radius:6px}
+  .people-chart polyline{stroke:#58a9ff;stroke-width:2;vector-effect:non-scaling-stroke}
+  .people-chart .ev-in{stroke:var(--green);stroke-width:1;vector-effect:non-scaling-stroke}
+  .people-chart .ev-out{stroke:var(--amber);stroke-width:1;vector-effect:non-scaling-stroke}
+  .people-chart text{fill:var(--text-mute);font:10px "IBM Plex Mono",monospace}
+  .review-events{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:4px}
+  .review-lines{display:grid;gap:4px;max-height:520px;overflow:auto;margin-top:8px}
+  .review-line{border-bottom:1px solid var(--border);padding:4px 0;font-size:14px;line-height:1.45}
+  #reviewCard .review-line .btn,#reviewCard .review-events .btn{height:24px;min-height:24px;min-width:0;padding:0 8px;font-size:11px;vertical-align:middle}
+  .pill.voice{background:rgba(88,169,255,.15);color:#8cc4ff}
+  tr.sel td{background:rgba(88,169,255,.08)}
+  .live-bar{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:8px 0}
+  .live-bar input[type=search]{flex:1;min-width:220px}
+  .live-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:16px;margin-top:10px}
+  @media (max-width:900px){.live-cols{grid-template-columns:1fr}}
+  .live-cols h3{margin:6px 0}
+  .live-list{display:grid;gap:4px;max-height:420px;overflow:auto}
+  .live-sum{border:1px solid var(--border);border-radius:9px;padding:6px 10px;white-space:pre-wrap;font-size:13px;line-height:1.45}
+  .live-alert{display:flex;gap:10px;align-items:center;border:1px solid rgba(255,113,113,.45);background:rgba(255,113,113,.08);border-radius:9px;padding:6px 10px;margin:6px 0}
+  .live-alert img{width:120px;height:68px;object-fit:cover;border-radius:6px;background:#020711;flex:none}
+  .cam-row{display:grid;grid-template-columns:52px 1fr;align-items:center;gap:8px;margin:3px 0}
+  .cam-row svg{width:100%;height:34px;background:#06101c;border-radius:5px;display:block}
+  .cam-row polyline{stroke:#58a9ff;stroke-width:1.5;fill:none;vector-effect:non-scaling-stroke}
+  .cam-row .in{stroke:var(--green);vector-effect:non-scaling-stroke}.cam-row .out{stroke:var(--amber);vector-effect:non-scaling-stroke}
+  .cam-row .zone{stroke:#ff7171;stroke-width:3;vector-effect:non-scaling-stroke}
+  .zone-stage{position:relative;max-width:960px;margin:8px 0;user-select:none;cursor:crosshair}
+  .zone-stage img{display:block;width:100%;min-height:120px;background:#020711;border-radius:8px}
+  .zone-stage svg{position:absolute;inset:0;width:100%;height:100%}
+  .zone-stage polygon{fill:rgba(255,113,113,.18);stroke:#ff7171;stroke-width:.004}
+  .zone-stage polygon.draft{fill:rgba(88,169,255,.22);stroke:#58a9ff}
+  mark{background:rgba(255,202,95,.35);color:inherit}
+  .live-todo{display:block;margin-top:4px;white-space:normal;color:#fbbf24;font-size:12px}
+  .label-sample{width:64px;height:40px;object-fit:contain;background:#020711;border-radius:4px;vertical-align:middle}
+  #liveCard .btn.mini{height:24px;min-height:24px;min-width:0;padding:0 8px;font-size:11px;vertical-align:middle}
+  .live-alert .grow{flex:1;min-width:0}
+</style>
+</head>
+<body class="ux19" data-acs-active="security-archive">
+<header class="top-bar" id="topBar" style="display:none"></header>
+<div class="shell">
+<aside class="side">
+  <div class="brand-row"><a class="brand" href="/dashboard"><span class="brand-mark"><img alt="" src="/assets/mirea-logo.svg"/></span><span><b>ACS</b><small>GROUND STATION</small></span></a></div>
+  <nav aria-label="Основная навигация" class="side-nav" id="acsShellNav"></nav>
+  <div class="side-foot"><div class="user-card"><span class="user-avatar" id="shellUserAvatar">?</span><span class="user-meta"><span class="user-name" id="shellUserName">—</span><br/><span class="user-role" id="shellUserRole">—</span></span></div><div class="side-actions"><button class="side-action" id="shellLogout">Выйти</button></div></div>
+</aside>
+<main class="shell-main">
+  <div class="page-head">
+    <div>
+      <div class="crumb">БЕЗОПАСНОСТЬ / АРХИВ КАМЕР</div>
+      <h1>Архив камер</h1>
+      <div class="page-subtitle">Любая камера за прошедший интервал: наличие записи, просмотр со звуком, выгрузка исходника · только суперадминистраторы</div>
+    </div>
+  </div>
+  <div class="page-content arch-page">
+    <div class="arch-strip" id="strip">
+      <div class="arch-cell"><div class="arch-label"><span class="dot"></span>Видеорегистратор</div><div class="arch-value">загрузка…</div></div>
+    </div>
+
+    <section class="card" id="liveCard">
+      <div class="cov-head"><h2>Поток · все камеры</h2><span class="hint" id="liveStatus"></span></div>
+      <p class="hint" id="liveDay">Разбор идёт сам: люди и события на всех камерах, речь CH11 и CH12, сводки каждые 10 минут. День — из поля «Дата» ниже.</p>
+      <div class="live-bar">
+        <input id="liveSearch" type="search" placeholder="Поиск по расшифровке за день" maxlength="80"/>
+        <label class="hint"><input id="liveAlertsOnly" type="checkbox"/> только тревоги зон</label>
+      </div>
+      <div id="liveAlerts"></div>
+      <div id="liveCams"></div>
+      <div class="live-cols">
+        <div><h3>Сводки каждые 10 мин</h3><div id="liveSummaries"></div></div>
+        <div><h3>Расшифровка</h3><div id="liveLines"></div></div>
+      </div>
+      <details id="zonesBox">
+        <summary>Зоны в кадре: тревога, если человек стоит дольше заданного времени</summary>
+        <div class="arch-form zone-form">
+          <div class="form-row"><label for="zoneCam">Камера</label><select id="zoneCam"></select></div>
+          <div class="form-row"><label for="zoneName">Название</label><input id="zoneName" maxlength="60" value="стойки серверной"/></div>
+          <div class="form-row"><label for="zoneKind">Тип</label><select id="zoneKind"><option value="watch">тревога при пребывании</option><option value="area">только для проверки</option></select></div>
+          <div class="form-row"><label for="zoneDwell">Дольше, с</label><input id="zoneDwell" type="number" min="3" max="3600" value="20"/></div>
+        </div>
+        <p class="hint">Обведите мышью прямоугольник на кадре — там, где стоят ноги человека у зоны (например пол перед стойками).</p>
+        <div class="zone-stage" id="zoneStage"><img alt="Кадр камеры" id="zoneImg"/><svg id="zoneSvg" preserveAspectRatio="none" viewBox="0 0 1 1"></svg></div>
+        <div class="arch-actions"><button class="btn" id="zoneSave" type="button">Сохранить зону</button><button class="btn secondary" id="zoneReset" type="button">Новая зона</button></div>
+        <div id="zoneMsg"></div>
+        <div id="zoneList"></div>
+      </details>
+      <details id="labelsBox">
+        <summary>Метки предметов: где они сейчас</summary>
+        <p class="hint">Предмет подписывают на записи здесь, в плеере: щелчок по рамке или «＋ предмет». Каждые 10 с система ищет подписанные предметы на всех камерах и подсказывает, где они; перенести метку — после подтверждения человеком. Людей по лицу, голосу или виду система не ищет.</p>
+        <div id="labelList"></div>
+      </details>
+    </section>
+
+    <section class="card">
+      <h2>Выбор записи</h2>
+      <form class="arch-form" id="form">
+        <div class="form-row"><label for="channel">Камера</label><select id="channel" name="channel"></select></div>
+        <div class="form-row"><label for="date">Дата</label><input id="date" name="date" type="date" required/></div>
+        <div class="form-row"><label for="time">Начало</label><input id="time" name="time" type="time" step="1" value="12:00:00" required/></div>
+        <div class="form-row"><label for="seconds">Просмотр</label><select id="seconds" name="seconds"><option value="10">10 с</option><option value="30" selected>30 с</option><option value="60">1 мин</option></select></div>
+        <div class="form-row"><label for="exportSeconds">Выгрузка</label><select id="exportSeconds" name="exportSeconds"><option value="60">1 мин</option><option value="300" selected>5 мин</option><option value="600">10 мин</option><option value="1800">30 мин</option></select></div>
+        <div class="form-row"><label for="stream">Поток</label><select id="stream" name="stream"><option value="main">Основной (main)</option><option value="sub">Подпоток (sub)</option></select></div>
+      </form>
+      <div class="arch-actions">
+        <button class="btn secondary" data-act="check" type="button">Проверить запись</button>
+        <button class="btn" data-act="play" type="button">Смотреть со звуком</button>
+        <button class="btn secondary" data-act="export" type="button">Выгрузить исходник</button>
+        <button class="btn secondary" data-act="moment" type="button" title="Без очереди, в любое время суток">Разобрать момент сейчас</button>
+      </div>
+      <div id="msg" style="margin-top:12px"></div>
+    </section>
+
+    <section class="card">
+      <div class="cov-head"><h2 id="dayTitle">Покрытие записи за сутки</h2>
+        <div class="legend"><span class="pill ok">ЗАПИСЬ</span><span class="pill err">НЕТ ЗАПИСИ</span><span class="pill warn">ОШИБКА / ЧАСЫ</span><span class="pill">ГРАНИЦА ФАЙЛОВ</span><span class="pill" style="color:#8bcaff">ЛЮДИ</span><span class="pill warn">ТРАНСПОРТ</span><span class="pill">СТОИТ НА МЕСТЕ</span></div></div>
+      <div id="day"><p class="hint">Загрузка…</p></div>
+      <div class="hint" id="clockNote"></div>
+    </section>
+
+    <section class="card" id="reviewCard">
+      <div class="cov-head"><h2>Разбор интервала</h2><span class="hint" id="reviewStatus"></span></div>
+      <form class="arch-form" id="reviewForm">
+        <div class="form-row"><label for="reviewCams">Камеры</label><input id="reviewCams" name="reviewCams" value="11,12" pattern="[0-9 ,]{1,24}" required/></div>
+        <div class="form-row"><label for="reviewMinutes">Длительность</label><select id="reviewMinutes" name="reviewMinutes"><option value="5">5 мин</option><option value="10" selected>10 мин</option><option value="30">30 мин</option><option value="60">1 ч</option><option value="180">3 ч</option></select></div>
+        <div class="form-row"><label for="reviewZone">Зона</label><select id="reviewZone" name="reviewZone"><option value="">весь кадр</option></select></div>
+        <div class="form-row"><label for="reviewClock">Начало указано</label><select id="reviewClock" name="reviewClock"><option value="real">по реальному времени</option><option value="nvr">по часам регистратора</option></select></div>
+      </form>
+      <div class="arch-actions"><button class="btn" id="reviewRun" type="button">Разобрать: люди, речь, сводка</button></div>
+      <p class="hint">Дата и начало — из формы «Выбор записи». Последний час берётся из буфера RD450X сразу; более ранняя запись скачивается с регистратора в реальном времени (10 мин записи ≈ 10 мин на камеру).</p>
+      <div id="reviewMsg"></div>
+      <div id="reviewRuns"></div>
+      <div id="reviewResult"></div>
+    </section>
+
+    <section class="card">
+      <h2 id="intervalTitle">Интервал</h2>
+      <div id="interval"><p class="hint">Нажмите «Проверить запись» или «Смотреть со звуком».</p></div>
+      <div id="episodes"></div>
+      <div class="cam" id="player" style="margin-top:14px" hidden></div>
+      <div id="exportBox" style="margin-top:12px"></div>
+      <div id="momentBox" style="margin-top:12px"></div>
+    </section>
+
+    <section class="card">
+      <h2>Каналы регистратора</h2>
+      <p class="hint" style="margin-top:0">Состояние по последней проверке. Пустые каналы остаются в списке, чтобы была видна новая камера.</p>
+      <div class="chan-grid" id="channels"></div>
+    </section>
+
+    <section class="card">
+      <h2>Выгруженные клипы</h2>
+      <div id="clips"><p class="hint">Загрузка…</p></div>
+    </section>
+
+    <section class="card">
+      <h2>Где хранится</h2>
+      <div class="store-note">
+        <div><b>Видеорегистратор</b>Круглосуточный архив всех каналов. ACS только читает его и не меняет настройки камер и регистратора.</div>
+        <div><b>Сервер RD450X</b>Выгруженные исходники (.mkv без перекодирования) с SHA-256, индекс наличия записи, журнал просмотров и выгрузок.</div>
+        <div><b>Обработка</b>Разбор по запросу — сразу. Тяжёлый разбор архива на GPU — ночью, когда сервер свободен; утром или по запросу оператора он останавливается и продолжает с того же места.</div>
+        <div><b>Сервер ACS</b>Ничего не хранит: проверяет сессию суперадминистратора и пропускает запросы к RD450X.</div>
+      </div>
+    </section>
+  </div>
+</main>
+</div>
+<script src="/assets/common.js?v=1.8.1.66-b389-archive"></script>
+<script src="/assets/shell19.js?v=1.8.1.83-lasttest142-fans1-b406"></script>
+<script>(function bootShell(){
+  if(window.ACS&&ACS.getUser&&ACS.getUser()){ACSShell19.render({active:document.body.dataset.acsActive});return;}
+  setTimeout(bootShell,80);
+})();</script>
+<script src="/assets/security-overlay.js?v=1.8.1.76-lasttest135-secarchive8-b399"></script>
+<script src="/assets/security-archive.js?v=1.8.1.81-lasttest140-camstream1-b404"></script>
+</body>
+</html>

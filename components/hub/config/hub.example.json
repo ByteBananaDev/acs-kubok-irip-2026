@@ -1,0 +1,35 @@
+{
+  "node_id": "hub-01",
+  "vps_url": "http://REPLACE_WG_VPS_IP:39999",
+  "node_token": "REPLACE_ME",
+  "update_channel": "stable",
+  "auto_update_enabled": true,
+  "update_check_seconds": 300,
+  "dataset_db": "/var/lib/acs-hub/datasets.db",
+  "hot_root": "/data/acs-hub/hot",
+  "dataset_root": "/data/acs-hub/datasets",
+  "research_result_root": "/data/acs-hub/workspaces/research-processors/results",
+  "min_free_gb": 20,
+  "sync_pressure_free_gb": 40,
+  "sync_policy": "daily",
+  "sync_chunk_bytes": 16777216,
+  "retention_after_verified_sync_hours": 48,
+  "live_remote_max_sps": 2000000,
+  "live_local_max_sps": 5000000,
+  "max_selected_frequencies": 2,
+  "mover": {
+    "az_min": 0,
+    "az_max": 350,
+    "el_min": 0,
+    "el_max": 90,
+    "park_az": 0,
+    "park_el": 0
+  },
+  "status_file": "/run/acs-hub/status.json",
+  "wireguard": {
+    "required": true,
+    "interface": "wg-acs",
+    "handshake_max_age_sec": 180,
+    "probe_timeout_sec": 3
+  }
+}

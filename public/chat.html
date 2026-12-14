@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+
+<html lang="ru">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Чат — ACS</title>
+<link href="/assets/theme.css?v=1.8.1.24-lasttest83-otherpages1-b340" rel="stylesheet"/><link rel="stylesheet" href="/assets/theme-light.css?v=1.8.1.24-lasttest83-otherpages1-b340"/><script src="/assets/theme-boot.js?v=1.8.1.24-lasttest83-otherpages1-b340"></script><link href="/assets/shell19.css?v=1.8.1.65-lasttest124-plutomgr1-b388" rel="stylesheet"/>
+<style>
+  /* Chat is the only ACS page that must always fit into the currently visible
+     browser area.  The explicit flex layout also reacts correctly when Safari
+     DevTools or the mobile keyboard reduces the viewport height. */
+  html, body { height: 100%; min-height: 0; }
+  body.chat-page {
+    height: var(--chat-viewport-height, 100dvh);
+    min-height: 260px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  body.chat-page > .top-bar { flex: 0 0 56px; }
+  .chat-wrap {
+    width: min(100%, 960px);
+    max-width: 960px;
+    margin: 0 auto;
+    padding: clamp(10px, 2.2vh, 24px) 24px max(12px, env(safe-area-inset-bottom));
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .chat-wrap h1 { flex: 0 0 auto; margin: 0 0 2px; line-height: 1.2; }
+  #msg { flex: 0 0 auto; }
+  #msg:empty { display: none; }
+  .chat-box {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface-2);
+    flex: 1 1 auto;
+    height: auto;
+    min-height: 96px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+    -webkit-overflow-scrolling: touch;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .cmsg { padding: 8px 11px; border-radius: 9px; background: var(--surface); border: 1px solid var(--border); max-width: min(85%, 680px); flex: 0 0 auto; }
+  .cmsg.mine { align-self: flex-end; background: color-mix(in srgb, var(--blue) 12%, var(--surface)); }
+  .cmsg .head { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; font-size: 11px; color: var(--text-mute); margin-bottom: 3px; }
+  .cmsg .who { font-weight: 800; color: var(--text); }
+  .cmsg .ip { font-family: ui-monospace, monospace; font-size: 10.5px; color: var(--text-mute); overflow-wrap: anywhere; }
+  .cmsg .body { font-size: 14px; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; }
+  .cmsg .del { margin-left: auto; cursor: pointer; color: var(--text-mute); font-size: 11px; }
+  .composer { display: flex; flex: 0 0 auto; align-items: stretch; gap: 8px; margin-top: 10px; }
+  .composer input { flex: 1 1 auto; min-width: 0; height: 40px; }
+  .composer .btn { flex: 0 0 auto; height: 40px; }
+  .hint { flex: 0 0 auto; font-size: 12px; color: var(--text-mute); margin: 2px 0 10px; }
+
+  @media (max-width: 640px) {
+    .chat-wrap { padding-left: 12px; padding-right: 12px; }
+    .cmsg { max-width: 94%; }
+    .composer { gap: 6px; }
+    .composer .btn { padding-left: 12px; padding-right: 12px; }
+  }
+  @media (max-height: 620px) {
+    .chat-wrap { padding-top: 8px; padding-bottom: 8px; }
+    .chat-wrap h1 { font-size: 20px; }
+    .hint { margin-bottom: 6px; font-size: 11px; line-height: 1.3; }
+    .chat-box { min-height: 72px; padding: 8px; }
+    .composer { margin-top: 7px; }
+  }
+  @media (max-height: 430px) {
+    .chat-wrap h1 { font-size: 17px; }
+    .hint { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .chat-box { min-height: 54px; }
+  }
+</style>
+</head>
+<body class="chat-page ux19" data-acs-active="chat">
+<header class="top-bar" id="topBar" style="display:none"></header>
+<div class="shell"><aside class="side"><div class="brand-row"><a class="brand" href="/dashboard"><span class="brand-mark"><img alt="" src="/assets/mirea-logo.svg"/></span><span><b>ACS</b><small>GROUND STATION</small></span></a></div><nav aria-label="Основная навигация" class="side-nav" id="acsShellNav"></nav><div class="side-foot"><div class="user-card"><span class="user-avatar" id="shellUserAvatar">?</span><span class="user-meta"><span class="user-name" id="shellUserName">—</span><br/><span class="user-role" id="shellUserRole">—</span></span></div><div class="side-actions"><button class="side-action" id="shellLogout">Выйти</button></div></div></aside><main class="shell-main"><div class="page-head"><div><div class="crumb">СВЯЗЬ / ЧАТ</div><h1>Чат</h1><div class="page-subtitle">Оперативная связь между пользователями ACS и сменами.</div></div><div class="head-badges"></div></div><div class="page-content chat-wrap">
+
+<div class="hint" id="ipHint">Каждое сообщение подписывается вашим IP автоматически — писать «под чужим IP» нельзя.</div>
+<div id="msg"></div>
+<div class="chat-box client-fallback" id="box"><div class="page-state page-state-loading"><div class="page-state-icon">◌</div><div class="page-state-title">Загрузка чата…</div><div class="page-state-text">Если этот экран не изменится, обновите страницу без кеша.</div></div></div>
+<div class="composer">
+<input autocomplete="off" id="cInput" maxlength="1000" placeholder="Сообщение… (Enter — отправить)"/>
+<button class="btn" id="cSend">Отправить</button>
+</div>
+</div></main></div>
+<script src="/assets/common.js?v=1.8.1.24-lasttest83-otherpages1-b340"></script><script src="/assets/shell19.js?v=1.8.1.83-lasttest142-fans1-b406"></script><script>(function(){let tries=0;function boot(){tries++;if(window.ACS&&window.ACSShell19&&((ACS.getUser&&ACS.getUser())||tries>12)){ACSShell19.render({active:document.body.dataset.acsActive});return;}setTimeout(boot,80)}boot()})();</script>
+<script src="/assets/chat.js?v=1.8.1.24-lasttest83-otherpages1-b340"></script>
+</body>
+</html>

@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+
+<html lang="ru">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<title>Журнал · ACS</title>
+<link href="/assets/theme.css?v=1.8.1.24-lasttest83-otherpages1-b340" rel="stylesheet"/><link rel="stylesheet" href="/assets/theme-light.css?v=1.8.1.24-lasttest83-otherpages1-b340"/><script src="/assets/theme-boot.js?v=1.8.1.24-lasttest83-otherpages1-b340"></script><link href="/assets/shell19.css?v=1.8.1.65-lasttest124-plutomgr1-b388" rel="stylesheet"/>
+<style>
+  .tabs { display: flex; gap: 4px; margin-bottom: 18px; border-bottom: 1px solid var(--border); }
+  .tab { padding: 10px 18px; border: none; background: none; color: var(--text-soft); font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+  .tab:hover { color: var(--text); } .tab.active { color: var(--blue-deep); border-bottom-color: var(--blue); }
+  .panel { display: none; } .panel.active { display: block; }
+  .filters { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; align-items: end; }
+  .filters .form-row { margin: 0; min-width: 140px; }
+  .log-line { display: grid; grid-template-columns: 150px 60px 100px 1fr; gap: 10px; padding: 5px 8px; border-bottom: 1px solid var(--border); font-family: ui-monospace, monospace; font-size: 12px; align-items: start; }
+  .log-line:hover { background: var(--bg-soft); }
+  .log-line .lt { color: var(--text-mute); }
+  .log-line .ll { font-weight: 700; }
+  .log-line .ll.INFO { color: var(--blue); } .log-line .ll.WARN { color: var(--amber); }
+  .log-line .ll.ERROR { color: var(--red); } .log-line .ll.DEBUG { color: var(--text-mute); }
+  .log-line .lc { color: var(--text-soft); }
+  @media (max-width: 768px) { .log-line { grid-template-columns: 1fr; gap: 2px; } }
+  /* B441: the action journal in words */
+  .act-line { display: grid; grid-template-columns: 130px 140px minmax(0, 1fr) 130px; gap: 12px; padding: 9px 8px; border-bottom: 1px solid var(--border); font-size: 13px; align-items: start; }
+  .act-line:hover { background: var(--bg-soft); }
+  .act-line .at { color: var(--text-mute); font-variant-numeric: tabular-nums; }
+  .act-line .aw { font-weight: 700; overflow-wrap: anywhere; }
+  .act-line .ad { color: var(--text-soft); font-size: 12px; margin-top: 3px; overflow-wrap: anywhere; }
+  .act-line .as { color: var(--text-mute); font-size: 12px; }
+  .act-line .ar { font-size: 12px; } .act-line .ar.denied, .act-line .ar.failed { color: var(--red); font-weight: 700; }
+  .act-line .ar .as { font-weight: 400; }
+  .act-head { color: var(--text-mute); font-size: 12px; padding-top: 0; }
+  @media (max-width: 768px) { .act-line { grid-template-columns: 1fr; gap: 2px; } .act-head { display: none; } }
+</style>
+</head>
+<body class="ux19" data-acs-active="logs">
+<header class="top-bar" id="topBar" style="display:none"></header>
+<div class="shell"><aside class="side"><div class="brand-row"><a class="brand" href="/dashboard"><span class="brand-mark"><img alt="" src="/assets/mirea-logo.svg"/></span><span><b>ACS</b><small>GROUND STATION</small></span></a></div><nav aria-label="Основная навигация" class="side-nav" id="acsShellNav"></nav><div class="side-foot"><div class="user-card"><span class="user-avatar" id="shellUserAvatar">?</span><span class="user-meta"><span class="user-name" id="shellUserName">—</span><br/><span class="user-role" id="shellUserRole">—</span></span></div><div class="side-actions"><button class="side-action" id="shellLogout">Выйти</button></div></div></aside><main class="shell-main"><div class="page-head"><div><div class="crumb">СИСТЕМА / ЖУРНАЛ</div><h1>Журнал</h1><div class="page-subtitle">Логи устройств и действия пользователей в одном рабочем экране.</div></div><div class="head-badges"></div></div><div class="page-content">
+
+
+<div id="msg"></div>
+<div class="log-context" id="logContext"><span id="logContextText"></span><button type="button" id="btnClearContext">Сбросить фильтр</button></div>
+<div class="tabs">
+<button class="tab active" data-tab="hub">Логи устройств</button>
+<button class="tab" data-tab="actions">Действия пользователей</button>
+</div>
+<div class="panel active" id="panel-hub">
+<div class="card">
+<div class="filters">
+<div class="form-row"><label>Уровень</label>
+<select id="fLevel"><option value="">все</option><option>DEBUG</option><option>INFO</option><option>WARN</option><option>ERROR</option></select>
+</div>
+<div class="form-row"><label>Категория</label><select id="fCategory"><option value="">все</option></select></div>
+<div class="form-row"><label>Устройство</label><input id="fDevice" placeholder="hub-01"/></div>
+<button class="btn secondary" id="btnRefreshHub">Обновить</button>
+<label style="display:flex;align-items:center;gap:6px;font-size:12px;"><input checked="" id="autoHub" type="checkbox"/> авто</label>
+</div>
+<div id="hubLogs"></div>
+</div>
+</div>
+<div class="panel" id="panel-actions">
+<div class="card">
+<div class="filters">
+<div class="form-row"><label for="aSection">Раздел</label><select id="aSection"><option value="">все</option></select></div>
+<div class="form-row"><label for="aUser">Пользователь</label><input id="aUser" placeholder="Логин"/></div>
+<div class="form-row"><label for="aSearch">Поиск</label><input id="aSearch" type="search" placeholder="Что искать: антенна, ivanov, hub-01"/></div>
+<div class="form-row"><label for="aResult">Результат</label><select id="aResult"><option value="">все</option><option value="success">успешно</option><option value="denied,failed">отказано и ошибки</option></select></div>
+<input id="aAction" type="hidden"/>
+<button class="btn secondary" id="btnRefreshAct">Обновить</button>
+</div>
+<div class="act-line act-head"><span>Время</span><span>Кто</span><span>Что сделал</span><span>Результат</span></div>
+<div id="actionLogs"></div>
+</div>
+</div>
+</div></main></div>
+<script src="/assets/common.js?v=1.8.1.24-lasttest83-otherpages1-b340"></script><script src="/assets/shell19.js?v=1.8.1.83-lasttest142-fans1-b406"></script><script>(function bootShell(){if(window.ACS&&ACS.getUser&&ACS.getUser()){ACSShell19.render({active:document.body.dataset.acsActive});return;}setTimeout(bootShell,80);})();</script>
+<script>
+  const $ = (s) => document.querySelector(s);
+  const fmtTs = (ts) => ts ? new Date(ts * 1000).toLocaleString('ru-RU', { dateStyle: 'short', timeStyle: 'medium' }) : '—';
+  let autoTimer = null;
+
+  (async () => {
+    const u = await ACS.loadCurrentUser();
+    if (!u) return;
+    if (!ACS.hasPermission('logs.view')) {
+      document.querySelector('main').innerHTML = '<div class="msg err">Нет права <code>logs.view</code>.</div>';
+      ACS.renderTopBar(); return;
+    }
+    ACS.renderTopBar();
+    document.querySelectorAll('.tab').forEach(b => b.onclick = () => switchTab(b.dataset.tab));
+    $('#btnRefreshHub').onclick = loadHub;
+    $('#btnRefreshAct').onclick = loadActions;
+    await loadCategories();
+    const initialTab = applyQueryFilters();
+    if (initialTab === 'actions') switchTab('actions'); else await loadHub();
+    $('#btnClearContext').onclick = clearQueryFilters;
+    autoTimer = setInterval(() => { if ($('#autoHub').checked && $('#panel-hub').classList.contains('active')) loadHub(); }, 4000);
+  })();
+
+  function applyQueryFilters() {
+    const q = new URLSearchParams(location.search);
+    const device = q.get('device_id') || '';
+    const level = q.get('level') || '';
+    const category = q.get('category') || '';
+    const action = q.get('action') || '';
+    const username = q.get('username') || '';
+    if (device) $('#fDevice').value = device;
+    if (level && [...$('#fLevel').options].some(o => o.value === level)) $('#fLevel').value = level;
+    if (category && [...$('#fCategory').options].some(o => o.value === category)) $('#fCategory').value = category;
+    if (action) $('#aAction').value = action;
+    if (username) $('#aUser').value = username;
+    const parts = [];
+    if (device) parts.push('устройство: ' + device); if (level) parts.push('уровень: ' + level); if (category) parts.push('категория: ' + category); if (action) parts.push('действие: ' + action);
+    if (username) parts.push('пользователь: ' + username);
+    const ctx = $('#logContext');
+    if (parts.length) { $('#logContextText').textContent = 'Контекстный фильтр · ' + parts.join(' · '); ctx.classList.add('show'); } else ctx.classList.remove('show');
+    return (q.get('tab') === 'actions' || action || username) ? 'actions' : 'hub';
+  }
+  function clearQueryFilters() {
+    history.replaceState(null, '', location.pathname);
+    $('#fDevice').value = ''; $('#fLevel').value = ''; $('#fCategory').value = ''; $('#aAction').value = ''; $('#aUser').value = ''; $('#logContext').classList.remove('show');
+    switchTab('hub'); loadHub();
+  }
+
+  function switchTab(name) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === name));
+    document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + name));
+    if (name === 'actions') loadActions();
+  }
+
+  async function loadCategories() {
+    try {
+      const r = await ACS.api('/api/v1/logs/categories');
+      $('#fCategory').innerHTML = '<option value="">все</option>' + r.categories.map(c => '<option>' + c + '</option>').join('');
+    } catch (_) {}
+  }
+
+  async function loadHub() {
+    const q = new URLSearchParams();
+    if ($('#fLevel').value) q.set('level', $('#fLevel').value);
+    if ($('#fCategory').value) q.set('category', $('#fCategory').value);
+    if ($('#fDevice').value.trim()) q.set('device_id', $('#fDevice').value.trim());
+    q.set('limit', '200');
+    try {
+      const r = await ACS.api('/api/v1/logs/hub?' + q.toString());
+      if (!r.logs.length) { $('#hubLogs').innerHTML = '<div style="padding:20px;text-align:center;color:var(--text-mute);">нет логов</div>'; return; }
+      $('#hubLogs').innerHTML = r.logs.map(l =>
+        '<div class="log-line">' +
+          '<span class="lt">' + fmtTs(l.received_at) + '</span>' +
+          '<span class="ll ' + l.level + '">' + l.level + '</span>' +
+          '<span class="lc">' + (l.device_id || '—') + (l.category ? '/' + l.category : '') + '</span>' +
+          '<span>' + escapeHtml(l.message) + '</span>' +
+        '</div>'
+      ).join('');
+    } catch (e) { $('#hubLogs').innerHTML = '<div class="msg err">' + (e.body?.error || e.message) + '</div>'; }
+  }
+
+  // B441: what the person did, in words, with the particulars; the internal name stays in the tooltip.
+  let actionRows = [];
+  async function loadActions() {
+    const q = new URLSearchParams();
+    if ($('#aAction').value.trim()) q.set('action', $('#aAction').value.trim());
+    if ($('#aUser').value.trim()) q.set('username', $('#aUser').value.trim());
+    q.set('limit', '1000');
+    try {
+      const r = await ACS.api('/api/v1/logs/actions?' + q.toString());
+      actionRows = r.actions || [];
+      const sel = $('#aSection'), keep = sel.value;
+      const sections = [...new Set(actionRows.map(a => a.section || 'Прочее'))].sort((x, y) => x.localeCompare(y, 'ru'));
+      sel.innerHTML = '<option value="">все</option>' + sections.map(x => '<option>' + escapeHtml(x) + '</option>').join('');
+      if (sections.includes(keep)) sel.value = keep;
+      renderActions();
+    } catch (e) { $('#actionLogs').innerHTML = '<div class="msg err">' + escapeHtml(e.body?.error || e.message) + '</div>'; }
+  }
+  function renderActions() {
+    const section = $('#aSection').value, result = $('#aResult').value, text = $('#aSearch').value.trim().toLowerCase();
+    const rows = actionRows.filter(a => (!section || (a.section || 'Прочее') === section)
+      && (!result || result.split(',').includes(a.result))
+      && (!text || [a.text, a.details, a.username, a.section, a.action, a.target_id, a.ip].some(v => String(v || '').toLowerCase().includes(text))));
+    if (!rows.length) { $('#actionLogs').innerHTML = '<div style="padding:20px;text-align:center;color:var(--text-mute);">' + (actionRows.length ? 'ничего не найдено' : 'нет записей') + '</div>'; return; }
+    $('#actionLogs').innerHTML = rows.slice(0, 400).map(a =>
+      '<div class="act-line">' +
+        '<span class="at">' + fmtTs(a.created_at) + '</span>' +
+        '<span>' + escapeHtml(a.username || (a.api_key_id != null ? 'API-ключ ' + a.api_key_id : 'система')) + '</span>' +
+        '<span title="' + escapeHtml(a.action + (a.target_id ? ' · ' + a.target_id : '')) + '"><span class="aw">' + escapeHtml(a.text || a.action) + '</span>' +
+          ' <span class="as">' + escapeHtml(a.section || '') + '</span>' +
+          (a.details ? '<div class="ad">' + escapeHtml(a.details) + '</div>' : '') + '</span>' +
+        '<span class="ar ' + escapeHtml(a.result || '') + '">' + escapeHtml(a.result_text || ACS.auditResultLabel(a.result)) +
+          (a.ip ? '<div class="as">' + escapeHtml(a.ip) + '</div>' : '') + '</span>' +
+      '</div>'
+    ).join('') + (rows.length > 400 ? '<div style="padding:12px;text-align:center;color:var(--text-mute);">показаны 400 из ' + rows.length + ' — уточните поиск</div>' : '');
+  }
+  ['#aSection', '#aResult'].forEach(id => $(id).addEventListener('change', renderActions));
+  $('#aSearch').addEventListener('input', renderActions);
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  }
+  </script>
+</body>
+</html>

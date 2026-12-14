@@ -1,0 +1,10 @@
+/var/log/acs/*.log {
+  daily
+  rotate 30
+  compress
+  delaycompress
+  missingok
+  notifempty
+  copytruncate
+  create 0640 acs acs
+}

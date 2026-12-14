@@ -1,0 +1,268 @@
+/* ACS WebSDR — DUALSDR1 B230. Built on the UX19 shell tokens (shell19.css). */
+.sdr-page{--sdr-scope:#030a14;--sdr-grid:rgba(120,160,210,.10);--sdr-grid-strong:rgba(120,160,210,.22);--sdr-trace:#6cb6ff;--sdr-peak:#ffd166;--sdr-sim:#c39bff;--sdr-live:#55d98c}
+.sdr-links{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;border:1px solid var(--ux-border);border-radius:10px;background:var(--ux-panel);padding:9px 14px;margin-bottom:16px;font:600 11px "IBM Plex Mono",ui-monospace,monospace;color:var(--ux-soft)}
+.sdr-links .lk{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.sdr-links .lk i{width:8px;height:8px;border-radius:50%;background:var(--ux-dim);display:inline-block}
+.sdr-links .lk.ok i{background:var(--ux-ok);box-shadow:0 0 8px rgba(85,217,140,.6)}
+.sdr-links .lk.warn i{background:var(--ux-warn)}
+.sdr-links .lk.bad i{background:var(--ux-danger)}
+.sdr-links .arrow{color:var(--ux-dim)}
+.sdr-links .spacer{flex:1}
+.sdr-links .note{color:var(--ux-mute);font-weight:500}
+.sdr-banner{border:1px solid rgba(240,180,41,.35);background:rgba(240,180,41,.08);color:#ffe2a0;border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:12px}
+.sdr-banner[hidden]{display:none}
+.sdr-banner[data-level=info]{border-color:var(--ux-border);background:var(--ux-panel);color:var(--ux-mute)}
+
+.rx-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,560px),1fr));gap:16px;align-items:start}
+.rx-card{background:var(--ux-panel);border:1px solid var(--ux-border);border-radius:14px;overflow:hidden;min-width:0;display:flex;flex-direction:column}
+.rx-card.is-live{border-color:#2c5f99}
+.rx-head{display:flex;align-items:center;flex-wrap:wrap;gap:11px;padding:13px 16px 10px;min-width:0}
+.rx-dot{width:11px;height:11px;border-radius:50%;background:var(--ux-dim);flex:none}
+.rx-card[data-tone=ok] .rx-dot{background:var(--ux-ok)}
+.rx-card[data-tone=warn] .rx-dot{background:var(--ux-warn)}
+.rx-card[data-tone=bad] .rx-dot{background:var(--ux-danger)}
+.rx-card.is-live .rx-dot{background:var(--sdr-live);box-shadow:0 0 0 0 rgba(85,217,140,.6);animation:rxPulse 1.8s infinite}
+@keyframes rxPulse{0%{box-shadow:0 0 0 0 rgba(85,217,140,.55)}70%{box-shadow:0 0 0 8px rgba(85,217,140,0)}100%{box-shadow:0 0 0 0 rgba(85,217,140,0)}}
+.rx-title{min-width:0;flex:1 1 180px;max-width:100%}
+.rx-title b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;overflow-wrap:anywhere;word-break:break-word;max-width:100%;font:700 16px/1.2 "Space Grotesk",Inter,system-ui,sans-serif;color:var(--ux-text)}
+.rx-title small{display:block;font:500 11px/1.4 "IBM Plex Mono",ui-monospace,monospace;color:var(--ux-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rx-chips{display:flex;gap:6px;flex:0 1 auto;min-width:0;max-width:100%;flex-wrap:wrap;justify-content:flex-end}
+.rx-chip{display:inline-flex;align-items:center;border:1px solid var(--ux-border);border-radius:999px;padding:3px 9px;font:700 10px "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.05em;color:var(--ux-mute);white-space:nowrap}
+.rx-chip.ok{color:var(--ux-ok);border-color:rgba(85,217,140,.35);background:rgba(85,217,140,.09)}
+.rx-chip.live{color:#07111f;border-color:var(--sdr-live);background:var(--sdr-live)}
+.rx-chip.warn{color:var(--ux-warn);border-color:rgba(240,180,41,.35);background:rgba(240,180,41,.09)}
+.rx-chip.bad{color:var(--ux-danger);border-color:rgba(255,107,107,.35);background:rgba(255,107,107,.09)}
+.rx-chip.sim{color:var(--sdr-sim);border-color:rgba(195,155,255,.45);background:rgba(195,155,255,.10)}
+
+.rx-freqbar{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:0 16px 10px;flex-wrap:wrap}
+.rx-freq{font:600 30px/1 "IBM Plex Mono",ui-monospace,monospace;color:var(--ux-text);letter-spacing:-.01em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rx-freq .lo{color:var(--ux-soft);font-size:22px}
+.rx-freq .unit{font-size:13px;color:var(--ux-mute);margin-left:6px;letter-spacing:.05em}
+.rx-readout{display:flex;gap:14px;flex-wrap:wrap;font:500 11px "IBM Plex Mono",ui-monospace,monospace;color:var(--ux-mute)}
+.rx-readout b{color:var(--ux-soft);font-weight:600}
+.rx-readout .pk b{color:var(--sdr-peak)}
+
+.rx-scope{position:relative;margin:0 12px;border:1px solid #1b2e48;border-radius:10px;overflow:hidden;background:var(--sdr-scope);user-select:none;touch-action:none}
+.rx-scope canvas{display:block;width:100%}
+.rx-spectrum{height:250px;cursor:crosshair}
+.rx-spectrum.dragging{cursor:grabbing}
+.rx-waterfall{height:270px;border-top:1px solid #12233a;cursor:crosshair}
+.rx-tip{position:absolute;pointer-events:none;background:rgba(7,17,31,.92);border:1px solid #2c5f99;border-radius:7px;padding:5px 8px;font:600 11px/1.35 "IBM Plex Mono",ui-monospace,monospace;color:var(--ux-text);white-space:nowrap;transform:translate(-50%,-115%);display:none;z-index:3}
+.rx-tip span{color:var(--ux-mute);font-weight:500}
+.rx-overlay{position:absolute;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:24px;background:linear-gradient(180deg,rgba(3,10,20,.55),rgba(3,10,20,.82));z-index:2}
+.rx-overlay.show{display:flex}
+.rx-overlay .box{max-width:460px}
+.rx-overlay b{display:block;font:700 15px "Space Grotesk",Inter,system-ui,sans-serif;color:var(--ux-text);margin-bottom:6px}
+.rx-overlay p{color:var(--ux-soft);font-size:12px;line-height:1.5;margin:0}
+.rx-overlay code{font-size:11px;color:var(--ux-blue-2)}
+.rx-zoom{position:absolute;right:8px;top:8px;display:flex;gap:4px;z-index:2}
+.rx-zoom button{width:26px;height:26px;border-radius:6px;border:1px solid #2a4467;background:rgba(7,17,31,.75);color:var(--ux-soft);cursor:pointer;font:700 13px/1 "IBM Plex Mono",ui-monospace,monospace}
+.rx-zoom button:hover{color:var(--ux-text);border-color:var(--ux-blue)}
+.rx-zoom button.on{color:#07111f;background:var(--ux-blue);border-color:var(--ux-blue)}
+.rx-zoom button.js-ylock{width:auto;min-width:44px;padding:0 7px;white-space:nowrap;font-size:12px}
+
+.rx-controls{padding:12px 16px 4px;display:grid;gap:11px}
+.rx-row{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+.rx-field{display:flex;flex-direction:column;gap:5px;min-width:0}
+.rx-field>span{font:700 9.5px "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.09em;text-transform:uppercase;color:var(--ux-dim)}
+.rx-field input[type=text],.rx-field select{height:38px;border-radius:8px;border:1px solid var(--ux-border-strong);background:var(--ux-panel-2);color:var(--ux-text);padding:0 10px;font:600 14px "IBM Plex Mono",ui-monospace,monospace;outline:none}
+.rx-field input[type=text]:focus,.rx-field select:focus{border-color:var(--ux-blue);box-shadow:0 0 0 3px rgba(77,163,255,.12)}
+.rx-field.freq{flex:1 1 230px}
+.rx-freq-input{display:flex}
+.rx-freq-input input{flex:1;min-width:0;border-top-right-radius:0!important;border-bottom-right-radius:0!important;font-size:16px!important}
+.rx-freq-input select{width:76px;border-left:0!important;border-top-left-radius:0!important;border-bottom-left-radius:0!important;font-size:12px!important}
+.rx-field.sel select{min-width:116px}
+.rx-field .range{display:flex;align-items:center;gap:9px;height:38px}
+.rx-field .range input[type=range]{width:150px;accent-color:var(--ux-blue)}
+.rx-field .range output{font:600 12px "IBM Plex Mono",ui-monospace,monospace;color:var(--ux-soft);min-width:52px}
+.rx-toggle{display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 11px;border:1px solid var(--ux-border-strong);border-radius:8px;background:var(--ux-panel-2);color:var(--ux-soft);font:700 11px "IBM Plex Mono",ui-monospace,monospace;cursor:pointer;user-select:none}
+.rx-toggle input{accent-color:var(--ux-blue)}
+.rx-presets{display:flex;gap:6px;flex-wrap:wrap}
+.rx-preset{height:30px;padding:0 11px;border-radius:999px;border:1px solid #2c5f99;background:rgba(77,163,255,.08);color:var(--ux-blue-2);font:700 11px "IBM Plex Mono",ui-monospace,monospace;cursor:pointer}
+.rx-preset:hover{background:rgba(77,163,255,.18)}
+.rx-preset.meteor{border-color:#6a8f3c;background:rgba(150,210,90,.09);color:#b9ec86}
+/* B366: RF/IF hardware bandwidth and IQ sample rate are separate controls.
+   Reception profiles are on Meteor HRPT, not on spectrum cards. */
+.rx-ms-control,.rx-bandwidth-control{flex:1 1 220px;max-width:300px;min-width:200px}
+.rx-rate-inline{display:flex;gap:5px;align-items:center;min-width:0;width:100%}
+.rx-rate-inline select{min-width:0!important;flex:1 1 125px;width:100%;max-width:100%;text-overflow:ellipsis}
+.rx-rate-inline .btn{flex:0 0 auto;height:38px;min-height:38px;padding:0 9px;font:700 11px "IBM Plex Mono",ui-monospace,monospace}
+@media(max-width:640px){.rx-ms-control,.rx-bandwidth-control{flex:1 1 165px;max-width:none;min-width:165px}}
+.rx-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.rx-actions .btn{min-height:38px!important}
+.rx-actions .btn.start{background:var(--ux-ok)!important;border-color:var(--ux-ok)!important;color:#07111f!important}
+.rx-actions .btn.stop{background:transparent!important;border-color:var(--ux-danger)!important;color:var(--ux-danger)!important}
+.rx-actions .grow{flex:1}
+.rx-msg{min-height:16px;font-size:11.5px;color:var(--ux-mute)}
+.rx-msg.err{color:#ff9aa2}.rx-msg.ok{color:var(--ux-ok)}
+
+.rx-display{border-top:1px dashed var(--ux-border);padding-top:10px}
+.rx-display summary,.rx-diag summary{cursor:pointer;font:700 10px "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.09em;text-transform:uppercase;color:var(--ux-mute);list-style:none}
+.rx-display summary::-webkit-details-marker,.rx-diag summary::-webkit-details-marker{display:none}
+.rx-display summary::before,.rx-diag summary::before{content:'▸ ';color:var(--ux-dim)}
+.rx-display[open] summary::before,.rx-diag[open] summary::before{content:'▾ '}
+.rx-display .rx-row{margin-top:10px}
+
+.rx-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--ux-border);margin-top:10px}
+.rx-stat{padding:9px 14px;border-right:1px solid var(--ux-border);min-width:0}
+.rx-stat:nth-child(4n){border-right:0}
+.rx-stat:nth-child(n+5){border-top:1px solid var(--ux-border)}
+.rx-stat span{display:block;font:700 9px "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.09em;text-transform:uppercase;color:var(--ux-dim)}
+.rx-stat b{display:block;font:600 12.5px "IBM Plex Mono",ui-monospace,monospace;color:var(--ux-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.rx-stat b.warn{color:var(--ux-warn)}.rx-stat b.bad{color:var(--ux-danger)}.rx-stat b.ok{color:var(--ux-ok)}
+.rx-diag{border-top:1px solid var(--ux-border);padding:9px 16px 12px}
+.rx-diag table{width:100%;border-collapse:collapse;margin-top:8px;font:500 11.5px "IBM Plex Mono",ui-monospace,monospace}
+.rx-diag td{padding:4px 0;border-bottom:1px solid rgba(36,55,83,.6);vertical-align:top}
+.rx-diag td:first-child{color:var(--ux-mute);width:40%;padding-right:10px}
+.rx-diag td:last-child{color:var(--ux-soft);word-break:break-all}
+.rx-hint{font:500 11px "IBM Plex Mono",ui-monospace,monospace;color:var(--ux-dim);padding:0 16px 12px}
+.rx-more{margin-top:14px;text-align:center}
+.rx-more button{background:transparent;border:1px dashed var(--ux-border-strong);border-radius:10px;color:var(--ux-mute);padding:9px 16px;cursor:pointer;font:600 12px "IBM Plex Sans",system-ui,sans-serif}
+.rx-more button:hover{color:var(--ux-text);border-color:var(--ux-blue)}
+.viewonly .rx-controls .ctl{opacity:.55;pointer-events:none}
+
+/* ---------- B233 SDRCONTROLUI1 ---------- */
+.rx-headbtns{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.rx-headbtns .btn{min-height:32px!important;padding:0 11px!important;font-size:12px!important}
+.rx-headbtns .btn.start{background:var(--ux-ok)!important;border-color:var(--ux-ok)!important;color:#07111f!important}
+.rx-headbtns .btn.stop{background:transparent!important;border-color:var(--ux-danger)!important;color:var(--ux-danger)!important}
+.rx-headbtns .btn:disabled{opacity:.4}
+.fs-only{display:none!important}
+.rx-lock{font:700 11px "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.04em;padding:3px 9px;border-radius:6px;border:1px solid var(--ux-border);color:var(--ux-mute);white-space:nowrap}
+.rx-lock.ok{color:var(--ux-ok);border-color:rgba(85,217,140,.35)}
+.rx-lock.warn{color:var(--ux-warn);border-color:rgba(240,180,41,.4);animation:rxBlink 1s steps(2) infinite}
+.rx-lock.bad{color:var(--ux-danger);border-color:rgba(255,107,107,.4)}
+@keyframes rxBlink{50%{opacity:.55}}
+.rx-card.dragging .rx-spectrum,.rx-card.dragging .rx-waterfall{cursor:grabbing}
+.rx-card.dragging-marker .rx-spectrum{cursor:ew-resize}
+.rx-tip{transform:translate(-50%,-120%)}
+.rx-zoom button.on{color:#07111f;background:var(--sdr-peak);border-color:var(--sdr-peak)}
+.rx-viewonly{font:700 11px "IBM Plex Mono",ui-monospace,monospace;color:var(--ux-warn);border:1px dashed rgba(240,180,41,.4);border-radius:8px;padding:7px 10px}
+.rx-viewonly[hidden]{display:none}
+.rx-warn{flex-basis:100%;font-size:11.5px;color:#ffd38a;background:rgba(240,180,41,.07);border:1px solid rgba(240,180,41,.25);border-radius:8px;padding:6px 10px}
+.rx-note{font-size:12px;color:var(--ux-mute)}
+.rx-field.num input{width:84px}
+.rx-field.ppm input{width:84px}
+.rx-sep{width:1px;align-self:stretch;background:var(--ux-border);margin:0 4px}
+.rx-actions .rx-msg{flex:1;min-width:200px}
+.sdr-selftest{border:1px solid var(--ux-border);background:var(--ux-panel);border-radius:10px;padding:10px 14px;margin-bottom:14px;font:500 12px "IBM Plex Mono",ui-monospace,monospace;color:var(--ux-soft)}
+.sdr-selftest[hidden]{display:none}
+.sdr-selftest ul{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:3px}
+.sdr-selftest .ok{color:var(--ux-ok)}.sdr-selftest .bad{color:var(--ux-danger)}
+.viewonly .rx-headbtns .ctl{display:none}
+
+/* Fullscreen receiver (B236): the card is moved into a body-level layer; the
+   Fullscreen API (when allowed) is applied to the layer, never to the card. */
+body.sdr-fs-open{overflow:hidden}
+.sdr-fs-layer{position:fixed;inset:0;z-index:2000;background:#07111f}
+.sdr-fs-layer[hidden]{display:none}
+.sdr-fs-layer:fullscreen{width:100vw;height:100vh;background:#07111f}
+.sdr-fs-layer::backdrop{background:#07111f}
+.rx-slot{border:1px dashed var(--ux-border);border-radius:12px;background:rgba(15,29,49,.35)}
+.rx-headbtns .btn.js-fs.on{background:var(--ux-blue)!important;border-color:var(--ux-blue)!important;color:#07111f!important}
+.rx-head,.rx-freqbar{user-select:none}
+.rx-card.is-fs{position:fixed;inset:0;z-index:1000;border-radius:0;border:0;background:#07111f;display:grid;
+  grid-template-rows:auto auto auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);overflow:hidden}
+.rx-card.is-fs .fs-only{display:inline-flex!important}
+.rx-card.is-fs .js-fs{display:inline-flex}
+.rx-card.is-fs .rx-head{padding:8px 14px 4px;border-bottom:1px solid #12233a}
+.rx-card.is-fs .rx-freqbar{padding:6px 14px 4px;align-items:center}
+.rx-card.is-fs .rx-freq{font-size:34px}
+.rx-card.is-fs .rx-fsbar{display:flex!important;flex-wrap:wrap;gap:4px 18px;padding:2px 14px 6px;font:600 11.5px "IBM Plex Mono",ui-monospace,monospace;color:var(--ux-text)}
+.rx-card.is-fs .rx-fsbar i{font-style:normal;color:var(--ux-dim);margin-right:6px;font-size:10px;letter-spacing:.08em}
+.rx-card.is-fs .rx-fsbar .paused{color:var(--sdr-peak)}
+.rx-card.is-fs .rx-scope{margin:0 8px;display:flex;flex-direction:column;min-height:0;border-radius:8px}
+.rx-card.is-fs .rx-spectrum{height:auto;flex:45 1 0;min-height:120px}
+.rx-card.is-fs .rx-waterfall{height:auto;flex:55 1 0;min-height:120px}
+.rx-card.is-fs .rx-controls{padding:8px 14px 8px;gap:8px;max-height:34vh;overflow:auto;border-top:1px solid #12233a;background:#0a1626}
+.rx-card.is-fs .rx-controls .rx-row{gap:8px}
+.rx-card.is-fs .rx-field input[type=text],.rx-card.is-fs .rx-field select{height:32px}
+.rx-card.is-fs .rx-field .range{height:32px}
+.rx-card.is-fs .rx-toggle{height:32px}
+.rx-card.is-fs .rx-stats,.rx-card.is-fs .rx-hint{display:none}
+.rx-card.is-fs .rx-diag{display:none;position:absolute;right:0;top:0;bottom:0;width:min(420px,92vw);overflow:auto;background:rgba(7,17,31,.97);border-left:1px solid var(--ux-border);z-index:5;padding:14px 16px}
+.rx-card.is-fs.diag-open .rx-diag{display:block}
+.rx-card.is-fs .rx-diag summary{pointer-events:none}
+.rx-card.is-fs.diag-open .js-diag-toggle{background:var(--ux-blue)!important;color:#07111f!important}
+.rx-card.is-fs .rx-freq-input input{font-size:20px!important}
+
+@media (max-width:900px){
+  .rx-card.is-fs .rx-controls{max-height:42vh}
+  .rx-card.is-fs .rx-freq{font-size:24px}
+  .rx-headbtns{width:100%}
+}
+@media (max-width:900px){
+  .shell-main{padding:16px 12px 28px}
+  .rx-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .rx-stat:nth-child(4n){border-right:1px solid var(--ux-border)}
+  .rx-stat:nth-child(2n){border-right:0}
+  .rx-stat:nth-child(n+3){border-top:1px solid var(--ux-border)}
+  .rx-spectrum{height:200px}.rx-waterfall{height:220px}
+  .rx-freq{font-size:24px}.rx-freq .lo{font-size:18px}
+}
+
+/* B235: IQ recording */
+.rx-rec { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; }
+.rx-rec select { height: 30px; }
+.rx-rec .js-rec.recording { color: #ff6b6b; border-color: rgba(255, 107, 107, .6); animation: rx-rec-blink 1.2s steps(2, start) infinite; }
+.rx-rec-state { font: 12px ui-monospace, monospace; color: var(--muted, #8aa0c0); min-width: 9ch; }
+@keyframes rx-rec-blink { to { opacity: .55; } }
+
+/* B237: listening row (audio demodulated on ACS-Space) */
+.rx-audio{align-items:end;gap:8px;padding:8px 10px;border:1px solid var(--ux-border);border-radius:10px;background:rgba(77,163,255,.035)}
+.rx-card.listening .rx-audio{border-color:rgba(77,163,255,.55);background:rgba(77,163,255,.08)}
+.rx-audio .js-listen.on{background:var(--ux-blue)!important;border-color:var(--ux-blue)!important;color:#07111f!important}
+.rx-field.afreq input{width:124px;font-family:"IBM Plex Mono",ui-monospace,monospace}
+.rx-field.avol .range input{width:110px}
+.rx-alevel{display:inline-block;width:70px;height:8px;border-radius:4px;background:rgba(120,160,210,.15);overflow:hidden;align-self:center}
+.rx-alevel i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3fb27f,#c8d94a,#ff8a5c);transition:width .2s}
+.rx-astate{font:600 11px "IBM Plex Mono",ui-monospace,monospace;color:var(--ux-mute);align-self:center;flex:1;min-width:180px}
+.rx-astate.ok{color:var(--ux-ok)}.rx-astate.warn{color:var(--ux-warn)}.rx-astate.bad{color:var(--ux-danger)}.rx-astate.idle{color:var(--ux-soft)}
+.rx-card.is-fs .rx-audio select,.rx-card.is-fs .rx-audio input[type=text]{height:32px}
+/* B240: RX (receive frequency, large) and LO (receiver oscillator) */
+.rx-vfo{display:grid;gap:4px;min-width:0}
+.rx-vfo-rx,.rx-vfo-lo{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0}
+.rx-tag{font:700 11px "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.08em;padding:3px 7px;border-radius:5px;background:rgba(77,163,255,.18);color:#8cc8ff;border:1px solid rgba(77,163,255,.45)}
+.rx-tag.lo{background:transparent;color:var(--ux-mute);border-color:var(--ux-border)}
+.rx-card .rx-rxfreq{font:600 34px/1.15 "IBM Plex Mono",ui-monospace,monospace!important;height:auto!important;color:#cfe6ff!important;background:transparent!important;border:1px solid transparent!important;border-radius:8px;padding:0 4px!important;width:8.4em;min-width:0;font-variant-numeric:tabular-nums;letter-spacing:-.01em;box-shadow:none!important}
+.rx-card .rx-rxfreq:hover{border-color:var(--ux-border)!important}
+.rx-card .rx-rxfreq:focus{outline:none;border-color:var(--ux-blue)!important;background:rgba(77,163,255,.06)!important}
+.rx-unit{font:600 13px "IBM Plex Mono",ui-monospace,monospace;color:var(--ux-mute);letter-spacing:.05em}
+.rx-rxoff{font:600 11.5px "IBM Plex Mono",ui-monospace,monospace;color:var(--ux-soft)}
+.rx-rxoff.bad{color:var(--ux-warn)}
+.rx-vfo-lo .rx-freq{font-size:17px}
+.rx-vfo-lo .rx-freq .lo{font-size:14px}
+.rx-vfo-lo .rx-freq .unit{font-size:11px}
+.rx-vfo-lo .btn.js-lo2rx{min-height:28px!important;height:28px;padding:0 10px!important;font-size:11.5px!important;font-weight:700}
+.rx-vfo-lo .js-lo2rx.attn{border-color:var(--ux-warn)!important;color:var(--ux-warn)!important;box-shadow:0 0 0 2px rgba(240,180,41,.18)}
+.rx-card.is-fs .rx-vfo-lo .rx-freq{font-size:18px}
+.rx-card.is-fs .rx-rxfreq{font-size:40px!important}
+.rx-field.abw .range{min-width:150px}
+.rx-field.abw output{color:var(--ux-text);font-weight:700;margin-left:4px}
+.rx-tau{display:inline-flex;align-items:end;gap:6px}
+.rx-tau[hidden]{display:none}
+.rx-tau select{height:38px}
+.rx-avg select{min-width:84px}
+@media (max-width:720px){.rx-card .rx-rxfreq,.rx-card.is-fs .rx-rxfreq{font-size:26px!important}}
+
+/* B277: fixed vertical scale */
+.rx-zoom button.js-ylock{font-size:12px}
+.rx-zoom button.js-ylock.on{color:#07111f;background:#ffca5f;border-color:#ffca5f}
+
+/* RSPdx three physical antenna inputs; one selected, one IQ stream. */
+.rx-antennas{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap;padding:3px 0}
+.rx-antennas .rx-note{margin-right:4px}
+.rx-antennas .js-ant[aria-pressed="true"]{border-color:var(--accent,#5aa9e6);background:rgba(71,146,210,.25);font-weight:700}
+
+/* B375: the [hidden] attribute must win over .rx-rec display, otherwise
+   Pluto cards showed the Space REC (HTTP 501) and Space cards the HUB capture. */
+.rx-rec[hidden] { display: none !important; }
+/* B378: Pluto reception presets (a select; .rx-preset is the old pill button) */
+.rx-plutopreset select{min-width:240px;max-width:320px}
+/* B385: control rows never get wider than their card (the display <details> grew the
+   grid column on narrow screens and pushed the waterfall sliders off the card);
+   sliders shrink before they overflow. */
+.rx-controls{grid-template-columns:minmax(0,1fr)}
+.rx-controls>*,.rx-display,.rx-diag{min-width:0;max-width:100%}
+.rx-field .range{max-width:100%;min-width:0}
+.rx-field .range input[type=range]{flex:0 1 auto;min-width:64px}

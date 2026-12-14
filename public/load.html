@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<title>Нагрузка — ACS</title>
+<link href="/assets/theme.css?v=1.8.1.24-lasttest83-otherpages1-b340" rel="stylesheet"/><link rel="stylesheet" href="/assets/theme-light.css?v=1.8.1.24-lasttest83-otherpages1-b340"/><script src="/assets/theme-boot.js?v=1.8.1.24-lasttest83-otherpages1-b340"></script>
+<link href="/assets/shell19.css?v=1.8.1.65-lasttest124-plutomgr1-b388" rel="stylesheet"/>
+<style>
+[hidden]{display:none!important}
+.ld-panel{border:1px solid var(--border);border-radius:12px;background:var(--surface);padding:14px;margin-bottom:14px;min-width:0}
+.ld-title{font-weight:900;margin:0 0 10px;font-size:15px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ld-sub{font-size:12px;color:var(--text-mute);font-weight:400}
+.ld-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.ld-tabs{display:flex;gap:6px;flex-wrap:wrap}.ld-tabs button{height:32px;padding:0 13px;border:1px solid var(--border);border-radius:999px;background:var(--surface);color:var(--text);font-weight:700;cursor:pointer}
+.ld-tabs button.on{border-color:var(--blue);color:var(--blue)}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:800;padding:2px 8px;border:1px solid var(--border);border-radius:999px;white-space:nowrap}
+.pill.ok{color:var(--green);border-color:rgba(46,160,67,.45)}.pill.warn{color:var(--amber);border-color:rgba(210,153,34,.55)}.pill.crit{color:var(--red);border-color:rgba(248,81,73,.55)}.pill.idle{color:var(--text-mute)}
+.ld-alerts{display:grid;gap:6px}.ld-alert{display:flex;gap:10px;align-items:flex-start;font-size:13px;padding:7px 10px;border-radius:8px;background:var(--surface-2)}
+.ld-alert .src{color:var(--text-mute);font-size:11px;min-width:70px;padding-top:2px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+.tile{border:1px solid var(--border);border-radius:10px;padding:10px 12px;background:var(--surface-2);min-width:0}
+.tile .k{font-size:11px;color:var(--text-mute);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.tile .v{font-size:22px;font-weight:900;font-variant-numeric:tabular-nums;margin-top:2px}.tile .s{font-size:11px;color:var(--text-mute);margin-top:2px}
+.meter{height:6px;background:var(--surface);border-radius:4px;overflow:hidden;margin-top:6px}.meter i{display:block;height:100%;background:var(--blue);border-radius:4px}
+.meter i.warn{background:var(--amber)}.meter i.crit{background:var(--red)}
+.ld-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:12px}@media(max-width:520px){.ld-grid{grid-template-columns:1fr}}
+.ld-sec h3{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--text-mute);margin:0 0 6px}
+.tw{overflow-x:auto}table.lt{width:100%;border-collapse:collapse;font-size:12px}
+table.lt th{text-align:left;color:var(--text-mute);font-size:10px;text-transform:uppercase;letter-spacing:.05em;font-weight:800;padding:6px 8px;border-bottom:1px solid var(--border);white-space:nowrap}
+table.lt td{padding:6px 8px;border-bottom:1px solid var(--border);white-space:nowrap}table.lt td.num{text-align:right;font-variant-numeric:tabular-nums}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}.mute{color:var(--text-mute)}.empty{font-size:12px;color:var(--text-mute);padding:6px 0}
+.charts{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.chart{border:1px solid var(--border);border-radius:10px;background:var(--surface-2);padding:10px 12px;position:relative;min-width:0}
+.chart .ct{font-size:12px;font-weight:800;display:flex;justify-content:space-between;gap:8px}.chart .ct span{color:var(--text-mute);font-weight:600;font-variant-numeric:tabular-nums}
+.chart svg{display:block;width:100%;height:110px;margin-top:6px;overflow:visible}
+.chart .tip{position:absolute;pointer-events:none;background:var(--bg-card,var(--surface));border:1px solid var(--border);border-radius:6px;padding:4px 7px;font-size:11px;white-space:nowrap;display:none;z-index:2;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.grid-line{stroke:var(--border);stroke-width:1}.axis-t{fill:var(--text-mute);font-size:10px}
+.series{fill:none;stroke:var(--blue);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.area{fill:var(--blue);opacity:.12}
+.xh{stroke:var(--text-mute);stroke-width:1;stroke-dasharray:3 3}.dot{fill:var(--blue);stroke:var(--surface-2);stroke-width:2}
+.ld-form{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;align-items:end;margin:0 0 12px;padding:12px;border:1px dashed var(--border);border-radius:10px}
+.ld-form label{display:grid;gap:4px;font-size:11px;color:var(--text-mute);font-weight:700}.ld-form input,.ld-form select{height:34px}
+.ld-form .note{grid-column:1/-1;font-size:12px;color:var(--text-mute)}
+.acts{white-space:nowrap;text-align:right}.acts .btn{height:26px;padding:0 8px;font-size:11px}
+tr.det>td{background:var(--surface-2);white-space:normal;padding:12px}
+.log{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;white-space:pre-wrap;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px;margin:0 0 10px;max-height:180px;overflow:auto}
+select.ld-sel{height:32px;border-radius:999px;padding:0 10px}
+.kv{display:grid;grid-template-columns:minmax(140px,40%) 1fr;border-top:1px solid var(--border);font-size:12px}
+.kv .pill{white-space:normal}.kv>div{padding:7px 8px;border-bottom:1px solid var(--border);min-width:0;overflow-wrap:anywhere}.kv>.k{color:var(--text-mute)}
+@media(max-width:520px){.kv{grid-template-columns:1fr}.kv>.k{border-bottom:0;padding-bottom:0}}
+dialog.ld-dlg{border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text);padding:16px;min-width:320px}
+dialog.ld-dlg::backdrop{background:rgba(0,0,0,.55)}
+</style>
+</head>
+<body class="ux19" data-acs-active="load">
+<header class="top-bar" id="topBar" style="display:none"></header>
+<div class="shell"><aside class="side"><div class="brand-row"><a class="brand" href="/dashboard"><span class="brand-mark"><img alt="" src="/assets/mirea-logo.svg"/></span><span><b>ACS</b><small>GROUND STATION</small></span></a></div><nav aria-label="Основная навигация" class="side-nav" id="acsShellNav"></nav><div class="side-foot"><div class="user-card"><span class="user-avatar" id="shellUserAvatar">?</span><span class="user-meta"><span class="user-name" id="shellUserName">—</span><br/><span class="user-role" id="shellUserRole">—</span></span></div><div class="side-actions"><button class="side-action" id="shellLogout">Выйти</button></div></div></aside>
+<main class="shell-main"><div class="page-head"><div><div class="crumb">СИСТЕМА</div><h1>Нагрузка</h1><div class="page-subtitle">Загрузка, температуры и состояние всех узлов, антенных постов, служб, приёмников и PLUTO. Обновляется каждые 10 секунд.</div></div></div><div class="page-content">
+<div class="ld-bar"><span id="ldState" class="pill idle">Загрузка…</span><span class="ld-sub" id="ldAt"></span><span style="flex:1"></span><button class="btn secondary" id="ldRefresh">Обновить</button></div>
+<div id="ldMsg"></div>
+<section class="ld-panel"><div class="ld-title">Что требует внимания</div><div class="ld-alerts" id="ldAlerts"><div class="empty">—</div></div></section>
+<section class="ld-panel" id="ldHub"><div class="ld-title">HUB <span class="ld-sub" id="hubSub"></span></div><div id="hubBody"><div class="empty">Загрузка…</div></div></section>
+<section class="ld-panel" id="ldPluto"><div class="ld-title">PLUTO <span class="ld-sub" id="plutoSub"></span></div><div id="plutoBody"><div class="empty">Загрузка…</div></div></section>
+<section class="ld-panel" id="ldPlutoMgr"><div class="ld-title">Инженерное управление Pluto <span class="ld-sub" id="pmSub"></span></div>
+<div class="ld-sub" style="margin-bottom:10px">Реестр физических Pluto на HUB: одно название наследуется всеми каналами RX/TX. Режимы: <b>Рабочий</b> — приём ACS; <b>Диагностика</b> — чтение без остановки приёма; <b>Глубокая отладка</b> — эксклюзивное управление, IQ-шлюзы этого Pluto остановлены до возврата.</div>
+<div id="pmBody"><div class="empty">Загрузка…</div></div></section>
+<section class="ld-panel" id="ldPosts"><div class="ld-title">Антенные посты <span class="ld-sub" id="postSub"></span><span style="flex:1"></span><button class="btn" id="postAddBtn">+ Подключить пост</button></div>
+<form class="ld-form" id="postForm" hidden autocomplete="off">
+<input type="hidden" name="kind" value="post"/>
+<label>Название<input name="name" maxlength="80" placeholder="Пост 1"/></label>
+<label>Адрес контроллера<input name="address" required placeholder="10.12.171.53"/></label>
+<label>SSH-порт<input name="port" type="number" min="1" max="65535" value="22"/></label>
+<label>Пользователь<input name="user" required value="acsadmin"/></label>
+<label>Пароль<input name="password" type="password" autocomplete="new-password"/></label>
+<button class="btn" type="submit">Подключить</button><button class="btn secondary" type="button" id="postCancel">Отмена</button>
+<div class="note">На пост ставится только ключ HUB (строка в ~/.ssh/authorized_keys): без агента, без sudo и без Python. Каждые 15 с HUB заходит по ключу и только читает: какой контроллер работает (старый CUAC или acs-cuac), слушается ли порт 8888, есть ли /dev/ttyS0, состояние приводов из диагностики acs-cuac, нагрузку, температуры и часы. На посту ничего не перезапускается и не меняется. Пароль нужен один раз и не сохраняется.
+На TinyCore домашняя папка обычно в RAM: после подключения нажмите «Сохранить ключ», иначе после перезагрузки поста понадобится пароль.</div>
+</form>
+<div id="postBody"><div class="empty">Загрузка…</div></div></section>
+<section class="ld-panel" id="ldPcs"><div class="ld-title">ПК в шкафах и лаборатории <span class="ld-sub" id="pcSub"></span><span style="flex:1"></span>
+<button class="btn secondary" id="pcKeyBtn">Ключ HUB</button><button class="btn" id="pcAddBtn">+ Подключить ПК</button></div>
+<form class="ld-form" id="pcForm" hidden autocomplete="off">
+<label>Название<input name="name" maxlength="80" placeholder="Шкаф 1, сервер"/></label>
+<label>Адрес<input name="address" required placeholder="192.168.1.20"/></label>
+<label>SSH-порт<input name="port" type="number" min="1" max="65535" value="22"/></label>
+<label>Пользователь<input name="user" required placeholder="acs или Administrator"/></label>
+<label>Пароль<input name="password" type="password" autocomplete="new-password"/></label>
+<label>Где стоит<select name="kind"><option value="cabinet">Шкаф</option><option value="lab">Лаборатория (тесты)</option><option value="other">Другое</option></select></label>
+<button class="btn" type="submit">Подключить</button><button class="btn secondary" type="button" id="pcCancel">Отмена</button>
+<div class="note">HUB подключается по SSH, ставит свой ключ и агент, который каждые 10 с отправляет нагрузку и температуры на HUB. Пароль нужен один раз и нигде не сохраняется.
+Linux: пользователь с sudo (или root), нужны python3 и systemd. Windows: учётная запись администратора, включён OpenSSH Server; температуры CPU/дисков видны, если запущен LibreHardwareMonitor.</div>
+</form>
+<div id="pcKey" class="log" hidden></div>
+<div id="pcBody"><div class="empty">Загрузка…</div></div></section>
+<section class="ld-panel" id="ldNet"><div class="ld-title">Сетевое оборудование <span class="ld-sub" id="netSub"></span><span style="flex:1"></span><button class="btn" id="netAddBtn">+ Добавить устройство</button></div>
+<form class="ld-form" id="netForm" hidden autocomplete="off">
+<label>Название<input name="name" maxlength="80" placeholder="Коммутатор 10G"/></label>
+<label>Адрес<input name="address" required placeholder="192.168.77.250"/></label>
+<label>Тип<select name="kind"><option value="switch">Коммутатор</option><option value="router">Роутер</option><option value="ap">Точка доступа</option><option value="ups">ИБП</option><option value="other">Другое</option></select></label>
+<label>SNMP community (только чтение)<input name="snmp_community" maxlength="64" placeholder="необязательно"/></label>
+<button class="btn" type="submit">Добавить</button><button class="btn secondary" type="button" id="netCancel">Отмена</button>
+<div class="note">HUB опрашивает устройство каждые 30 с: ping, а с SNMP v2c ещё имя, аптайм и все порты (состояние, скорость, трафик, ошибки). Community хранится только на HUB.</div>
+</form>
+<div id="netBody"><div class="empty">Загрузка…</div></div></section>
+<section class="ld-panel" id="ldVps"><div class="ld-title">VPS <span class="ld-sub" id="vpsSub"></span></div><div id="vpsBody"><div class="empty">Загрузка…</div></div></section>
+<section class="ld-panel"><div class="ld-title">Узлы ACS <span class="ld-sub">все зарегистрированные узлы и их последний отчёт</span></div><div id="nodesBody"><div class="empty">Загрузка…</div></div></section>
+<section class="ld-panel"><div class="ld-title">История <span class="ld-sub">средние за минуту</span><span style="flex:1"></span>
+<select class="ld-sel" id="histNode"><option value="hub">HUB</option><option value="vps">VPS</option></select>
+<span class="ld-tabs" id="histRange"><button data-min="60">1 ч</button><button data-min="360">6 ч</button><button data-min="1440" class="on">24 ч</button></span></div>
+<div class="charts" id="charts"><div class="empty">Загрузка…</div></div></section>
+</div></main></div>
+<dialog class="ld-dlg" id="pwDlg"><form method="dialog" autocomplete="off"><div class="ld-title" id="pwTitle">Пароль</div>
+<div class="ld-sub" id="pwText" style="margin-bottom:10px"></div>
+<input type="password" id="pwInput" autocomplete="new-password" style="width:100%;height:34px;margin-bottom:12px" placeholder="пусто = ключ HUB"/>
+<div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn secondary" value="cancel">Отмена</button><button class="btn" value="ok" id="pwOk">Выполнить</button></div></form></dialog>
+<script src="/assets/common.js?v=1.8.1.24-lasttest83-otherpages1-b340"></script>
+<script src="/assets/shell19.js?v=1.8.1.83-lasttest142-fans1-b406"></script>
+<script>(function bootShell(){if(window.ACS&&ACS.getUser&&ACS.getUser()){ACSShell19.render({active:document.body.dataset.acsActive});return;}setTimeout(bootShell,80);})();</script>
+<script src="/assets/load.js?v=1.8.4.1-lasttest170-agent1-b434"></script>
+<script src="/assets/pluto-manager-web.js?v=1.8.1.65-lasttest124-plutomgr1-b388"></script>
+</body>
+</html>

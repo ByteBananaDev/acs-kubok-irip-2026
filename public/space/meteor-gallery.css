@@ -1,0 +1,69 @@
+/* B237 METEORGALLERY: archive of decoded passes + full-screen viewer. */
+.gal-toolbar select{min-width:170px}
+.gal-passes{display:grid;gap:12px}
+.gal-pass{border:1px solid rgba(124,163,205,.2);background:rgba(7,18,32,.72);border-radius:14px;padding:13px 14px}
+.gal-pass header{display:flex;justify-content:space-between;gap:14px;align-items:flex-start;margin-bottom:10px}
+.gal-pass h2{font-size:16px;margin:0 0 3px;color:#edf6ff}
+.gal-pass header small{color:#7890aa;font:10px ui-monospace,monospace}
+.gal-chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.gal-grid{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+.gal-pass.medium .gal-grid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+.gal-pass.large .gal-grid{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.gal-thumb{all:unset;cursor:zoom-in;display:flex;flex-direction:column;border:1px solid #1d3148;border-radius:10px;overflow:hidden;background:#050d17;transition:border-color .15s,transform .15s}
+.gal-thumb:hover,.gal-thumb:focus-visible{border-color:rgba(94,185,255,.7);transform:translateY(-1px)}
+.gal-thumb img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;object-position:top;background:#071222}
+.gal-thumb span{display:flex;flex-direction:column;gap:2px;padding:7px 9px}
+.gal-thumb b{font-size:11.5px;color:#d8eaff;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gal-thumb small{font:10px ui-monospace,monospace;color:#7e93aa}
+.gal-empty{font-size:12px;color:#7e93aa;padding:8px 2px}
+.gal-more{display:flex;justify-content:center}
+.gal-more [hidden]{display:none}
+
+body.gal-open{overflow:hidden}
+.gal-viewer{position:fixed;inset:0;z-index:3000;background:#040a13;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+.gal-viewer[hidden]{display:none}
+.gal-bar{display:flex;justify-content:space-between;gap:16px;align-items:center;padding:9px 14px;border-bottom:1px solid #12233a;background:#07111f}
+.gal-title{display:flex;flex-direction:column;gap:2px;min-width:0}
+.gal-title b{font-size:14px;color:#edf6ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gal-title small{font:10.5px ui-monospace,monospace;color:#7e93aa;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gal-tools{display:flex;gap:6px;align-items:center;flex-shrink:0}
+.gal-zoom{font:11px ui-monospace,monospace;color:#9fb5cc;min-width:46px;text-align:right}
+.gal-btn{all:unset;cursor:pointer;font:600 12px "IBM Plex Sans",system-ui,sans-serif;color:#d8eaff;border:1px solid #2a4260;border-radius:8px;padding:6px 10px;background:#0b1a2c}
+.gal-btn:hover{border-color:#4da3ff;color:#fff}
+.gal-btn.close{font-size:15px;padding:4px 11px}
+.gal-stage{position:relative;overflow:hidden;cursor:grab;touch-action:none;background:repeating-conic-gradient(#060e19 0 25%,#08121f 0 50%) 0 0/24px 24px}
+.gal-stage.dragging{cursor:grabbing}
+.gal-stage img{position:absolute;left:0;top:0;transform-origin:0 0;image-rendering:auto;user-select:none;max-width:none}
+.gal-loading{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);font:11px ui-monospace,monospace;color:#c8dbe8;background:rgba(7,17,31,.85);border:1px solid #1d3148;border-radius:8px;padding:5px 10px}
+.gal-loading[hidden],.gal-nav[hidden]{display:none}
+.gal-nav{all:unset;cursor:pointer;position:absolute;top:50%;transform:translateY(-50%);width:44px;height:64px;display:grid;place-items:center;font-size:34px;color:#d8eaff;background:rgba(7,17,31,.55);border:1px solid rgba(42,66,96,.8);border-radius:10px}
+.gal-nav:hover{background:rgba(13,32,55,.85)}
+.gal-nav.prev{left:12px}.gal-nav.next{right:12px}
+.gal-strip{display:flex;gap:6px;overflow-x:auto;padding:8px 12px;border-top:1px solid #12233a;background:#07111f}
+.gal-strip button{all:unset;cursor:pointer;flex:0 0 auto;border:2px solid transparent;border-radius:6px;overflow:hidden;opacity:.65}
+.gal-strip button.on{border-color:#4da3ff;opacity:1}
+.gal-strip button:hover{opacity:1}
+.gal-strip img{display:block;height:56px;width:auto;max-width:120px;object-fit:cover}
+@media(max-width:700px){.gal-pass header{flex-direction:column}.gal-chips{justify-content:flex-start}.gal-tools .gal-zoom,#vOpen{display:none}}
+
+/* B277: passes by day -> groups -> main products -> processed versions */
+.gal-crumbs{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;margin:2px 0 10px;color:var(--gal-mute,#7e93aa)}
+.gal-crumbs a{color:var(--gal-link,#6cb6ff);text-decoration:none}.gal-crumbs a:hover{text-decoration:underline}
+.gal-crumbs b{color:var(--gal-text,#edf6ff)}
+.gal-day{display:grid;gap:8px}
+.gal-day h3{margin:4px 2px 0;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--gal-mute,#7e93aa)}
+.gal-cards{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.gal-cards.small{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
+.gal-cards.large{grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
+.gal-card{all:unset;cursor:pointer;display:flex;flex-direction:column;border:1px solid var(--gal-line,#1d3148);border-radius:12px;overflow:hidden;background:var(--gal-card,#050d17);transition:border-color .15s,transform .15s}
+.gal-card:hover,.gal-card:focus-visible{border-color:rgba(94,185,255,.7);transform:translateY(-1px)}
+.gal-card img,.gal-noimg{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;object-position:top;background:var(--gal-img,#071222)}
+.gal-noimg{display:grid;place-items:center;color:var(--gal-mute,#7e93aa);font-size:12px}
+.gal-card-body{display:flex;flex-direction:column;gap:5px;padding:9px 10px}
+.gal-card-body b{font-size:13px;color:var(--gal-text,#edf6ff)}
+.gal-card-body small{font:10.5px ui-monospace,monospace;color:var(--gal-mute,#7e93aa)}
+.gal-card .gal-chips,.gal-counts{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-start}
+.gal-sec{margin:12px 2px 7px;font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--gal-soft,#aebfd6)}
+.gal-sec small{font-weight:500;color:var(--gal-mute,#7e93aa);margin-left:4px}
+.gal-grid.main{grid-template-columns:repeat(auto-fill,minmax(340px,1fr))}
+.gal-thumb.family{cursor:pointer}

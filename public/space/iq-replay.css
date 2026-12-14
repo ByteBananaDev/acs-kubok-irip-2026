@@ -1,0 +1,18 @@
+.iq-player[hidden], .iq-player [hidden], .meteor-page [hidden] { display: none; }
+.iq-controls { margin: 0 0 8px; }
+.iq-seek { margin: 0 0 10px; font-variant-numeric: tabular-nums; }
+.iq-seek input { width: 100%; }
+.meteor-toolbar select { max-width: min(75vw, 34rem); }
+.hrpt-table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+.hrpt-table td,.hrpt-table th { text-align: left; padding: 8px; border-bottom: 1px solid var(--line,#26384a); }
+.hrpt-table tr[data-best] { background: #3c8c5426; }
+.hrpt-scroll { overflow-x: auto; }
+.hrpt-card { margin: 14px 0; padding: 16px; border: 1px solid var(--line,#26384a); border-radius: 12px; }
+.hrpt-card h2 { margin: 0 0 8px; }
+.iq-status:empty { display: none; }
+.hrpt-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.job-detail { margin-top: 10px; }
+.job-detail > summary { width: fit-content; cursor: pointer; padding: 6px 0; }
+.job-detail-body > dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 16px; margin: 8px 0 14px; }
+.job-detail-body dt { opacity: .75; }
+.job-detail-body dd { margin: 0; overflow-wrap: anywhere; }

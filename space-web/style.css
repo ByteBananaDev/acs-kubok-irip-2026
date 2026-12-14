@@ -1,0 +1,1323 @@
+:root {
+  color-scheme: dark;
+  --bg: #070f1c;
+  --panel: #0c1727;
+  --line: #203144;
+  --muted: #8496ab;
+  --text: #e7f0fa;
+  --cyan: #69dcdf;
+  --orange: #ffb468;
+}
+* {
+  box-sizing: border-box;
+}
+body[data-acs-active="space"] {
+  margin: 0;
+  background: var(--ux-bg, var(--bg));
+}
+.space-app {
+  color: var(--text);
+  font:
+    14px system-ui,
+    -apple-system,
+    Segoe UI,
+    sans-serif;
+}
+button,
+input,
+select {
+  font: inherit;
+}
+.space-app button {
+  color: inherit;
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 9px 12px;
+  cursor: pointer;
+}
+.space-app button:hover {
+  border-color: #527180;
+  background: #14283a;
+}
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--cyan);
+}
+.space-app button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.space-app button.active {
+  background: #14333e;
+  border-color: #387b84;
+  color: var(--cyan);
+}
+.space-header {
+  height: 78px;
+  padding: 0 26px;
+  display: flex;
+  align-items: center;
+  gap: 40px;
+  border-bottom: 1px solid var(--line);
+}
+.space-header .brand {
+  display: flex;
+  gap: 12px;
+  color: inherit;
+  text-decoration: none;
+  align-items: center;
+  letter-spacing: 2px;
+  font-size: 20px;
+}
+.space-header .brand b {
+  font-weight: 400;
+  color: var(--cyan);
+}
+.space-header .brand small {
+  display: block;
+  letter-spacing: 1.5px;
+  font-size: 9px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+.space-header .brandmark {
+  font-size: 36px;
+  color: var(--cyan);
+}
+.space-header nav {
+  display: flex;
+  gap: 8px;
+}
+nav .space-app button {
+  border: 0;
+}
+.space-header > .space-app .badge {
+  margin-left: auto;
+}
+.space-app .badge {
+  font-size: 11px;
+  border: 1px solid #335567;
+  background: #122c39;
+  padding: 5px 9px;
+  border-radius: 20px;
+  color: var(--cyan);
+}
+.space-app .badge.warn {
+  color: var(--orange);
+  border-color: #644f36;
+  background: #30281e;
+}
+.space-app {
+  height: calc(100dvh - 190px);
+  min-height: 620px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--ux-border, var(--line));
+  border-radius: 14px;
+  background: var(--bg);
+}
+.space-main {
+  display: grid;
+  grid-template-columns: 290px minmax(260px, 1fr) 275px;
+  flex: 1;
+  min-height: 0;
+}
+.space-main > aside {
+  padding: 23px 19px;
+  background: var(--panel);
+  overflow: auto;
+}
+.catalog {
+  border-right: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+}
+.details {
+  border-left: 1px solid var(--line);
+}
+.eyebrow {
+  font-size: 9px;
+  letter-spacing: 1.8px;
+  color: var(--muted);
+}
+.space-app h1 {
+  font-size: 21px;
+  letter-spacing: -0.5px;
+  margin: 10px 0 22px;
+  font-weight: 550;
+}
+.space-app h2 {
+  font-size: 23px;
+  letter-spacing: -0.4px;
+  font-weight: 550;
+  margin: 12px 0 5px;
+}
+.muted,
+.hint {
+  color: var(--muted);
+}
+.search {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0 10px;
+  gap: 8px;
+  background: #091321;
+}
+.search span {
+  font-size: 25px;
+  color: var(--muted);
+}
+input,
+select {
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #091321;
+  padding: 9px;
+  min-width: 0;
+}
+.search input {
+  border: 0;
+  background: transparent;
+  width: 100%;
+  outline: 0;
+  padding: 12px 0;
+}
+.chips {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  margin: 15px 0;
+}
+.chips .space-app button {
+  font-size: 11px;
+  padding: 5px 8px;
+}
+.list-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 10px;
+  color: var(--muted);
+  margin: 8px 0 10px;
+}
+.list-meta .space-app button {
+  padding: 4px 5px;
+  font-size: 10px;
+  border: 0;
+}
+.list {
+  overflow: auto;
+  flex: 1;
+  min-height: 170px;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 1px solid #17283a;
+  padding: 12px 6px;
+  cursor: pointer;
+}
+.row:hover,
+.row.focused {
+  background: #142939;
+}
+.row input {
+  accent-color: var(--orange);
+  margin: 0;
+}
+.row strong {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+}
+.row small {
+  display: block;
+  color: var(--muted);
+  font-size: 10px;
+  margin-top: 4px;
+}
+.row .status-dot {
+  margin-left: auto;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--cyan);
+}
+.aside-bottom {
+  padding-top: 17px;
+  font-size: 10px;
+  line-height: 1.8;
+  color: #bed0df;
+}
+.dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 100%;
+  margin-right: 5px;
+}
+.cyan {
+  background: var(--cyan);
+}
+.orange {
+  background: var(--orange);
+}
+.grey {
+  background: #748090;
+}
+.viewport {
+  position: relative;
+  min-width: 0;
+  background: #020813;
+  overflow: hidden;
+}
+#globe {
+  position: absolute;
+  inset: 0;
+}
+.map-top {
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  top: 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  pointer-events: none;
+}
+.map-top > * {
+  pointer-events: auto;
+}
+.glass {
+  padding: 13px 16px;
+  background: #091625db;
+  border: 1px solid #213649;
+  border-radius: 9px;
+  backdrop-filter: blur(10px);
+}
+.glass strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 450;
+  margin: 6px 0;
+}
+.glass > span:last-child {
+  font-size: 10px;
+  color: var(--muted);
+}
+.map-actions {
+  display: flex;
+  gap: 5px;
+  background: #091625df;
+  padding: 5px;
+  border-radius: 8px;
+}
+.map-actions .space-app button {
+  padding: 7px 10px;
+}
+.map-bottom {
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  bottom: 15px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  font-size: 10px;
+  color: #b4c7d7;
+  pointer-events: none;
+}
+.legend {
+  display: flex;
+  gap: 12px;
+}
+.source-switch {
+  position: absolute;
+  left: 20px;
+  bottom: 49px;
+  display: flex;
+  gap: 6px;
+}
+.source-switch .space-app button {
+  font-size: 10px;
+  background: #0b1929e8;
+}
+.orbit-visual {
+  position: relative;
+  margin: 15px 0 12px;
+  border: 1px solid #1c3041;
+  border-radius: 10px;
+  background: radial-gradient(ellipse at center, #15374a30, transparent);
+}
+.orbit-visual svg {
+  display: block;
+  width: 100%;
+  height: 135px;
+}
+.orbit-visual .space-app .badge {
+  position: absolute;
+  bottom: 9px;
+  right: 10px;
+}
+.space-app dl {
+  font-size: 11px;
+  margin: 15px 0 20px;
+}
+.space-app dl > div {
+  display: flex;
+  justify-content: space-between;
+  padding: 11px 0;
+  border-bottom: 1px solid #1c2c3e;
+  gap: 10px;
+}
+.space-app dt {
+  color: var(--muted);
+}
+.space-app dd {
+  margin: 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+}
+.primary,
+.secondary {
+  display: block;
+  width: 100%;
+  margin: 8px 0;
+  font-size: 12px;
+}
+.primary {
+  background: #64d9dc;
+  color: #071824;
+  border: 0;
+  font-weight: 650;
+}
+.primary:hover {
+  background: #89e5e7;
+}
+.hint {
+  font-size: 10px;
+  line-height: 1.7;
+  margin: 16px 0;
+}
+.quality-select {
+  border-top: 1px solid var(--line);
+  padding-top: 17px;
+  font-size: 11px;
+}
+.quality-select label {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--muted);
+}
+.quality-select select {
+  width: 100%;
+  font-size: 11px;
+}
+.space-footer {
+  height: 36px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 22px;
+  font-size: 10px;
+  color: var(--muted);
+}
+.space-footer i {
+  padding: 0 8px;
+  color: #365367;
+}
+.map-error {
+  position: absolute;
+  z-index: 3;
+  left: 10%;
+  right: 10%;
+  top: 40%;
+  padding: 20px;
+  background: #1d2637e8;
+  border: 1px solid #aa7b4b;
+  border-radius: 10px;
+  line-height: 1.8;
+}
+.space-app dialog {
+  background: #0c192a;
+  color: var(--text);
+  border: 1px solid #345063;
+  border-radius: 14px;
+  padding: 26px;
+  width: min(720px, 94vw);
+}
+.space-app dialog::backdrop {
+  background: #020710be;
+  backdrop-filter: blur(6px);
+}
+dialog .space-app h2 {
+  font-size: 24px;
+}
+.dialog-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+}
+.space-app dialog p {
+  font-size: 12px;
+  line-height: 1.8;
+  color: var(--muted);
+}
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin: 22px 0;
+}
+.form-grid label {
+  font-size: 11px;
+  color: var(--muted);
+}
+.form-grid input,
+.form-grid select {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+}
+.budget-results {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+.budget-results > div {
+  padding: 15px;
+  border: 1px solid #254252;
+  border-radius: 8px;
+  background: #102635;
+}
+.budget-results strong {
+  display: block;
+  color: var(--cyan);
+  font-size: 23px;
+  margin-bottom: 7px;
+}
+.budget-results small {
+  font-size: 10px;
+  color: var(--muted);
+}
+.cesium-viewer-bottom {
+  bottom: 4px !important;
+}
+.cesium-widget-credits {
+  font-size: 8px !important;
+}
+#globe canvas {
+  outline: none;
+}
+@media (max-width: 1100px) {
+  .space-main {
+    grid-template-columns: 240px 1fr;
+  }
+  .details {
+    position: absolute;
+    right: 12px;
+    bottom: 80px;
+    width: 230px;
+    max-height: 60vh;
+    z-index: 2;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: #0c1727ed;
+  }
+  .details .orbit-visual {
+    display: none;
+  }
+  .details .space-app h2 {
+    font-size: 18px;
+  }
+  .details .space-app dl > div {
+    padding: 6px 0;
+  }
+  .details .hint,
+  .quality-select {
+    display: none;
+  }
+  .map-bottom {
+    right: 255px;
+  }
+  .map-stats {
+    display: none;
+  }
+}
+@media (max-width: 700px) {
+  .space-header {
+    height: 65px;
+    padding: 0 13px;
+    gap: 15px;
+  }
+  .space-header .brand {
+    font-size: 16px;
+  }
+  .space-header .brandmark {
+    font-size: 27px;
+  }
+  .space-header .brand small {
+    font-size: 7px;
+  }
+  .space-header nav {
+    margin-left: auto;
+  }
+  .space-header nav #view-map {
+    display: none;
+  }
+  .space-header > .space-app .badge {
+    display: none;
+  }
+  .space-main {
+    height: auto;
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr 220px;
+    min-height: 620px;
+  }
+  .viewport {
+    grid-row: 1;
+  }
+  .catalog {
+    grid-row: 2;
+    padding: 12px;
+    border-top: 1px solid var(--line);
+  }
+  .catalog .eyebrow,
+  .catalog h1,
+  .aside-bottom {
+    display: none;
+  }
+  .search {
+    width: 45%;
+    float: left;
+  }
+  .chips {
+    position: absolute;
+    right: 12px;
+    bottom: 200px;
+    max-width: 48%;
+    margin: 0;
+  }
+  .list-meta {
+    margin: 6px 0;
+  }
+  .list {
+    display: flex;
+    gap: 6px;
+    min-height: 80px;
+  }
+  .row {
+    min-width: 145px;
+    padding: 8px;
+  }
+  .details {
+    right: 10px;
+    bottom: 285px;
+    width: 180px;
+    max-height: 42vh;
+    padding: 12px;
+  }
+  .details dl > div:nth-child(n + 4),
+  .details .secondary {
+    display: none;
+  }
+  .details .eyebrow {
+    font-size: 8px;
+  }
+  .map-top {
+    left: 10px;
+    right: 10px;
+    top: 10px;
+  }
+  .glass {
+    padding: 8px 10px;
+  }
+  .glass strong {
+    font-size: 10px;
+  }
+  .glass > span:last-child {
+    display: none;
+  }
+  .map-actions .space-app button {
+    font-size: 10px;
+    padding: 6px;
+  }
+  .map-bottom {
+    left: 10px;
+    right: 10px;
+    font-size: 8px;
+  }
+  .legend {
+    gap: 5px;
+  }
+  .source-switch {
+    left: 10px;
+    bottom: 39px;
+  }
+  .form-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .budget-results {
+    grid-template-columns: 1fr;
+  }
+  .space-footer {
+    height: 31px;
+    padding: 0 10px;
+    font-size: 8px;
+  }
+  .space-footer > span:last-child {
+    display: none;
+  }
+}
+
+/* SPACEOBJECTS1 B184 — fit Space into the common ACS ux19 shell. */
+.space-app .brand{font-size:20px;letter-spacing:2px}
+.space-app .brand b{font-weight:400;color:var(--cyan)}
+.space-app .brand small{font-size:9px}
+.space-app .catalog,.space-app .details{background:var(--panel)}
+body[data-acs-active="space"] .shell-main{padding-bottom:22px}
+body[data-acs-active="space"] .page-content{min-width:0}
+@media(max-width:780px){
+  .space-app{height:calc(100dvh - 250px);min-height:620px;border-radius:10px}
+}
+
+
+/* SPACEVIS1 B187 — focused LOD map, pass windows and precise picking. */
+.green{background:#44e39d}
+#globe{background:
+  radial-gradient(circle at 50% 42%,rgba(38,103,129,.18),transparent 28%),
+  radial-gradient(circle at 50% 50%,#06121e 0,#020813 62%,#01040a 100%)}
+.map-actions #context-toggle{min-width:148px}
+.pass-summary{
+  margin:14px 0 12px;
+  padding:12px;
+  border:1px solid #245047;
+  border-radius:10px;
+  background:linear-gradient(145deg,rgba(18,55,51,.76),rgba(9,24,35,.92));
+  box-shadow:inset 0 0 24px rgba(68,227,157,.04)
+}
+.pass-grid{display:grid;grid-template-columns:1fr;gap:8px;margin-top:10px}
+.pass-grid>div{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.pass-grid span{font-size:9px;color:#78a895;letter-spacing:1px}
+.pass-grid strong{font-size:10px;text-align:right;font-variant-numeric:tabular-nums;color:#baf7d7;font-weight:550}
+.space-hover-card{
+  position:fixed;
+  z-index:10050;
+  pointer-events:none;
+  max-width:310px;
+  padding:8px 10px;
+  color:#edf8ff;
+  background:rgba(5,18,29,.94);
+  border:1px solid rgba(105,220,223,.42);
+  border-radius:8px;
+  box-shadow:0 12px 34px rgba(0,0,0,.38);
+  backdrop-filter:blur(10px);
+  font:11px/1.35 system-ui,-apple-system,Segoe UI,sans-serif
+}
+.space-pick-menu{
+  position:fixed;
+  z-index:10060;
+  width:min(270px,calc(100vw - 24px));
+  padding:8px;
+  border:1px solid #31576b;
+  border-radius:10px;
+  background:rgba(6,20,32,.97);
+  box-shadow:0 18px 50px rgba(0,0,0,.5);
+  backdrop-filter:blur(14px)
+}
+.space-pick-title{padding:7px 8px 9px;color:#8496ab;font-size:9px;letter-spacing:1.4px;text-transform:uppercase}
+.space-pick-menu button{
+  width:100%;
+  display:block;
+  text-align:left;
+  color:#e7f0fa;
+  background:transparent;
+  border:0;
+  border-top:1px solid #173044;
+  padding:9px 8px;
+  cursor:pointer;
+  font:11px system-ui,-apple-system,Segoe UI,sans-serif
+}
+.space-pick-menu button:hover{background:#123146;color:#71f2ee}
+.details .primary{
+  box-shadow:0 0 24px rgba(105,220,223,.08)
+}
+.details #only-focus.active{
+  border-color:#ffb468;
+  color:#ffca88;
+  background:#382819
+}
+@media(max-width:700px){
+  .map-actions #context-toggle{display:none}
+}
+
+
+/* SPACETRACK1 B191 — stable model sizing and antenna follow controls. */
+.antenna-control{
+  margin:14px 0 12px;
+  padding:12px;
+  border:1px solid #29485b;
+  border-radius:10px;
+  background:linear-gradient(145deg,rgba(12,31,45,.94),rgba(7,20,31,.96))
+}
+.antenna-control-head{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:10px;
+  margin-bottom:10px
+}
+.antenna-control-head strong{
+  display:block;
+  margin-top:5px;
+  font-size:12px;
+  font-weight:600;
+  color:#dceef6
+}
+.tracking-pill{
+  max-width:105px;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  border:1px solid #315567;
+  border-radius:20px;
+  padding:4px 7px;
+  color:#8eb3c4;
+  font-size:9px
+}
+.tracking-pill.active{
+  border-color:#2b7157;
+  color:#8ff0bd;
+  background:#123126
+}
+.tracking-post{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  color:var(--muted);
+  font-size:10px
+}
+.tracking-post select{
+  width:112px;
+  padding:6px 8px;
+  font-size:10px
+}
+.tracking-target{
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  margin:10px 0;
+  padding:8px 0;
+  border-top:1px solid #1c3445;
+  border-bottom:1px solid #1c3445;
+  font-size:10px
+}
+.tracking-target span{color:var(--muted)}
+.tracking-target strong{
+  color:#bdeaf0;
+  font-variant-numeric:tabular-nums;
+  font-weight:550
+}
+.observer-confirm{
+  margin:0 0 9px;
+  padding:9px;
+  border:1px solid #6b5733;
+  border-radius:8px;
+  background:rgba(74,51,20,.28);
+  color:#d9e6ed;
+  font-size:9px;
+  line-height:1.45
+}
+.observer-confirm strong,.observer-confirm span{display:block}
+.observer-confirm span{
+  margin:4px 0 8px;
+  color:#ffd08a;
+  font-variant-numeric:tabular-nums
+}
+.observer-confirm button{
+  width:100%;
+  margin:0;
+  min-height:32px;
+  font-size:9px
+}
+.tracking-actions{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:7px
+}
+.tracking-actions button{
+  width:100%;
+  margin:0;
+  font-size:10px;
+  min-height:34px
+}
+.tracking-actions .danger{
+  grid-column:1/-1;
+  color:#ffd3d0;
+  background:#3a181c;
+  border:1px solid #6d3036
+}
+.tracking-actions .danger:hover{background:#4a2025}
+.tracking-note{
+  margin-top:9px;
+  color:#86a0b2;
+  font-size:9px;
+  line-height:1.5
+}
+.antenna-control button:disabled{
+  opacity:.42;
+  cursor:not-allowed
+}
+@media(max-width:1100px){
+  .antenna-control{padding:9px}
+  .tracking-actions{grid-template-columns:1fr}
+  .tracking-actions .danger{grid-column:auto}
+}
+@media(max-width:700px){
+  .antenna-control{margin:8px 0}
+  .tracking-post,.tracking-target,.tracking-note,.observer-confirm{display:none}
+}
+
+.tracking-antenna-meta{
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  min-height:18px;
+  margin-top:5px;
+  color:#7f9aab;
+  font-size:9px;
+  line-height:1.35
+}
+.tracking-antenna-meta .ok{color:#8ff0bd}
+.tracking-antenna-meta .warn{color:#ffd08a}
+
+/* SPACETRACK2 B205 — trajectories, ground track, passes list. */
+.yellow{background:#ffd166}
+.legend .dash{display:inline-block;width:14px;height:0;border-top:2px dashed #8ea3b5;vertical-align:middle;margin-right:2px}
+.legend{flex-wrap:wrap;row-gap:4px}
+/* SPACEMAP13: no legend and no notes on the map (they go to the ACS Space documentation) */
+#map-stats[hidden],#source-note:empty{display:none}
+/* SPACEMAP15: one border around the search (the ACS shell gives every input its own), no sideways scroll in the
+   catalog, "+" in the list, object actions in one row, messages and footer only when there is something to say */
+body.ux19 .search input,.space-app .search input{border:0;box-shadow:none;background:transparent;min-height:0;outline:0}
+.search:focus-within{border-color:#3d7f8f}
+.space-main > .catalog{overflow-x:hidden}
+.catalog .list-meta{flex-wrap:wrap;row-gap:6px}
+.object-sub{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.object-sub .badge{position:static}
+.row-add{flex:0 0 auto;width:26px;height:26px;padding:0;border-radius:50%;border:1px solid #335567;background:transparent;color:var(--cyan);font-size:16px;line-height:1;cursor:pointer}
+body.ux19 .row-add,.space-app .row-add{min-height:0;width:26px;height:26px;padding:0}
+.row-add:hover{background:#163344}
+.row-add.on{border-color:#ffb468;color:#ffca88;background:#382819;font-size:13px}
+.object-actions{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}
+body.ux19 .object-actions button,.space-app .object-actions button{flex:1 1 auto;width:auto;min-height:0;margin:0;padding:7px 10px;font-size:11.5px}
+body.ux19 .object-actions button.icon,.space-app .object-actions button.icon{flex:0 0 auto;padding:7px 11px}
+.object-actions button[hidden]{display:none}
+#detail-note:empty{display:none}
+.space-footer:has(#footer-status:empty):has(.link-chain[hidden]){display:none}
+.map-actions #trajectory-mode{min-width:136px}
+.map-actions #ground-track:disabled{opacity:.45}
+.pass-list{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:7px}
+.pass-list li{padding:7px 8px;border:1px solid #1f4a40;border-radius:8px;background:rgba(6,22,26,.55)}
+.pass-list li.active{border-color:#44e39d;background:rgba(28,84,60,.55);box-shadow:0 0 14px rgba(68,227,157,.12)}
+.pass-list li>div:first-child{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.pass-list strong{font-size:11px;font-variant-numeric:tabular-nums;color:#d6ffe9;font-weight:600}
+.pass-rel{font-size:10px;color:#9fd9bd;white-space:nowrap}
+.pass-list li.active .pass-rel{color:#44e39d;font-weight:600}
+.pass-meta{margin-top:3px;font-size:10px;color:#7fb19b;font-variant-numeric:tabular-nums}
+.pass-note{margin-top:8px;font-size:9.5px;color:#6f9d89;line-height:1.35}
+@media(max-width:700px){.map-actions #trajectory-mode,.map-actions #ground-track{display:none}}
+/* SPACERESILIENCE1 — state of VPS → Space Relay → Space Compute in the footer. */
+#footer-status{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.space-footer > span:last-child{flex:0 0 auto;white-space:nowrap}
+.space-footer .link-chain{display:flex;flex:0 0 auto;align-items:center;gap:4px;margin:0 12px;white-space:nowrap}
+.space-footer .link-chain[hidden]{display:none}
+.space-footer .link-chain i{padding:0 2px}
+.space-footer .link-chain b{font-weight:500;padding:2px 7px;border-radius:10px;border:1px solid var(--line);color:var(--muted)}
+.space-footer .link-chain b::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:5px;vertical-align:1px;background:#4b5d70}
+.space-footer .link-chain b.ok{color:var(--cyan);border-color:#335567}
+.space-footer .link-chain b.ok::before{background:var(--cyan)}
+.space-footer .link-chain b.fail{color:var(--orange);border-color:#644f36;background:#30281e}
+.space-footer .link-chain b.fail::before{background:var(--orange)}
+.space-footer .link-chain small{margin-left:6px;font-size:inherit}
+.space-footer .link-chain button{margin-left:6px;font-size:inherit;padding:2px 8px;border-radius:10px;border:1px solid #335567;background:#122c39;color:var(--cyan);cursor:pointer}
+.space-footer .link-chain button[hidden]{display:none}
+@media(max-width:1300px){.space-footer:has(.link-chain:not([hidden])) > span:last-child{display:none}}
+@media(max-width:700px){.space-footer .link-chain{margin:0 0 0 auto}.space-footer .link-chain i,.space-footer .link-chain small{display:none}.space-footer .link-chain b{padding:1px 5px}}
+
+/* SPACEPASS1 — sky plot of a pass, reminders and calendar export. */
+.sky-plot{margin:10px 0 0;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:6px}
+.sky-plot[hidden]{display:none}
+.sky-plot svg{width:100%;max-width:240px;aspect-ratio:1;display:block;overflow:visible}
+.sky-ring{fill:none;stroke:#245047;stroke-width:.8}
+.sky-plot circle.sky-ring:first-child{fill:rgba(4,16,22,.65);stroke:#3a7564}
+.sky-axis{stroke:#1d3d37;stroke-width:.6;stroke-dasharray:2 3}
+.sky-cardinal{fill:#9fd9bd;font-size:12px;font-weight:600;text-anchor:middle;dominant-baseline:middle}
+.sky-el{fill:#4f7d6c;font-size:8.5px}
+.sky-arc{fill:none;stroke:#ffb468;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.sky-arc.approx{stroke-dasharray:4 4;opacity:.75}
+.sky-mark{stroke:#06161a;stroke-width:1}
+.sky-mark.aos{fill:#44e39d}.sky-mark.tca{fill:#ffb468}.sky-mark.los{fill:#ff8a7a}
+.sky-label{font-size:10.5px;font-weight:600;font-variant-numeric:tabular-nums;paint-order:stroke;stroke:#06161a;stroke-width:2.5px}
+.sky-label.aos{fill:#8af0c0}.sky-label.tca{fill:#ffd2a0}.sky-label.los{fill:#ffb0a6}
+.sky-now{fill:#69dcdf;stroke:#06161a;stroke-width:1}
+.sky-now-halo{fill:rgba(105,220,223,.18);stroke:rgba(105,220,223,.6);stroke-width:.8}
+.sky-plot figcaption{width:100%;font-size:10px;line-height:1.45;color:#9fd9bd;font-variant-numeric:tabular-nums}
+.sky-plot figcaption div:last-child{margin-top:2px;font-size:9.5px;color:#6f9d89}
+.pass-list li{cursor:pointer}
+.pass-list li.picked{outline:1px solid #ffb468;outline-offset:-1px}
+.pass-remind{margin-top:10px;padding-top:10px;border-top:1px solid #1f4a40;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:10.5px;color:#baf7d7}
+.pass-remind label{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.pass-remind input[type=checkbox]{width:15px;height:15px;accent-color:#44e39d;margin:0}
+/* The ACS shell (shell19.css) gives every select 44px height and 15px text; keep this one compact. */
+body.ux19 #pass-remind select,#pass-remind select{min-height:0;height:26px;width:auto;font-size:11px;padding:0 6px;background:#0c1727;color:#e7f0fa;border:1px solid #245047;border-radius:6px}
+.pass-remind select:disabled{opacity:.5}
+.pass-remind button{flex:1 1 100%;margin:2px 0 0}
+.pass-remind small{flex:1 1 100%;font-size:9.5px;line-height:1.35;color:#6f9d89}
+
+/* SPACETIME1 — МСК / UTC switch in the header. */
+.tz-switch{display:inline-flex;border:1px solid #335567;border-radius:16px;overflow:hidden;margin-right:8px}
+body.ux19 .tz-switch button,.tz-switch button{min-height:0;height:26px;padding:0 11px;font-size:11px;font-weight:600;border:0;border-radius:0;background:transparent;color:var(--muted);cursor:pointer}
+body.ux19 .tz-switch button.active,.tz-switch button.active{background:#69dcdf;color:#071420}
+/* SPACEEPOCH1 — age of orbital elements. */
+#epoch{display:flex;flex-direction:column;align-items:flex-end;gap:1px}
+#epoch .epoch-age{font-size:10px;color:#7fb19b}
+#epoch.epoch-aging .epoch-age{color:#ffb468;font-weight:600}
+#epoch.epoch-old .epoch-age{color:#ff8a7a;font-weight:700}
+#epoch.epoch-old .epoch-age::before{content:"⚠ "}
+/* SPACEPASS2 — pass window and culmination filter. */
+.pass-controls{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:8px;font-size:10.5px;color:#9fd9bd}
+.pass-controls label{display:inline-flex;align-items:center;gap:5px}
+body.ux19 .pass-controls select,.pass-controls select{min-height:0;height:24px;width:auto;font-size:11px;padding:0 4px;background:#0c1727;color:#e7f0fa;border:1px solid #245047;border-radius:6px}
+/* SPACEANT1 — antenna direction on the sky plot. */
+.sky-antenna circle{fill:none;stroke:#e9f6ff;stroke-width:1.6}
+.sky-antenna line{stroke:#e9f6ff;stroke-width:1.6;stroke-linecap:round}
+.sky-antenna.untrusted circle,.sky-antenna.untrusted line{stroke:#8496ab;stroke-dasharray:2 2}
+.sky-antenna-lag{stroke:#e9f6ff;stroke-width:.9;stroke-dasharray:2 2;opacity:.7}
+/* SPACEPASS2 — compact pass block on phones (it used to be hidden below 700 px). */
+@media(max-width:700px){
+  .details .pass-summary{display:block;margin:8px 0;padding:8px}
+  .details .pass-summary .eyebrow{font-size:7.5px}
+  .details .sky-plot svg{max-width:150px}
+  .details .sky-plot figcaption{font-size:8.5px}
+  .details .pass-list li:nth-child(n+4){display:none}
+  .details .pass-list li{padding:5px 6px}
+  .details .pass-list strong{font-size:9.5px}
+  .details .pass-meta,.details .pass-note{font-size:8.5px}
+  .details .pass-controls{font-size:9px;gap:4px 8px}
+  .details .pass-remind{font-size:9px}
+  .details .pass-remind small{display:none}
+  body.ux19 .tz-switch button,.tz-switch button{height:22px;padding:0 7px;font-size:9.5px}
+  .tz-switch{flex:0 0 auto;margin-right:0}
+  .space-header nav #capacity-open{display:none}
+  .details .pass-controls label{font-size:8.5px;gap:3px}
+  body.ux19 .details .pass-controls select,.details .pass-controls select{height:20px;font-size:9px;padding:0 1px}
+}
+/* SPACEHEAD1 — header controls share one height and pill shape. */
+.space-header nav{align-items:center;gap:8px}
+body.ux19 .space-header nav > button,.space-header nav > button,
+.space-header nav > .badge,.space-header nav > .tz-switch{box-sizing:border-box;height:32px;min-height:0;margin:0;display:inline-flex;align-items:center;justify-content:center;border-radius:16px;font-size:12px;line-height:1;white-space:nowrap}
+body.ux19 .space-header nav > button,.space-header nav > button{padding:0 16px;border-color:#335567;background:#0c1727}
+.space-header nav > .badge{padding:0 14px}
+.space-header nav > .tz-switch{padding:2px;gap:2px;border:1px solid #335567;background:#0c1727;margin-right:0}
+body.ux19 .space-header .tz-switch button,.space-header .tz-switch button{height:26px;padding:0 12px;border-radius:13px;font-size:11.5px;letter-spacing:.3px}
+@media(max-width:700px){
+  body.ux19 .space-header nav > button,.space-header nav > button,
+  .space-header nav > .badge,.space-header nav > .tz-switch{height:28px;font-size:10px}
+  body.ux19 .space-header .tz-switch button,.space-header .tz-switch button{height:22px;padding:0 8px;font-size:9.5px}
+}
+
+/* SPACEORBIT1 — orbit filter with counts. */
+.orbit-filter{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:8px 0 2px}
+.orbit-filter-label{font-size:10px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-right:2px}
+body.ux19 .orbit-filter button,.space-app .orbit-filter button{min-height:0;height:26px;padding:0 9px;font-size:11px;border-radius:13px;display:inline-flex;align-items:center;gap:5px}
+.orbit-filter button small{font-size:9.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.orbit-filter button.active small{color:inherit;opacity:.8}
+/* SPACEPASS3 — schedule of passes for "my objects". */
+.pass-schedule{margin-top:10px;padding-top:8px;border-top:1px solid #1f4a40}
+.pass-schedule summary{cursor:pointer;font-size:10.5px;color:#baf7d7;font-weight:600;list-style-position:inside}
+.schedule-list{list-style:none;margin:8px 0 4px;padding:0;display:grid;gap:4px}
+.schedule-list li{display:grid;grid-template-columns:auto 1fr;gap:1px 8px;padding:5px 7px;border:1px solid #1f4a40;border-radius:7px;background:rgba(6,22,26,.55);cursor:pointer}
+.schedule-list li:hover{border-color:#3a7564}
+.schedule-list li.active{border-color:#44e39d;background:rgba(28,84,60,.55)}
+.schedule-list strong{font-size:10.5px;color:#d6ffe9;font-variant-numeric:tabular-nums;white-space:nowrap}
+.schedule-list span{font-size:10.5px;color:#e7f0fa;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.schedule-list small{grid-column:1/-1;font-size:9.5px;color:#7fb19b;font-variant-numeric:tabular-nums}
+.pass-schedule > small{display:block;font-size:9.5px;color:#6f9d89;line-height:1.35}
+/* SPACEANT2 — legend entry for the antenna beam. */
+.legend .beam{display:inline-block;width:14px;height:0;border-top:2px solid #e9f6ff;box-shadow:0 0 4px #e9f6ff;vertical-align:middle;margin-right:2px}
+@media(max-width:700px){
+  .orbit-filter{margin:4px 0}
+  .orbit-filter-label{display:none}
+  body.ux19 .orbit-filter button,.space-app .orbit-filter button{height:22px;padding:0 6px;font-size:9.5px}
+  .details .pass-schedule summary{font-size:9px}
+}
+
+/* SPACENOW1 — "Над станцией" filter button in the list header. */
+.list-meta{gap:6px;flex-wrap:nowrap}
+body.ux19 .list-meta button,.space-app .list-meta button{min-height:0;padding:5px 8px;font-size:10.5px;white-space:nowrap}
+.list-meta #list-count{margin-right:auto;white-space:nowrap}
+.space-app #above-filter span{font-variant-numeric:tabular-nums}
+.space-app #above-filter.active{background:#1b3a2a;border-color:#44e39d;color:#8af0c0}
+/* SPACEDOPPLER1 — Doppler panel under the sky plot. */
+.doppler{margin-top:8px;padding:8px;border:1px solid #1f4a40;border-radius:8px;background:rgba(6,22,26,.45)}
+.doppler[hidden]{display:none}
+.doppler-freq{display:flex;align-items:center;gap:6px;font-size:10.5px;color:#baf7d7}
+body.ux19 .doppler input,.doppler input{min-height:0;height:24px;width:92px;padding:0 6px;font-size:11px;background:#0c1727;color:#e7f0fa;border:1px solid #245047;border-radius:6px}
+.doppler svg{width:100%;display:block;margin-top:6px;overflow:visible}
+.dop-axis{stroke:#2a5a4d;stroke-width:.8;stroke-dasharray:3 3}
+.dop-curve{fill:none;stroke:#69dcdf;stroke-width:1.8;stroke-linejoin:round}
+.dop-now{fill:#ffb468;stroke:#06161a;stroke-width:1}
+.dop-tick{fill:#6f9d89;font-size:7.5px;font-variant-numeric:tabular-nums}
+.doppler small{display:block;margin-top:4px;font-size:9.5px;line-height:1.4;color:#9fd9bd;font-variant-numeric:tabular-nums}
+/* SPACESUN1 — naked-eye visibility. */
+.sky-arc-eye{fill:none;stroke:#fff3a6;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;opacity:.9}
+.pass-eye{display:inline-block;padding:0 6px;border-radius:8px;background:#3a3417;color:#fff3a6;font-size:9px;font-weight:600}
+#station-sky.eye-visible{color:#fff3a6;font-weight:600}
+@media(max-width:700px){.doppler svg{max-height:70px}.doppler small{font-size:8.5px}}
+
+/* SPACEANT4 — digital twin panel in the antenna block. */
+.antenna-twin{margin-top:10px;padding:9px;border:1px solid #29485b;border-radius:9px;background:rgba(6,18,30,.6)}
+.antenna-twin[hidden]{display:none}
+.antenna-twin.alarm{border-color:#ff8a7a;box-shadow:0 0 0 1px rgba(255,138,122,.35) inset}
+.twin-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+body.ux19 .twin-head button,.space-app .twin-head button{min-height:0;padding:4px 9px;font-size:10px;border-radius:12px}
+.antenna-twin svg{width:100%;display:block;margin:6px 0 4px}
+.twin-ring{fill:rgba(4,16,26,.7);stroke:#335567;stroke-width:1}
+.twin-quad{fill:rgba(4,16,26,.7);stroke:#335567;stroke-width:1}
+.twin-tick{stroke:#4f7d8f;stroke-width:1}
+.twin-ground{stroke:#5d7f68;stroke-width:1.4}
+.twin-card{fill:#9fd9e6;font-size:8.5px;font-weight:600;text-anchor:middle}
+.twin-deg{fill:#6f8fa0;font-size:7px;text-anchor:middle}
+.twin-cap{fill:#6f8fa0;font-size:7.5px;text-anchor:middle}
+.twin-actual{stroke:#e9f6ff;stroke-width:2.6;stroke-linecap:round;fill:none}
+.twin-actual.hub{fill:#e9f6ff;stroke:none}
+.twin-actual.dish{stroke-width:3}
+.twin-actual.untrusted{stroke:#8496ab;stroke-dasharray:3 2}
+.twin-actual.untrusted.hub{fill:#8496ab}
+.twin-target{stroke:#ffb468;stroke-width:1.6;stroke-dasharray:4 3;stroke-linecap:round}
+.twin-limit{fill:#ff8a7a;stroke:#06161a;stroke-width:1}
+.twin-deadzone{fill:none;stroke:#ff6b5b;stroke-width:4;stroke-linecap:butt;opacity:.85}
+.twin-route{display:block;margin-top:6px;padding:5px 7px;border-radius:6px;border:1px solid rgba(127,155,176,.35);font-size:9.5px;line-height:1.35;color:#c8dbe8}
+.twin-route[hidden]{display:none}
+.twin-route.ok{border-color:rgba(85,217,140,.4);color:#bdf3d2}
+.twin-route.warn{border-color:rgba(255,180,104,.55);color:#ffd9a8;background:rgba(255,180,104,.07)}
+.twin-route.bad{border-color:rgba(255,107,107,.55);color:#ffc2c2}
+.twin-route.info{color:#7f9bb0}
+.twin-rows{display:grid;grid-template-columns:auto 1fr 1fr;gap:2px 8px;font-size:10px;font-variant-numeric:tabular-nums;color:#d7e6f2}
+.twin-rows .twin-col{color:#9fd9e6;font-weight:600}
+.twin-rows .twin-label{color:#7f9bb0}
+.twin-rows .bad{color:#ff9d8f;font-weight:600}
+.twin-note{display:block;margin-top:5px;font-size:9.5px;line-height:1.35;color:#7f9bb0}
+/* The ACS shell gives every select 44px and 15px text: keep the antenna post picker compact. */
+body.ux19 .tracking-post select,.tracking-post select{min-height:0;height:28px;font-size:11px;padding:0 6px;max-width:100%}
+
+/* SPACEANT5 — off-target / emergency banner over the map. */
+.antenna-alert{position:absolute;z-index:4;left:50%;top:78px;transform:translateX(-50%);max-width:min(720px,90%);padding:9px 16px;border-radius:10px;background:#3b1714ee;border:1px solid #ff8a7a;color:#ffd2cb;font-size:12.5px;font-weight:600;box-shadow:0 6px 24px rgba(0,0,0,.45)}
+.antenna-alert[hidden]{display:none}
+/* SPACENOTE1 — operator note in the satellite card. */
+.sat-note{display:grid;gap:4px;margin-top:10px;font-size:10px;color:var(--muted)}
+body.ux19 .sat-note textarea,.sat-note textarea{min-height:0;resize:vertical;font:inherit;font-size:11px;line-height:1.35;padding:6px 8px;background:#0a1525;color:#e7f0fa;border:1px solid #29485b;border-radius:7px}
+/* SPACEGROUPS1 — CelesTrak groups row (shown only when Compute delivers groups). */
+.ct-groups[hidden]{display:none}
+.ct-groups{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+.ct-groups button,.ct-groups .orbit-filter-label{flex:0 0 auto}
+/* SPACEKEYS1 — hotkeys dialog. */
+.keys-list{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:14px 0 6px;font-size:12.5px}
+.keys-list dt{font-family:ui-monospace,Consolas,monospace;font-weight:700;color:#69dcdf;padding:1px 8px;border:1px solid #335567;border-radius:6px;text-align:center}
+.keys-list dd{margin:0;color:#d7e6f2;align-self:center}
+body.ux19 .space-header nav #keys-open,.space-header nav #keys-open{padding:0 11px}
+/* SPACESHIFT2 — shift plan dialog and print. */
+.space-app dialog.shift-plan{width:min(1100px,96vw)}
+.plan-controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:12px 0 4px;font-size:12px;color:#baf7d7}
+.plan-controls label{display:inline-flex;align-items:center;gap:6px}
+body.ux19 .plan-controls input,body.ux19 .plan-controls select,.plan-controls input,.plan-controls select{min-height:0;height:30px;font-size:12px;padding:0 8px;background:#0a1525;color:#e7f0fa;border:1px solid #29485b;border-radius:7px}
+body.ux19 .plan-controls button,.space-app .plan-controls button,.space-app dialog .plan-controls button{min-height:0;width:auto;flex:0 0 auto;padding:6px 12px;font-size:12px}
+.plan-table{width:100%;border-collapse:collapse;font-size:11.5px;font-variant-numeric:tabular-nums}
+.plan-table th{position:sticky;top:0;text-align:left;font-weight:600;color:#9fd9e6;background:#0c192a;padding:6px 8px;border-bottom:1px solid #345063}
+.plan-table td{padding:5px 8px;border-bottom:1px solid #1c2e40;color:#e7f0fa;vertical-align:top}
+.plan-table tbody tr{cursor:pointer}
+.plan-table tbody tr:hover td{background:#13263a}
+@media print{
+  @page{size:A4 landscape;margin:12mm}
+  html,body,body.ux19{background:#fff !important}
+  body *{visibility:hidden !important}
+  #shift-plan,#shift-plan *{visibility:visible !important}
+  #shift-plan{position:absolute !important;inset:0 auto auto 0 !important;width:100% !important;max-width:none !important;margin:0 !important;padding:0 !important;border:0 !important;background:#fff !important;color:#000 !important;box-shadow:none !important}
+  #shift-plan::backdrop{background:none !important}
+  #shift-plan .plan-controls,#plan-close{display:none !important}
+  #shift-plan h2,#shift-plan .eyebrow,#shift-plan p,.plan-table th,.plan-table td{color:#000 !important;background:#fff !important}
+  .plan-table th{border-bottom:1.5px solid #000 !important;position:static !important}
+  .plan-table td{border-bottom:1px solid #999 !important}
+}
+/* SPACEWALL1 — big-screen mode. */
+.wall[hidden]{display:none}
+body.space-wall .space-main{grid-template-columns:minmax(0,1fr) minmax(400px,34vw) !important}
+body.space-wall .space-main > .catalog,body.space-wall .space-main > .details{display:none !important}
+body.space-wall .space-app{background:var(--bg)}
+.wall{overflow:auto;padding:16px;border-left:1px solid var(--line);background:var(--panel)}
+.wall-head{display:grid;gap:4px;margin-bottom:12px}
+.wall-title{font-size:30px;font-weight:700;color:#e7f0fa;line-height:1.1}
+.wall-count{font-size:44px;font-weight:700;color:#ffb468;font-variant-numeric:tabular-nums;line-height:1.1}
+.wall-count.active{color:#44e39d}
+.wall-sub{font-size:15px;color:#9fd9bd;font-variant-numeric:tabular-nums}
+body.ux19 .wall-head button,.space-app .wall-head button{justify-self:start;min-height:0;padding:6px 12px;font-size:12px;margin-top:6px}
+.wall .sky-plot svg{max-width:420px}
+.wall .sky-plot figcaption{font-size:13px}
+.wall .pass-list strong{font-size:14px}
+.wall .pass-meta,.wall .pass-note{font-size:12px}
+.wall .doppler small,.wall .doppler-freq{font-size:12.5px}
+.wall .twin-rows{font-size:13px}
+.wall .twin-note{font-size:12px}
+.wall .pass-summary,.wall .antenna-control{display:block}
+/* SPACEBASEMAP1 — basemap picker and terrain switch. */
+.terrain-check{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:11px;color:var(--muted);cursor:pointer}
+.terrain-check[hidden]{display:none}
+.wall .twin-route{font-size:12px}
+/* B239: antenna forecast on the sky plot and in the pass list */
+.sky-zone-dead path,.sky-zone-dead circle{fill:rgba(255,92,92,.22);stroke:rgba(255,107,107,.75);stroke-width:.8}
+.sky-zone-overlap path,.sky-zone-overlap circle{fill:rgba(100,160,255,.12);stroke:rgba(120,170,255,.45);stroke-width:.6;stroke-dasharray:2 2}
+.sky-zone-el{fill:rgba(150,160,170,.2);stroke:rgba(170,180,190,.45);stroke-width:.6}
+.sky-fc-antenna{fill:none;stroke:#e6f2ff;stroke-width:1;stroke-dasharray:2.5 2.5;opacity:.7}
+.sky-fc{fill:none;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+.sky-fc-az_dead{stroke:#ff5c5c}.sky-fc-unwind{stroke:#ff8a3d}.sky-fc-el_high,.sky-fc-el_low{stroke:#b9a3ff}
+.sky-fc-lag{stroke:#ffe066}.sky-fc-slew{stroke:#7fd1ff;stroke-dasharray:3 3}
+.sky-plot figcaption .fc-head{margin-top:4px;padding:3px 6px;border-radius:5px;border:1px solid rgba(127,155,176,.35)}
+.sky-plot figcaption .fc-head.ok{border-color:rgba(85,217,140,.45);color:#bdf3d2}
+.sky-plot figcaption .fc-head.warn{border-color:rgba(255,180,104,.55);color:#ffd9a8}
+.sky-plot figcaption .fc-head.bad{border-color:rgba(255,107,107,.6);color:#ffc2c2;background:rgba(255,92,92,.07)}
+.sky-plot figcaption .fc-head.info{color:#9fb7c8}
+.sky-plot figcaption .fc-line{padding-left:8px;border-left:3px solid #555}
+.sky-plot figcaption .fc-az_dead{border-color:#ff5c5c}.sky-plot figcaption .fc-unwind{border-color:#ff8a3d}
+.sky-plot figcaption .fc-el_high,.sky-plot figcaption .fc-el_low{border-color:#b9a3ff}
+.sky-plot figcaption .fc-lag{border-color:#ffe066}.sky-plot figcaption .fc-slew{border-color:#7fd1ff}
+.sky-plot figcaption .fc-legend{color:#6f9d89;font-size:9.5px}
+.pass-fc{display:inline-block;padding:0 6px;border-radius:8px;font-size:9px;font-weight:600;background:#1d3a33;color:#bdf3d2}
+.pass-fc.warn{background:#3d2c14;color:#ffd9a8}.pass-fc.bad{background:#3d1717;color:#ffc2c2}.pass-fc.info{background:#1f2c36;color:#9fb7c8}
+
+/* B280 TRACKTRACE1: tracking session trajectory (plan vs actual) */
+.track-trace{margin-top:10px;padding:10px;border:1px solid #23414c;border-radius:8px;background:rgba(7,20,32,.55);font-size:12px}
+.track-trace .trace-head{font-weight:600;margin-bottom:6px}
+.track-trace .trace-svg{width:100%;height:auto;display:block}
+.track-trace .trace-grid{fill:none;stroke:#2c4a57;stroke-width:.8}
+.track-trace .trace-label{fill:#8ea6b8;font-size:8px}
+.track-trace .trace-pred{fill:none;stroke:#69dcdf;stroke-width:1.6}
+.track-trace .trace-act{fill:none;stroke:#f2a65a;stroke-width:1.6;stroke-dasharray:3 2}
+.track-trace .trace-err{fill:none;stroke:#f2a65a;stroke-width:1.3}
+.track-trace .trace-thr{stroke:#5fbf7a;stroke-width:.8;stroke-dasharray:2 2}
+.track-trace .trace-legend{color:#8ea6b8;margin-top:4px}
+.track-trace .trace-legend .k{display:inline-block;width:14px;height:2px;vertical-align:middle;margin:0 4px 0 8px}
+.track-trace .trace-legend .k.pred{background:#69dcdf}.track-trace .trace-legend .k.act{background:#f2a65a}
+.track-trace .trace-sum{margin-top:6px;line-height:1.4}
+
+/* B289 SUNTRACK1: antenna target switch (selected satellite / the Sun) */
+.tracking-kind{display:flex;gap:0;margin:6px 0 4px;border:1px solid #23414c;border-radius:8px;overflow:hidden;width:max-content}
+.tracking-kind button{border:0;border-radius:0;background:transparent;color:#9fb3cc;padding:5px 12px;font-size:12px;cursor:pointer}
+.tracking-kind button+button{border-left:1px solid #23414c}
+.tracking-kind button.active{background:#14333e;color:#e9f2ff}
+.tracking-kind button#target-kind-sun.active{background:#3a2a0c;color:#ffd27a}
+
+/* B290 SUNMAP1: Sun on the map */
+.map-actions button.sun-target{color:#ffd27a}
+.antenna-control.flash{animation:antflash 1.6s ease-out}
+@keyframes antflash{0%,30%{box-shadow:0 0 0 2px #ffd27a,0 0 24px #ffb14d88}100%{box-shadow:none}}
+
+/* SPACEDESIGN1 — one look for the whole page: controls 30 px high (pills in the header and filters, 8 px
+   corners on the map), one text size per level, nothing wraps inside a button, quieter headings. Comes last
+   so it wins over the layered rules above; body.ux19 is repeated where the ACS shell styles buttons itself. */
+:root{--ctl-h:30px;--ctl-r:8px;--pill-r:15px;--ctl-bg:#0c1727;--ctl-line:#2a4356;--panel-2:#091625e6}
+/* header: connection state on the left, tools on the right */
+.space-header{height:54px;gap:12px;padding:0 18px;justify-content:space-between}
+.space-header > #connection{display:inline-flex;align-items:center;gap:7px;height:var(--ctl-h);padding:0 13px;border-radius:var(--pill-r);font-size:12px;white-space:nowrap}
+.space-header > #connection::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 6px currentColor}
+.space-header nav{margin-left:auto;gap:6px}
+body.ux19 .space-header nav > button,.space-header nav > button,.space-header nav > .tz-switch,
+body.ux19 .space-header .settings-wrap > button,.space-header .settings-wrap > button{height:var(--ctl-h);border-radius:var(--pill-r);font-size:12px}
+body.ux19 .space-header nav button.icon,.space-header nav button.icon{width:var(--ctl-h);padding:0;display:inline-flex;align-items:center;justify-content:center;font-size:14px;border:1px solid #335567;background:var(--ctl-bg);color:inherit;min-height:0}
+.space-header nav a.icon{box-sizing:border-box;width:var(--ctl-h);height:var(--ctl-h);display:inline-flex;align-items:center;justify-content:center;border:1px solid #335567;border-radius:var(--pill-r);background:var(--ctl-bg);color:var(--text);font-size:14px;font-weight:600;text-decoration:none}
+.space-header nav a.icon:hover{border-color:#527180;background:#14283a}
+#keys-dialog a{color:var(--cyan)}
+.settings-wrap{position:relative}
+.settings-pop{position:absolute;right:0;top:calc(var(--ctl-h) + 8px);z-index:30;width:270px;padding:12px;border:1px solid var(--ctl-line);border-radius:10px;background:#0b1626f7;box-shadow:0 12px 32px rgba(0,0,0,.45)}
+.settings-pop[hidden]{display:none}
+.settings-pop .quality-select{border:0;padding:0}
+body.ux19 .settings-pop select,.settings-pop select{height:var(--ctl-h);min-height:0;padding:0 8px;font-size:12px;border-radius:var(--ctl-r)}
+.settings-pop .terrain-check{margin-top:10px}
+/* catalog: title, search, filters as pills of one size */
+.catalog > h1{font-size:17px;margin:0 0 14px}
+body.ux19 .chips button,.space-app .chips button,body.ux19 .orbit-filter button,.space-app .orbit-filter button,
+body.ux19 .list-meta button,.space-app .list-meta button{height:28px;min-height:0;padding:0 11px;border-radius:14px;font-size:11.5px;white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
+.chips{margin:12px 0 6px}
+.orbit-filter{margin:6px 0}
+body.ux19 select.ct-groups,select.ct-groups{display:block;width:100%;height:var(--ctl-h);min-height:0;margin:6px 0 2px;padding:0 8px;font-size:12px;border-radius:var(--ctl-r);border:1px solid var(--ctl-line);background:var(--ctl-bg);color:var(--text)}
+body.ux19 select.ct-groups[hidden],select.ct-groups[hidden]{display:none}  /* B387: the body.ux19 rule above outranked [hidden]: an empty drop-down showed under the orbit filter */
+.catalog .list-meta{margin:10px 0 8px}
+.list-meta #list-count{font-size:11px}
+/* map: the time and the tool bar on one line each, grouped tools, nothing wraps */
+.map-top{top:14px;left:14px;right:14px;gap:10px}
+.map-top > .glass{flex:0 0 auto;padding:8px 12px;border-radius:10px;white-space:nowrap}
+.glass strong{margin:3px 0 0;font-size:13.5px}
+.glass #source-note{display:block;margin-top:3px;white-space:normal;max-width:220px}
+.map-actions{flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:4px;padding:4px;border:1px solid #1d3346;border-radius:10px;background:var(--panel-2);backdrop-filter:blur(8px)}
+body.ux19 .map-actions button,.space-app .map-actions button{height:var(--ctl-h);min-height:0;min-width:0;padding:0 11px;border-radius:var(--ctl-r);font-size:12px;white-space:nowrap;line-height:1}
+body.ux19 .map-actions button.icon,.space-app .map-actions button.icon{width:var(--ctl-h);padding:0;font-size:14px}
+.map-actions #context-toggle,.map-actions #trajectory-mode{min-width:0}
+.map-actions .sep{width:1px;height:18px;background:#25405a;margin:0 3px}
+.map-actions .seg{display:inline-flex;border:1px solid var(--line);border-radius:var(--ctl-r);overflow:hidden}
+body.ux19 .map-actions .seg button,.space-app .map-actions .seg button{border:0;border-radius:0;height:calc(var(--ctl-h) - 2px)}
+.map-actions .seg button + button{border-left:1px solid var(--line)}
+.source-switch[hidden]{display:none}
+/* a narrow map (laptop, 1366 px): the tool bar goes under the time, left-aligned, no dangling separators */
+.viewport{container-type:inline-size}
+@container (max-width:740px){
+  .map-top{flex-direction:column;align-items:flex-start}
+  .map-actions{justify-content:flex-start;max-width:100%}
+  .map-actions .sep{display:none}
+  body.ux19 .map-actions button,.space-app .map-actions button{padding:0 8px;font-size:11.5px}
+}
+/* object card: a little denser */
+.details > h2{margin:6px 0 4px}
+.space-app .details dl{margin:12px 0 16px}
+.space-app .details dl > div{padding:8px 0}
+.details .pass-summary,.details .antenna-control{border-radius:10px}
+/* the twin table overflowed the narrow card on a phone (pre-existing): let the AZ/EL columns shrink */
+.twin-rows{grid-template-columns:auto minmax(0,1fr) minmax(0,1fr)}
+.twin-rows > span{min-width:0;overflow-wrap:anywhere}
+
+/* B387 SPACEMOBILE1 — the orbital map inside the ACS shell below 1100 px.
+   Before: the header row ran off the screen (tablet: Big screen/Load/Images/?/⚙ cut off),
+   the object card was laid OVER the map (on a phone it covered half of it and the map tools),
+   and the catalog was squeezed into a 220 px strip with the search cut. Now the page scrolls:
+   map, then the object card, then the catalog — nothing overlaps, nothing is cut. */
+@media (max-width:1100px){
+  .space-header{height:auto;min-height:56px;padding:8px 12px;flex-wrap:wrap;gap:8px 12px}
+  .space-header nav{flex-wrap:wrap;row-gap:6px;margin-left:0;max-width:100%}
+  .space-app,body.ux19 .space-app{height:auto;min-height:0;overflow:visible}
+  .space-main{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:none;height:auto;min-height:0}
+  .space-main > .viewport{order:1;grid-row:auto;height:min(64vh,600px);min-height:360px;position:relative}
+  .space-main > .details{order:2;position:static;inset:auto;width:auto;max-height:none;z-index:auto;
+    border:0;border-top:1px solid var(--line);border-radius:0;background:var(--panel);padding:16px}
+  .space-main > .catalog{order:3;grid-row:auto;border-right:0;border-top:1px solid var(--line);max-height:none;overflow:visible}
+  .space-main > .catalog .list{max-height:420px;overflow:auto}
+  .map-bottom{right:12px}
+}
+@media (max-width:700px){
+  .space-main > .viewport{height:min(58vh,480px);min-height:320px}
+  .space-main > .details{padding:12px}
+  .details dl > div:nth-child(n + 4),.details .secondary{display:revert}
+  .catalog .search{width:auto;float:none}
+  .catalog .chips{position:static;max-width:none;margin:8px 0 0}
+  .catalog .list{display:block;min-height:0}
+  .catalog .row{min-width:0}
+  .catalog h1{display:block}
+}

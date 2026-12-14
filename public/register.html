@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<title>Регистрация · ACS</title>
+<link href="/assets/theme.css?v=1.8.1.24-lasttest83-otherpages1-b340" rel="stylesheet"/>
+<link href="/assets/auth19.css?v=1.8.1.24-lasttest83-otherpages1-b340" rel="stylesheet"/>
+</head>
+<body class="auth19 landing-photo login-photo">
+<!-- STUDIE1 B297: self-registration of students with a МИРЭА e-mail (src/routes/register.js). -->
+<div class="auth-top"><a class="auth-brand" href="/"><span class="auth-mark"><img alt="" src="/assets/mirea-logo.svg"/></span><span><b>ACS</b><small>GROUND STATION</small></span></a></div>
+<main class="login-photo-main">
+  <section class="landing-photo-hero login-photo-hero">
+    <div class="landing-photo-kicker">Космоцентр ИРИ · РТУ МИРЭА</div>
+    <h1>Регистрация<br/>в ACS</h1>
+    <p class="landing-photo-desc">Новый аккаунт даёт просмотр ACS: состояние антенны, пролёты, расписание и данные, без управления станцией. Этим же аккаунтом входят в ACS Studie.</p>
+    <div class="landing-photo-actions login-photo-links">
+      <a class="landing-photo-link" href="/login" id="existingAccountLink">Уже есть аккаунт - войти</a>
+    </div>
+  </section>
+  <section class="auth-card login-photo-card">
+    <div class="auth-eyebrow">Космоцентр ИРИ · РТУ МИРЭА</div><h1>Регистрация</h1>
+    <div class="auth-sub" id="sub">Только с университетской почтой.</div>
+    <div class="msg err" id="err" style="display:none"></div>
+    <div class="msg" id="closed" style="display:none">Регистрация сейчас закрыта. Аккаунт выдаёт администратор ACS.</div>
+    <form id="form" style="display:none">
+      <div class="form-row"><label for="full_name">Фамилия и имя</label><input autocomplete="name" id="full_name" maxlength="120" name="full_name" required/></div>
+      <div class="form-row"><label for="student_id">Номер студенческого билета</label><input autocapitalize="characters" autocomplete="off" id="student_id" maxlength="24" name="student_id" required spellcheck="false"/></div>
+      <div class="form-row"><label for="email">Почта МИРЭА</label><input autocomplete="email" id="email" inputmode="email" maxlength="254" name="email" required type="email"/></div>
+      <div class="form-row"><label for="username">Логин для входа</label><input autocapitalize="off" autocomplete="username" id="username" maxlength="32" name="username" pattern="[a-zA-Z0-9._\-]{3,32}" required spellcheck="false"/></div>
+      <div class="form-row"><label for="password">Пароль</label><input autocomplete="new-password" id="password" maxlength="200" name="password" required type="password"/></div>
+      <div class="form-row"><label for="password2">Пароль ещё раз</label><input autocomplete="new-password" id="password2" maxlength="200" name="password2" required type="password"/></div>
+      <div class="form-row consent-row"><label for="consent" style="text-transform:none;letter-spacing:0;font-weight:500;display:flex;gap:8px;align-items:flex-start;"><input id="consent" name="consent" required style="width:auto;margin-top:3px;" type="checkbox"/><span>Согласен(на) на обработку указанных данных (ФИО, номер студенческого билета, почта, логин) для учётной записи ACS Космоцентра.</span></label></div>
+      <button class="btn" id="submit" type="submit">Получить код</button>
+    </form>
+    <form id="formCode" style="display:none;">
+      <div class="sub" id="codeHint" style="margin-bottom:14px;">На вашу почту отправлен код. Введите его.</div>
+      <div class="form-row"><label for="code">Код из письма</label><input autocomplete="one-time-code" id="code" inputmode="numeric" maxlength="6" name="code" placeholder="000000" style="letter-spacing:6px;font-size:20px;text-align:center;font-family:ui-monospace,monospace;"/></div>
+      <button class="btn" id="submitCode" type="submit">Создать аккаунт</button>
+      <div style="text-align:center;margin-top:10px;"><a href="#" id="back" style="font-size:12px;color:var(--auth-mute);">← назад</a></div>
+    </form>
+    <div class="auth-foot">radio.rtymirea.ru · вход - логин, пароль и код из письма</div>
+  </section>
+</main>
+<script src="/assets/common.js?v=1.8.1.24-lasttest83-otherpages1-b340"></script>
+<script>
+  const $ = (id) => document.getElementById(id);
+  // Only this fixed local destination is accepted, never an arbitrary URL.
+  const nextService = ['/studie','/nas'].includes(new URLSearchParams(location.search).get('next')) ? new URLSearchParams(location.search).get('next') : '';
+  const continueStudie = !!nextService;
+  if (continueStudie) $('existingAccountLink').href = '/login?next=' + encodeURIComponent(nextService);
+  const errBox = $('err');
+  let cfg = null; let challengeId = null; let usernameTouched = false;
+  function showErr(msg) { errBox.textContent = msg; errBox.style.display = 'block'; }
+  function hideErr() { errBox.style.display = 'none'; }
+  const ERR = {
+    email_invalid: 'Проверьте адрес почты.',
+    username_invalid: 'Логин: 3-32 символа, латинские буквы, цифры, точка, дефис, подчёркивание.',
+    username_taken: 'Такой логин уже занят. Выберите другой.',
+    full_name_invalid: 'Укажите фамилию и имя.',
+    student_id_invalid: 'Проверьте номер студенческого билета: буквы и цифры, как в билете.',
+    student_id_taken: 'С этим номером студенческого билета уже есть аккаунт. Войдите или обратитесь к администратору.',
+    password_too_long: 'Пароль слишком длинный.',
+    password_complexity: 'В пароле должны быть латинские буквы и цифры.',
+    consent_required: 'Нужно согласие на обработку данных.',
+    register_rate_limited: 'Слишком много попыток. Повторите позже.',
+    register_mail_unavailable: 'Не удалось отправить письмо. Попробуйте через несколько минут.',
+    code_expired: 'Код истёк. Начните регистрацию заново.',
+    too_many_attempts: 'Слишком много попыток. Начните регистрацию заново.',
+    challenge_invalid: 'Запрос устарел. Начните регистрацию заново.',
+    registration_conflict: 'На эту почту уже есть аккаунт. Войдите или обратитесь к администратору.',
+  };
+  function errText(b) {
+    if (!b) return 'Ошибка. Попробуйте ещё раз.';
+    if (b.error === 'email_domain_not_allowed') return 'Нужна почта МИРЭА: ' + (b.domains || (cfg && cfg.domains) || []).map(d => '@' + d).join(', ') + '.';
+    if (b.error === 'password_too_short') return 'Пароль не короче ' + b.min_length + ' символов.';
+    if (b.error === 'code_invalid') return 'Неверный код' + (b.attempts_left != null ? ' (осталось попыток: ' + b.attempts_left + ')' : '') + '.';
+    return ERR[b.error] || 'Ошибка. Попробуйте ещё раз.';
+  }
+  (async () => {
+    try { cfg = await ACS.api('/api/register/config'); }
+    catch (err) {
+      $('sub').style.display = 'none';
+      if (err.status === 404 && err.body && err.body.error === 'registration_disabled') $('closed').style.display = 'block';
+      else showErr('Не удалось проверить доступность регистрации. Перезагрузите страницу или повторите позже.');
+      return;
+    }
+    $('sub').textContent = 'Только с почтой ' + cfg.domains.map(d => '@' + d).join(' или ') + '. Пароль не короче ' + cfg.password_min_length + ' символов, с буквами и цифрами.';
+    $('form').style.display = 'block';
+    $('full_name').focus();
+  })();
+  $('username').addEventListener('input', () => { usernameTouched = true; });
+  $('email').addEventListener('input', () => {
+    if (usernameTouched) return;
+    const local = $('email').value.split('@')[0].toLowerCase().replace(/[^a-z0-9._-]/g, '').slice(0, 32);
+    $('username').value = local;
+  });
+  $('form').addEventListener('submit', async (e) => {
+    e.preventDefault(); hideErr();
+    if ($('password').value !== $('password2').value) return showErr('Пароли не совпадают.');
+    const b = $('submit'); b.disabled = true; b.textContent = 'Отправка…';
+    try {
+      const r = await ACS.api('/api/register', { method: 'POST', body: JSON.stringify({
+        full_name: $('full_name').value, student_id: $('student_id').value, email: $('email').value, username: $('username').value,
+        password: $('password').value, consent: $('consent').checked }) });
+      challengeId = r.challenge_id;
+      $('codeHint').textContent = r.test_mode ? 'Тестовый режим: код записан в журнал сервера.' : 'Код отправлен на ' + (r.email_hint || 'вашу почту') + '. Он действует 10 минут.';
+      $('form').style.display = 'none'; $('formCode').style.display = 'block'; $('code').focus();
+    } catch (err) { showErr(errText(err.body)); }
+    finally { b.disabled = false; b.textContent = 'Получить код'; }
+  });
+  $('formCode').addEventListener('submit', async (e) => {
+    e.preventDefault(); hideErr();
+    const b = $('submitCode'); b.disabled = true; b.textContent = 'Проверка…';
+    try {
+      const r = await ACS.api('/api/register/verify', { method: 'POST', body: JSON.stringify({ challenge_id: challengeId, code: $('code').value.trim() }) });
+      location.href = '/login?registered=1&u=' + encodeURIComponent(r.username) + (continueStudie ? '&next=' + encodeURIComponent(nextService) : '');
+    } catch (err) {
+      showErr(errText(err.body));
+      if (err.body && ['code_expired', 'too_many_attempts', 'challenge_invalid', 'username_taken', 'registration_conflict', 'student_id_taken'].includes(err.body.error)) {
+        $('formCode').style.display = 'none'; $('form').style.display = 'block';
+      }
+    } finally { b.disabled = false; b.textContent = 'Создать аккаунт'; }
+  });
+  $('back').addEventListener('click', (e) => { e.preventDefault(); hideErr(); $('formCode').style.display = 'none'; $('form').style.display = 'block'; });
+</script>
+</body>
+</html>
+
+

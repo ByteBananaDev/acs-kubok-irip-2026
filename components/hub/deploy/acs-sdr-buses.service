@@ -1,0 +1,17 @@
+[Unit]
+Description=ACS SDR independent raw buses (RTL-SDR + SDRplay RSPdx + HackRF One)
+After=network-online.target acs-hub.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=acs-hub
+Group=acs-hub
+WorkingDirectory=/opt/acs-hub/current
+ExecStart=/usr/bin/python3 /opt/acs-hub/current/tools/run_sdr_buses.py --bind 10.70.0.3 --rtl-input 17355 --rtl-output 17365 --rspdx-input 17356 --rspdx-output 17366 --hackrf-input 17357 --hackrf-output 17367
+Restart=always
+RestartSec=2
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,20 @@
+[Unit]
+Description=ACS unified Fleet and Space WireGuard ingress
+After=network-online.target acs-space-relay.service acs-fleet-wg.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 /usr/local/lib/acs/acs-fleet-space-ingress.py
+Restart=always
+RestartSec=2
+User=root
+Group=root
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/run
+
+[Install]
+WantedBy=multi-user.target

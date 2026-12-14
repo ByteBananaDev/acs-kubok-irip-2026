@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<title>Камеры · ACS</title>
+<link href="/assets/theme.css?v=1.8.1.24-lasttest83-otherpages1-b340" rel="stylesheet"/><link rel="stylesheet" href="/assets/theme-light.css?v=1.8.1.24-lasttest83-otherpages1-b340"/><script src="/assets/theme-boot.js?v=1.8.1.24-lasttest83-otherpages1-b340"></script>
+<link href="/assets/shell19.css?v=1.8.1.65-lasttest124-plutomgr1-b388" rel="stylesheet"/>
+<style>
+  .cams-page{display:flex;flex-direction:column;gap:10px}
+  .cams-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+  .status-row{display:flex;gap:7px;flex-wrap:wrap}
+  .pill{font-family:ui-monospace,monospace;font-size:11px;border:1px solid var(--border);background:var(--bg-soft);border-radius:999px;padding:4px 8px;color:var(--text-soft)}
+  .pill.ok{color:#39d98a;background:rgba(46,160,90,.12)}
+  .pill.err{color:#ff7f8f;background:rgba(244,63,94,.12)}
+  .toolbar-actions{display:flex;gap:8px;flex-wrap:wrap}
+  .nvr-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;min-width:0;align-items:start}
+  .cam{background:#06101c;border:1px solid rgba(148,163,184,.24);border-radius:14px;overflow:hidden;min-width:0;box-shadow:0 8px 24px rgba(0,0,0,.14);display:flex;flex-direction:column}
+  .cam-head{height:42px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 10px;border-bottom:1px solid rgba(148,163,184,.16)}
+  .cam-left{display:flex;align-items:center;gap:8px;min-width:0}
+  .cam-title{font-size:13px;font-weight:850;color:#e5efff;white-space:nowrap}
+  .live-dot{width:7px;height:7px;border-radius:50%;background:#58697f;box-shadow:0 0 0 3px rgba(88,105,127,.12)}
+  .cam.live .live-dot{background:#37d67a;box-shadow:0 0 0 3px rgba(55,214,122,.12)}
+  .cam.error .live-dot{background:#ff596b;box-shadow:0 0 0 3px rgba(255,89,107,.12)}
+  .cam-controls{display:flex;align-items:center;gap:6px;min-width:0}
+  .cam-controls select{height:30px;min-width:118px;max-width:150px;margin:0;padding:4px 28px 4px 8px;font-size:12px}
+  .icon-btn{height:30px;min-width:34px;border:1px solid var(--border);border-radius:8px;background:var(--bg-soft);color:var(--text-soft);cursor:pointer;font-size:14px}
+  .icon-btn:hover{color:var(--text);border-color:var(--blue-border)}
+  .icon-btn.pinned{color:#8bcaff;border-color:#58a9ff;background:rgba(88,169,255,.14);box-shadow:inset 0 0 0 1px rgba(88,169,255,.12)}
+  .cam-view{position:relative;width:100%;aspect-ratio:16/9;min-height:0;background:#020711;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .cam-view img{width:100%;height:100%;display:block;object-fit:fill;object-position:center;background:#020711}
+  .cam-overlay{position:absolute;left:9px;bottom:9px;background:rgba(2,7,17,.68);backdrop-filter:blur(6px);border:1px solid rgba(148,163,184,.22);border-radius:8px;padding:4px 7px;font:11px ui-monospace,monospace;color:#dbeafe;pointer-events:none}
+  .cam-state{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;color:#9fb0c9;background:#020711;font-size:12px;line-height:1.5}
+  .cam.live .cam-state{display:none}
+  .cam.error .cam-state{color:#ff9baa;background:rgba(2,7,17,.9)}
+  .cam-foot{min-height:34px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;color:var(--text-mute);font-size:11px;border-top:1px solid rgba(148,163,184,.12)}
+  /* B382: the PTZ panel (status, probe, speed) was display:none, so no PTZ answer or error was ever visible */
+  .ptz-hint{display:block;position:absolute;right:10px;top:10px;z-index:5;max-width:min(420px,62%);padding:7px 10px;border-radius:9px;border:1px solid rgba(148,163,184,.22);background:rgba(2,7,17,.78);backdrop-filter:blur(7px);font:11px ui-monospace,monospace;color:#dbeafe;line-height:1.5;text-align:right}
+  .ptz-speed-row{display:flex;align-items:center;gap:8px;justify-content:flex-end;margin-top:6px}
+  .ptz-speed-row input{width:150px;accent-color:#60a5fa}
+  .ptz-controls{position:absolute;right:10px;bottom:10px;z-index:6;display:grid;grid-template-columns:repeat(3,38px);grid-template-rows:repeat(3,34px);gap:4px;padding:6px;border:1px solid rgba(148,163,184,.28);border-radius:11px;background:rgba(2,7,17,.78);backdrop-filter:blur(7px);box-shadow:0 8px 24px rgba(0,0,0,.25)}
+  .ptz-controls button{border:1px solid rgba(148,163,184,.3);border-radius:8px;background:rgba(15,29,49,.94);color:#e5efff;font:800 17px/1 inherit;cursor:pointer;touch-action:none;user-select:none}
+  .ptz-controls button:hover:not(:disabled){border-color:#60a5fa;background:rgba(30,64,105,.95)}
+  .ptz-controls button:active:not(:disabled),.ptz-controls button.held{background:#4da3ff;color:#04101f;border-color:#4da3ff}
+  .ptz-controls button:disabled{opacity:.35;cursor:not-allowed}
+  .ptz-controls .ptz-up{grid-column:2;grid-row:1}.ptz-controls .ptz-left{grid-column:1;grid-row:2}.ptz-controls .ptz-stop{grid-column:2;grid-row:2;color:#ff8b94}.ptz-controls .ptz-right{grid-column:3;grid-row:2}.ptz-controls .ptz-down{grid-column:2;grid-row:3}.ptz-controls .ptz-zout{grid-column:1;grid-row:1;font-size:14px}.ptz-controls .ptz-zin{grid-column:3;grid-row:1;font-size:14px}
+  .ptz-hint b{color:#fff}
+  .ptz-status{display:block;white-space:pre-line;word-break:break-word;text-align:left}
+  .ptz-hint.probe-open{max-width:min(640px,92%);max-height:calc(100% - 20px);overflow:auto;z-index:8}
+  .ptz-status.err{color:#ff9baa}.ptz-status.ok{color:#7ee2a8}
+  .ptz-keys,.ptz-speed-row{display:none}
+  .cam.ptz-active .ptz-speed-row{display:flex}
+  .ptz-speed-row input{width:110px}
+  .cam.ptz-active{border-color:#4da3ff;box-shadow:0 0 0 1px rgba(77,163,255,.45),0 8px 24px rgba(0,0,0,.14)}
+  .ptz-probe-btn{margin-top:5px;height:24px;padding:0 9px;border:1px solid rgba(96,165,250,.55);border-radius:7px;background:rgba(15,29,49,.94);color:#bfdbfe;font:700 11px ui-monospace,monospace;cursor:pointer}
+  .ptz-probe-btn:hover{background:rgba(30,64,105,.95);color:#fff}
+  .popout-bar{display:none}
+  body.camera-popout .popout-bar{display:flex;position:absolute;left:10px;top:10px;z-index:7;gap:6px;align-items:center;padding:5px 8px;border:1px solid rgba(148,163,184,.25);border-radius:9px;background:rgba(2,7,17,.72);backdrop-filter:blur(7px);font:12px ui-monospace,monospace;color:#dbeafe}
+  body.camera-popout .ptz-keys{display:block}
+  body.camera-popout .ptz-speed-row{display:flex}
+  body.camera-popout .ptz-speed-row input{width:150px}
+  body.camera-popout .ptz-probe-btn{height:30px;font-size:12px}
+  body.camera-popout .ptz-hint{font-size:12px;max-width:min(460px,46%)}
+  body.camera-popout .ptz-controls{right:16px;bottom:16px;grid-template-columns:repeat(3,54px);grid-template-rows:repeat(3,48px);gap:6px;padding:8px}
+  body.camera-popout .ptz-controls button{font-size:22px}
+  .hint{font-size:12px;color:var(--text-mute)}
+  .channel-strip{display:flex;gap:5px;flex-wrap:wrap}
+  .channel-strip span{border:1px solid rgba(148,163,184,.18);border-radius:6px;padding:3px 6px;font:10px ui-monospace,monospace;color:var(--text-mute)}
+  body.camera-popout{background:#020711;overflow:hidden}
+  body.camera-popout .shell{display:block!important;min-height:100vh}
+  body.camera-popout .top-bar,
+  body.camera-popout #acsMissionBar,
+  body.camera-popout .mission-bar,
+  body.camera-popout #acsHaBanner,
+  body.camera-popout .shell-mobile-toggle,
+  body.camera-popout .side,
+  body.camera-popout .page-head,
+  body.camera-popout .cams-toolbar,
+  body.camera-popout .cams-page > section.card,
+  body.camera-popout #channelStrip{display:none!important}
+  body.camera-popout .shell-main{width:100%!important;max-width:none!important;margin:0!important;padding:0!important}
+  body.camera-popout .page-content{padding:0!important;margin:0!important;max-width:none!important}
+  body.camera-popout .cams-page{height:100vh;gap:0}
+  body.camera-popout .nvr-grid{display:block;height:100vh}
+  body.camera-popout .cam{height:100vh;border:0;border-radius:0;box-shadow:none}
+  body.camera-popout .cam-head{display:none!important}
+  body.camera-popout .cam-view{flex:1;height:100vh;min-height:0;aspect-ratio:auto}
+  body.camera-popout .cam-view img{width:100%;height:100%;object-fit:fill}
+  body.camera-popout .cam-overlay,
+  body.camera-popout .acs-mini-camera{display:none!important}
+  @media(max-width:1050px){
+    .nvr-grid{grid-template-columns:1fr}
+    .cam-view{min-height:0}
+  }
+</style>
+</head>
+<body class="ux19" data-acs-active="cameras">
+<script>
+if(new URLSearchParams(location.search).get('popout')==='1'){
+  document.body.classList.add('camera-popout');
+}
+</script>
+<header class="top-bar" id="topBar" style="display:none"></header>
+<div class="shell">
+<aside class="side">
+  <div class="brand-row"><a class="brand" href="/dashboard"><span class="brand-mark"><img alt="" src="/assets/mirea-logo.svg"/></span><span><b>ACS</b><small>GROUND STATION</small></span></a></div>
+  <nav aria-label="Основная навигация" class="side-nav" id="acsShellNav"></nav>
+  <div class="side-foot"><div class="user-card"><span class="user-avatar" id="shellUserAvatar">?</span><span class="user-meta"><span class="user-name" id="shellUserName">—</span><br/><span class="user-role" id="shellUserRole">—</span></span></div><div class="side-actions"><button class="side-action" id="shellLogout">Выйти</button></div></div>
+</aside>
+<main class="shell-main">
+  <div class="page-head">
+    <div>
+      <div class="crumb">ПРИЁМ И ДАННЫЕ / КАМЕРЫ</div>
+      <h1>Камеры</h1>
+      <div class="page-subtitle">4 независимых окна · видеорегистратор Б419 · поток через HUB</div>
+    </div>
+  </div>
+  <div class="page-content cams-page">
+    <section class="card">
+      <div class="cams-toolbar">
+        <div>
+          <div class="status-row" id="statusRow"><span class="pill">загрузка…</span></div>
+          <div class="hint" style="margin-top:7px">В сетке используется SUB-поток для снижения нагрузки. Кнопка ⛶ открывает выбранную камеру отдельным окном с MAIN-потоком, поэтому основная панель ACS остаётся доступной.</div>
+        </div>
+        <div class="toolbar-actions">
+          <button class="btn secondary" id="refreshAll" type="button">Обновить все</button>
+          <button class="btn secondary" id="resetChannels" type="button">1 · 2 · 3 · 4</button>
+        </div>
+      </div>
+      <div id="msg"></div>
+    </section>
+    <div class="nvr-grid" id="grid"></div>
+    <div class="channel-strip" id="channelStrip"></div>
+  </div>
+</main>
+</div>
+<script src="/assets/common.js?v=1.8.1.24-lasttest83-otherpages1-b340"></script>
+<script src="/assets/shell19.js?v=1.8.1.83-lasttest142-fans1-b406"></script>
+<script>(function bootShell(){
+  if(new URLSearchParams(location.search).get('popout')==='1') return;
+  if(window.ACS&&ACS.getUser&&ACS.getUser()){ACSShell19.render({active:document.body.dataset.acsActive});return;}
+  setTimeout(bootShell,80);
+})();</script>
+<script>
+(() => {
+  let user=null, meta=null, selected=[1,2,3,4], ptzSpeed=100;
+  const $=id=>document.getElementById(id);
+  const params=new URLSearchParams(location.search);
+  const popoutMode=params.get('popout')==='1';
+  const requestedPopoutChannel=Number(params.get('channel')||0);
+  const popoutWindows=new Map();
+  const viewId=(()=>{
+    const key=popoutMode?'acs.cameras.popoutViewId':'acs.cameras.viewId';
+    let value=sessionStorage.getItem(key);
+    if(!/^[a-zA-Z0-9_-]{8,80}$/.test(String(value||''))){
+      value=(globalThis.crypto?.randomUUID?.()||('view-'+Date.now()+'-'+Math.random().toString(36).slice(2))).replace(/[^a-zA-Z0-9_-]/g,'');
+      sessionStorage.setItem(key,value);
+    }
+    return value;
+  })();
+  const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+
+  function storageKey(){
+    const who=user?.id??user?.username??'anon';
+    return 'acs.cameras.nvr4.'+String(who);
+  }
+
+  function loadSaved(){
+    try{
+      const raw=JSON.parse(localStorage.getItem(storageKey())||'null');
+      if(Array.isArray(raw)&&raw.length===4) selected=raw.map(Number);
+    }catch(_){}
+    selected=selected.map((n,i)=>Number.isInteger(n)&&n>=1&&n<=meta.channel_count?n:i+1);
+  }
+
+  function save(){ localStorage.setItem(storageKey(),JSON.stringify(selected)); }
+
+  function ptzSpeedStorageKey(){
+    const who=user?.id??user?.username??'anon';
+    return 'acs.cameras.ptzSpeed.v4.'+String(who);
+  }
+
+  function loadPtzSpeed(){
+    const raw=Number(localStorage.getItem(ptzSpeedStorageKey()));
+    if(Number.isFinite(raw)&&raw>=10&&raw<=100) ptzSpeed=Math.round(raw/10)*10;
+    else ptzSpeed=100;
+  }
+
+  function setPtzSpeed(value,slot=null){
+    ptzSpeed=Math.max(10,Math.min(100,Math.round(Number(value)/10)*10));
+    localStorage.setItem(ptzSpeedStorageKey(),String(ptzSpeed));
+    if(slot) setPtzStatus(slot,'Скорость '+ptzSpeed+'%');
+    const label=slot?$('ptz-speed-'+slot):null;
+    if(label) label.textContent=ptzSpeed+'%';
+    const range=slot?$('ptz-speed-range-'+slot):null;
+    if(range) range.value=String(ptzSpeed);
+  }
+
+  function streamUrl(channel,profile='sub',slot=null){
+    const q=new URLSearchParams({
+      profile,
+      view_id:viewId,
+      _:String(Date.now()),
+    });
+    if(slot) q.set('slot',String(slot));
+    return '/api/cameras/nvr/'+encodeURIComponent(channel)+'/stream?'+q.toString();
+  }
+
+  function channelMeta(channel){
+    return (meta?.channels||[]).find(c=>Number(c.id)===Number(channel))||null;
+  }
+
+  function channelLabel(channel){
+    return channelMeta(channel)?.label||('Канал '+channel);
+  }
+
+  function options(value){
+    return meta.channels.map(c=>'<option value="'+c.id+'" '+(Number(value)===Number(c.id)?'selected':'')+'>'+esc(c.label)+'</option>').join('');
+  }
+
+  function renderStatus(){
+    const ptz=(meta.channels||[]).filter(c=>c.ptz).map(c=>c.id);
+    $('statusRow').innerHTML=
+      '<span class="pill">4 окна</span>'+
+      '<span class="pill">'+esc(meta.source_label||'Б419')+' · '+meta.channel_count+' каналов</span>'+
+      (ptz.length?'<span class="pill">PTZ · '+esc(ptz.join(', '))+'</span>':'')+
+      '<span class="pill '+(meta.hub_online?'ok':'err')+'">HUB '+(meta.hub_online?'ONLINE':'OFFLINE')+'</span>';
+    $('channelStrip').innerHTML=meta.channels.map(c=>'<span>'+esc(c.label)+'</span>').join('');
+  }
+
+  function card(slot){
+    const channel=selected[slot-1];
+    const profile=popoutMode?'main':'sub';
+    const streamSlot=popoutMode?('popout-'+channel):slot;
+    const controls=popoutMode
+      ? ''
+      : '<select aria-label="Канал окна '+slot+'" data-slot="'+slot+'">'+options(channel)+'</select>'+
+        '<button class="icon-btn" data-pin="'+slot+'" title="Закрепить камеру в мини-окне">📌</button>'+
+        '<button class="icon-btn" data-reload="'+slot+'" title="Перезапустить поток">↻</button>'+
+        '<button class="icon-btn" data-full="'+slot+'" title="Открыть в отдельном окне">⛶</button>';
+    return '<article class="cam" id="cam-'+slot+'">'+
+      '<div class="cam-head">'+
+        '<div class="cam-left"><span class="live-dot"></span><span class="cam-title">'+esc(popoutMode?channelLabel(channel):('Окно '+slot))+'</span></div>'+
+        '<div class="cam-controls">'+controls+'</div>'+
+      '</div>'+
+      '<div class="cam-view">'+
+        '<img id="img-'+slot+'" alt="Окно '+slot+', канал '+channel+'" src="'+streamUrl(channel,profile,streamSlot)+'"/>'+
+        '<div class="cam-state" id="state-'+slot+'">Подключение: '+esc(channelLabel(channel))+'…</div>'+
+        '<div class="cam-overlay" id="overlay-'+slot+'">'+esc(channelLabel(channel))+'</div>'+
+        (popoutMode?'<div class="popout-bar"><b>'+esc(channelLabel(channel))+'</b><button class="icon-btn" type="button" data-browser-full="1" title="Во весь экран (F11)">⛶</button><button class="icon-btn" type="button" data-close-popout="1" title="Закрыть окно">✕</button></div>':'')+
+        (channelMeta(channel)?.ptz?'<div class="ptz-hint" id="ptz-hint-'+slot+'" title="Клавиатура: щёлкните по окну камеры, затем WASD / стрелки — поворот, Q/E — zoom, Space — STOP, [ ] — скорость"><b>PTZ</b><span class="ptz-status" id="ptz-status-'+slot+'">PTZ готов — нажмите и держите стрелку</span><span class="ptz-keys">WASD / стрелки — поворот · Q/E — zoom · Space — STOP · [ ] — скорость</span><div class="ptz-speed-row"><span>Скорость <b id="ptz-speed-'+slot+'">'+ptzSpeed+'%</b></span><input id="ptz-speed-range-'+slot+'" data-ptz-speed-slot="'+slot+'" type="range" min="10" max="100" step="10" value="'+ptzSpeed+'"></div>'+(popoutMode?'<button class="ptz-probe-btn" type="button" data-ptz-probe="'+slot+'">Проверить PTZ</button>':'')+'</div><div class="ptz-controls" data-ptz-controls="'+slot+'" aria-label="PTZ управление"><button class="ptz-zout" data-ptz-slot="'+slot+'" data-ptz-action="zoom_out" title="Zoom −">−</button><button class="ptz-up" data-ptz-slot="'+slot+'" data-ptz-action="up" title="Вверх">↑</button><button class="ptz-zin" data-ptz-slot="'+slot+'" data-ptz-action="zoom_in" title="Zoom +">＋</button><button class="ptz-left" data-ptz-slot="'+slot+'" data-ptz-action="left" title="Влево">←</button><button class="ptz-stop" data-ptz-slot="'+slot+'" data-ptz-action="stop" title="STOP">■</button><button class="ptz-right" data-ptz-slot="'+slot+'" data-ptz-action="right" title="Вправо">→</button><button class="ptz-down" data-ptz-slot="'+slot+'" data-ptz-action="down" title="Вниз">↓</button></div>':'')+
+      '</div>'+
+    '</article>';
+  }
+
+  function bind(){
+    document.querySelectorAll('select[data-slot]').forEach(sel=>{
+      sel.onchange=()=>{
+        const slot=Number(sel.dataset.slot);
+        selected[slot-1]=Number(sel.value);
+        save();
+        render();
+      };
+    });
+    document.querySelectorAll('[data-pin]').forEach(btn=>{
+      btn.onclick=async()=>{
+        const slot=Number(btn.dataset.pin);
+        const channel=selected[slot-1];
+        const current=window.ACSMiniCamera1?.getState?.()||{enabled:false};
+        try{
+          if(current.enabled&&Number(current.channel)===Number(channel)){
+            window.ACSMiniCamera1?.unpin?.();
+          }else{
+            await window.ACSMiniCamera1?.pin?.(channel,channelLabel(channel));
+          }
+          syncPinButtons();
+        }catch(e){
+          $('msg').innerHTML='<div class="msg err">Не удалось закрепить камеру: '+esc(e.message||e)+'</div>';
+        }
+      };
+    });
+    document.querySelectorAll('[data-reload]').forEach(btn=>{
+      btn.onclick=()=>restart(Number(btn.dataset.reload));
+    });
+    document.querySelectorAll('[data-full]').forEach(btn=>{
+      btn.onclick=()=>openCameraWindow(Number(btn.dataset.full));
+    });
+    document.querySelectorAll('[data-browser-full]').forEach(btn=>{
+      btn.onclick=()=>{
+        if(document.fullscreenElement) document.exitFullscreen?.();
+        else document.documentElement.requestFullscreen?.();
+      };
+    });
+    document.querySelectorAll('[data-close-popout]').forEach(btn=>{
+      btn.onclick=()=>window.close();
+    });
+    document.querySelectorAll('[data-ptz-speed-slot]').forEach(range=>{
+      range.oninput=()=>{
+        const slot=Number(range.dataset.ptzSpeedSlot);
+        setPtzSpeed(Number(range.value),slot);
+      };
+      range.onkeydown=e=>e.stopPropagation();
+      range.onkeyup=e=>e.stopPropagation();
+    });
+    document.querySelectorAll('[id^="ptz-status-"]').forEach(el=>{
+      el.title='Щелчок — свернуть';
+      el.onclick=()=>el.closest('.ptz-hint')?.classList.remove('probe-open');
+    });
+    document.querySelectorAll('[data-ptz-probe]').forEach(btn=>{
+      btn.title='Проверка слегка поворачивает камеру на каждом пути и показывает ответ регистратора';
+      btn.onclick=e=>{
+        e.preventDefault();
+        sendPtz(Number(btn.dataset.ptzProbe),'probe');
+      };
+    });
+    document.querySelectorAll('[data-ptz-slot]').forEach(btn=>{
+      const slot=Number(btn.dataset.ptzSlot), action=String(btn.dataset.ptzAction||'');
+      if(action==='stop'){
+        btn.onclick=e=>{e.preventDefault();const had=!!ptzHold;stopPtzHold();if(!had)sendPtz(slot,'stop');};
+        return;
+      }
+      btn.onpointerdown=e=>{
+        e.preventDefault();
+        if(btn.disabled)return;
+        btn.classList.add('held');
+        btn.setPointerCapture?.(e.pointerId);
+        startPtzHold(slot,action,'ptr-'+e.pointerId);
+      };
+      const release=e=>{
+        if(e) e.preventDefault();
+        btn.classList.remove('held');
+        stopPtzHold();
+      };
+      btn.onpointerup=release;
+      btn.onpointercancel=release;
+      btn.onlostpointercapture=release;
+    });
+    const renderedSlots=popoutMode?[1]:[1,2,3,4];
+    for(const slot of renderedSlots){
+      const img=$('img-'+slot), cam=$('cam-'+slot), state=$('state-'+slot);
+      if(!img||!cam||!state) continue;
+      if(!popoutMode) cam.addEventListener('pointerdown',()=>setActiveGridSlot(slot));
+      img.onload=()=>{
+        cam.classList.remove('error');
+        cam.classList.add('live');
+        retryCount[slot]=0;
+      };
+      img.onerror=()=>{
+        if(!img.getAttribute('src')) return;
+        cam.classList.remove('live');
+        cam.classList.add('error');
+        // B404: the stream comes back on its own (2, 4, 8 … 30 s), no need to press ↻
+        const wait=Math.min(30,2**Math.min(5,(retryCount[slot]||0)+1));
+        retryCount[slot]=(retryCount[slot]||0)+1;
+        state.innerHTML=esc(channelLabel(selected[slot-1]))+' недоступна.<br/>Переподключение через '+wait+' с…';
+        clearTimeout(retryTimer[slot]);
+        retryTimer[slot]=setTimeout(()=>{ if(!document.hidden&&$('img-'+slot)===img) restart(slot); },wait*1000);
+      };
+    }
+  }
+
+  let ptzHold=null;
+  const retryCount={}, retryTimer={};
+
+  function setPtzStatus(slot,text,kind=''){
+    const el=$('ptz-status-'+slot);
+    if(!el) return;
+    el.textContent=text;
+    el.className='ptz-status'+(kind?' '+kind:'');
+  }
+
+  // B383: the probe moves the camera a little on every path and says what the NVR answered.
+  function probeHint(d){
+    const cam=d.camera||null;
+    if(cam){
+      if(cam.error) return 'Камера '+cam.host+': '+cam.error+'. Регистратор принимает команды, но поворот не доходит; без прямого доступа к камере причину не увидеть.';
+      if(cam.pan_tilt===false) return 'Камера '+cam.host+' ('+(cam.device||'—')+') сообщает, что у неё нет pan/tilt — только '+(cam.zoom?'zoom':'объектив')+'. Поворачивать её должно отдельное поворотное устройство: его нужно подключить к камере по RS-485 (и в камере включить PTZ по RS-485) или управлять им отдельно.';
+      const ps=cam.ptz_settings||{};
+      if(ps.ptzProtocol||ps.controlProtocol||ps.baudRate) return 'Pan/tilt камеры идут по RS-485 на поворотное устройство. Проверьте, что в камере протокол ('+(ps.ptzProtocol||ps.controlProtocol||'—')+'), адрес ('+(ps.ptzAddress||ps.controlAddress||'—')+') и скорость ('+(ps.baudRate||'—')+') совпадают с настройками поворотного устройства, и проводку RS-485 (A/B не перепутаны).';
+    }
+    const moves=Object.entries(d.paths||{}).flatMap(([name,e])=>Object.entries(e?.move||{}).filter(([k])=>k!=='stop').map(([k,v])=>({name,k,v:String(v||'')})));
+    const ok=moves.find(m=>/^2\d\d/.test(m.v));
+    const all=moves.map(m=>m.v).join(' ')+' '+Object.values(d.paths||{}).map(e=>(e?.status?.reason||'')+' '+(e?.capabilities?.reason||'')).join(' ');
+    if(ok) return 'Регистратор принял команду ('+ok.name+', '+ok.k+'). Если zoom работает, а поворот нет — сама камера не выполняет pan/tilt: у неё нет моторов поворота или поворотное устройство на RS-485 не настроено. Если не работает ничего — укажите камеру в ptz_cameras для управления напрямую.';
+    if(/lowPrivilege/i.test(all)) return 'У пользователя регистратора из camera-nvr.json нет права на PTZ: в регистраторе включите этому пользователю «Удалённое управление PTZ» (Remote PTZ Control) для каналов 6 и 8 или укажите пользователя admin.';
+    if(/notSupport|invalidOperation|Invalid Operation/i.test(all)) return 'Регистратор не поддерживает PTZ для этого канала (notSupport). Нужно управлять камерой напрямую: укажите её IP в ptz_cameras.';
+    if(/deviceBusy|\b503\b/.test(all)) return 'Регистратор занят или не пропускает PTZ для IP-канала (503). Нужно управлять камерой напрямую через ptz_cameras.';
+    if(/\b401\b/.test(all)) return 'Регистратор не принял логин/пароль из camera-nvr.json.';
+    if(/\b0 /.test(all)) return 'Регистратор/камера не отвечает по HTTP.';
+    return 'Ни один путь не принял команду.';
+  }
+
+  function showProbe(slot,d){
+    const lines=[];
+    const nvr=d.nvr||{};
+    const cam=nvr.camera&&typeof nvr.camera==='object'?nvr.camera:null;
+    lines.push('Проверка PTZ · канал NVR '+String(d.nvr_channel??'—')+(nvr.device?' · '+nvr.device:''));
+    if(cam) lines.push('Камера: '+(cam.ip||'—')+(cam.port?':'+cam.port:'')+(cam.protocol?' · '+cam.protocol:'')+(cam.user?' · '+cam.user:''));
+    else if(nvr.camera) lines.push('Камера: '+nvr.camera);
+    if(nvr.ip_channels||nvr.ptz_channels) lines.push('IP-каналы: '+(nvr.ip_channels||'—')+' · PTZ-каналы: '+(nvr.ptz_channels||'—'));
+    for(const [name,e] of Object.entries(d.paths||{})){
+      const mv=e?.move||{};
+      lines.push(name+': возможности '+(e?.capabilities?.reason||e?.capabilities?.status||'—')+' · статус '+(e?.status?.reason||e?.status?.status||'—'));
+      lines.push('   движение: continuous '+(mv.continuous||'—')+' · momentary '+(mv.momentary||'—')+' · стоп '+(mv.stop||'—')+(mv.error?' · '+mv.error:''));
+    }
+    if(d.camera){
+      const c=d.camera, ps=c.ptz_settings||{}, mv=c.move||{};
+      lines.push('Камера напрямую '+c.host+(c.user?' ('+c.user+')':'')+': '+(c.device||'—')+(c.error?' · '+c.error:''));
+      if('pan_tilt' in c) lines.push('   умеет: pan/tilt '+(c.pan_tilt?'да':'НЕТ')+' · zoom '+(c.zoom?'да':'нет'));
+      else if(c.capabilities) lines.push('   возможности: '+c.capabilities);
+      const keys=Object.keys(ps);
+      if(keys.length) lines.push('   PTZ/RS-485: '+keys.map(k=>k+'='+ps[k]).join(' · '));
+      if(c.move) lines.push('   движение: continuous '+(mv.continuous||'—')+' · momentary '+(mv.momentary||'—')+' · стоп '+(mv.stop||'—')+(mv.error?' · '+mv.error:''));
+    }
+    lines.push('→ '+probeHint(d));
+    const ok=Object.values(d.paths||{}).some(e=>Object.entries(e?.move||{}).some(([k,v])=>k!=='stop'&&/^2\d\d/.test(String(v))));
+    setPtzStatus(slot,lines.join('\n'),ok?'ok':'err');
+    $('ptz-hint-'+slot)?.classList.add('probe-open');
+  }
+
+  function ptzErrorText(code){
+    return ({
+      hub_offline:'HUB не на связи',hub_disconnected:'HUB отключился',hub_send_failed:'не удалось отправить на HUB',
+      camera_ptz_timeout:'HUB не ответил вовремя (возможно, HUB ещё не обновлён)',
+      camera_ptz_nvr_unreachable:'регистратор/камера не отвечает по HTTP',
+      nvr_not_configured:'нет /etc/acs-hub/camera-nvr.json на HUB',
+      camera_ptz_not_supported:'канал без PTZ',camera_ptz_nvr_rejected:'регистратор отклонил команду',camera_ptz_probe_failed:'проверка не прошла',no_single_hub:'на VPS не найден HUB камер',
+    })[code]||code;
+  }
+
+  async function sendPtz(slot,action){
+    const channel=selected[slot-1];
+    if(!channelMeta(channel)?.ptz) return false;
+    try{
+      if(action!=='keepalive') setPtzStatus(slot,action==='stop'?'PTZ STOP':action==='probe'?'Проверка PTZ…':'PTZ '+action+' · '+ptzSpeed+'%');
+      const result=await ACS.api('/api/cameras/nvr/'+encodeURIComponent(channel)+'/ptz',{
+        method:'POST',
+        body:JSON.stringify({action,speed:ptzSpeed,timeout_ms:2500}),
+        timeoutMs:action==='probe'?22000:13000,
+      });
+      if(action==='probe'){
+        const d=result?.diagnostics||{};
+        if(d.nvr||Object.values(d.paths||{}).some(e=>e&&e.move)){ showProbe(slot,d); return true; }
+        const caps=d.capabilities?.status??'—', state=d.status?.status??'—';
+        // B381: one line per PTZ path the HUB tried (PTZCtrl, PTZCtrlProxy, direct camera)
+        const paths=Object.entries(d.paths||{}).map(([name,e])=>name+' '+String(e?.capabilities?.status??'—')+'/'+String(e?.status?.status??'—')).join(' · ');
+        const working=(d.working_paths||[]).join(', ');
+        setPtzStatus(slot,'PTZ probe · NVR '+String(result?.nvr_channel??channel)+(paths?' · '+paths:' · caps '+caps+' · status '+state)+(working?' · рабочий путь: '+working:(paths?' · ни один путь не ответил 2xx':'')),working||(!paths&&String(caps).startsWith('2'))?'ok':'err');
+      }else if(action!=='keepalive'){
+        const suffix=result?.transport_mode?' · '+String(result.transport_mode):'';
+        setPtzStatus(slot,action==='stop'?'PTZ остановлен':'PTZ активен · '+ptzSpeed+'%'+suffix);
+      }
+      return true;
+    }catch(e){
+      if(action==='probe'&&e.body?.diagnostics){ showProbe(slot,e.body.diagnostics); return false; }
+      if(action!=='keepalive'){
+        const err=String(e.body?.error||e.message||'error');
+        const detail=String(e.body?.message||'');
+        setPtzStatus(slot,'PTZ ошибка: '+ptzErrorText(err)+(detail&&detail!==err?' · '+detail.slice(0,220):''),'err');
+      }
+      return false;
+    }
+  }
+
+  function stopPtzHold(){
+    if(!ptzHold) return;
+    const slot=ptzHold.slot;
+    clearInterval(ptzHold.timer);
+    ptzHold=null;
+    sendPtz(slot,'stop');
+  }
+
+  function keepalivePtzHold(){
+    const hold=ptzHold;
+    if(!hold||hold.busy) return;
+    hold.busy=true;
+    sendPtz(hold.slot,'keepalive').then(ok=>{
+      if(ptzHold!==hold) return;
+      hold.busy=false;
+      if(!ok){
+        clearInterval(hold.timer);
+        ptzHold=null;
+        setPtzStatus(hold.slot,'PTZ остановлен: потерян keepalive');
+      }
+    });
+  }
+
+  function startPtzHold(slot,action,key){
+    if(ptzHold){
+      if(ptzHold.key===key) return;
+      return;
+    }
+    const hold={slot,action,key,timer:null,busy:true};
+    ptzHold=hold;
+    sendPtz(slot,action).then(ok=>{
+      if(ptzHold!==hold) return;
+      if(!ok){
+        ptzHold=null;
+        return;
+      }
+      hold.busy=false;
+      hold.timer=setInterval(keepalivePtzHold,500);
+    });
+  }
+
+  let activeGridSlot=null;
+  function setActiveGridSlot(slot){
+    activeGridSlot=slot&&channelMeta(selected[slot-1])?.ptz?slot:null;
+    document.querySelectorAll('.cam').forEach(el=>el.classList.toggle('ptz-active',el.id==='cam-'+activeGridSlot));
+  }
+
+  function activePtzSlot(){
+    if(popoutMode) return channelMeta(selected[0])?.ptz?1:null;
+    return activeGridSlot&&channelMeta(selected[activeGridSlot-1])?.ptz?activeGridSlot:null;
+  }
+
+  function typingTarget(e){
+    const tag=String(e.target?.tagName||'').toLowerCase();
+    return tag==='input'||tag==='select'||tag==='textarea'||!!e.target?.isContentEditable;
+  }
+
+  function keyboardAction(e){
+    const key=String(e.key||'');
+    const code=String(e.code||'');
+    if(code==='KeyW'||key==='ArrowUp') return 'up';
+    if(code==='KeyS'||key==='ArrowDown') return 'down';
+    if(code==='KeyA'||key==='ArrowLeft') return 'left';
+    if(code==='KeyD'||key==='ArrowRight') return 'right';
+    if(code==='KeyE'||code==='NumpadAdd'||key==='+') return 'zoom_in';
+    if(code==='KeyQ'||code==='NumpadSubtract'||key==='-') return 'zoom_out';
+    if(code==='Space'||key===' ') return 'stop';
+    return null;
+  }
+
+  function speedCommand(e){
+    const code=String(e.code||'');
+    if(code==='BracketLeft'||code==='PageDown') return -10;
+    if(code==='BracketRight'||code==='PageUp') return 10;
+    return 0;
+  }
+
+  window.addEventListener('keydown',e=>{
+    const slot=activePtzSlot();
+    if(!slot||typingTarget(e)||e.ctrlKey||e.metaKey||e.altKey) return;
+
+    const speedDelta=speedCommand(e);
+    if(speedDelta){
+      e.preventDefault();
+      if(e.repeat) return;
+      setPtzSpeed(ptzSpeed+speedDelta,slot);
+      if(ptzHold) setPtzStatus(slot,'Скорость '+ptzSpeed+'% · после отпускания');
+      return;
+    }
+
+    const action=keyboardAction(e);
+    if(!action) return;
+    e.preventDefault();
+    if(action==='stop'){
+      const hadHold=!!ptzHold;
+      stopPtzHold();
+      if(!hadHold) sendPtz(slot,'stop');
+      return;
+    }
+    if(e.repeat) return;
+    startPtzHold(slot,action,e.code||e.key);
+  },true);
+
+  // B378: a key or button held while the window loses focus never sends keyup /
+  // pointerup; stop the camera instead of leaving it to the HUB dead man.
+  window.addEventListener('blur',()=>stopPtzHold());
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)stopPtzHold();});
+  window.addEventListener('pagehide',()=>stopPtzHold());
+
+  window.addEventListener('keyup',e=>{
+    if(!ptzHold) return;
+    if((e.code||e.key)!==ptzHold.key) return;
+    e.preventDefault();
+    stopPtzHold();
+  },true);
+
+  function openCameraWindow(slot){
+    const channel=selected[slot-1];
+    const url='/cameras?popout=1&channel='+encodeURIComponent(channel);
+    const name='acs-camera-'+channel;
+    const width=Math.max(900,Math.floor((screen.availWidth||1280)*0.96));
+    const height=Math.max(640,Math.floor((screen.availHeight||800)*0.94));
+    const features='popup=yes,width='+width+',height='+height+',left=0,top=0,resizable=yes,scrollbars=no';
+    let win=popoutWindows.get(channel);
+    if(!win||win.closed){
+      win=window.open(url,name,features);
+      if(win) popoutWindows.set(channel,win);
+    }else{
+      try{
+        if(win.location.pathname!=='/cameras'||!win.location.search.includes('channel='+encodeURIComponent(channel))) win.location.href=url;
+      }catch(_){}
+    }
+    if(!win){
+      $('msg').innerHTML='<div class="msg err">Браузер заблокировал отдельное окно камеры. Разреши всплывающие окна для ACS.</div>';
+      return;
+    }
+    win.focus?.();
+  }
+
+  function setStreamProfile(slot,profile){
+    const img=$('img-'+slot);
+    if(!img) return;
+    const channel=selected[slot-1];
+    const streamSlot=popoutMode?('popout-'+channel):slot;
+    img.src=streamUrl(channel,profile,streamSlot);
+  }
+
+  window.addEventListener('blur',()=>stopPtzHold());
+  window.addEventListener('beforeunload',()=>stopPtzHold());
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden){
+      stopPtzHold();
+      const max=popoutMode?1:4;
+      for(let slot=1;slot<=max;slot++){
+        const img=$('img-'+slot);
+        if(img) img.removeAttribute('src');
+      }
+    }else{
+      const max=popoutMode?1:4;
+      for(let slot=1;slot<=max;slot++) setStreamProfile(slot,popoutMode?'main':'sub');
+    }
+  });
+
+  function syncPinButtons(){
+    const state=window.ACSMiniCamera1?.getState?.()||{enabled:false};
+    document.querySelectorAll('[data-pin]').forEach(btn=>{
+      const slot=Number(btn.dataset.pin);
+      const channel=selected[slot-1];
+      const on=!!state.enabled&&Number(state.channel)===Number(channel);
+      btn.classList.toggle('pinned',on);
+      btn.title=on?'Открепить мини-камеру':'Закрепить камеру в мини-окне';
+      btn.setAttribute('aria-pressed',on?'true':'false');
+    });
+  }
+
+  function render(){
+    renderStatus();
+    $('grid').innerHTML=(popoutMode?[1]:[1,2,3,4]).map(card).join('');
+    bind();
+    syncPinButtons();
+    if(!popoutMode) setActiveGridSlot(activeGridSlot);
+  }
+
+  function restart(slot){
+    const channel=selected[slot-1];
+    const cam=$('cam-'+slot), img=$('img-'+slot), state=$('state-'+slot);
+    cam.classList.remove('live','error');
+    state.textContent='Подключение: '+channelLabel(channel)+'…';
+    $('overlay-'+slot).textContent=channelLabel(channel);
+    img.alt='Окно '+slot+', канал '+channel;
+    img.src=streamUrl(channel,popoutMode?'main':'sub',popoutMode?('popout-'+channel):slot);
+  }
+
+  $('refreshAll').onclick=()=>{ for(let i=1;i<=4;i++) restart(i); };
+  $('resetChannels').onclick=()=>{ selected=[1,2,3,4]; save(); render(); };
+
+  window.addEventListener('acs:mini-camera-change',syncPinButtons);
+  // B382: a click outside the camera windows gives the arrow keys back to the page
+  document.addEventListener('pointerdown',e=>{if(!popoutMode&&!e.target.closest?.('.cam'))setActiveGridSlot(null);});
+
+  (async()=>{
+    user=await ACS.loadCurrentUser();
+    if(!user)return;
+    if(!popoutMode) ACS.renderTopBar();
+    meta=await ACS.api('/api/cameras/nvr');
+    if(popoutMode){
+      if(!Number.isInteger(requestedPopoutChannel)||requestedPopoutChannel<1||requestedPopoutChannel>meta.channel_count){
+        throw new Error('Некорректный канал отдельного окна');
+      }
+      selected[0]=requestedPopoutChannel;
+      document.body.classList.add('camera-popout');
+      document.title=channelLabel(requestedPopoutChannel)+' · Камера ACS';
+    }else{
+      loadSaved();
+    }
+    loadPtzSpeed();
+    render();
+  })().catch(e=>{
+    $('msg').innerHTML='<div class="msg err">Камеры недоступны: '+esc(e.body?.error||e.message)+'</div>';
+  });
+})();
+</script>
+</body>
+</html>

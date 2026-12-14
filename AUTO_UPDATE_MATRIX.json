@@ -1,0 +1,71 @@
+{
+  "protocol": "ACS-AUTO-UPDATE-MATRIX-1.0",
+  "suite_version": "1.7.12.5",
+  "update_code": "SPACEVIS1",
+  "build": 187,
+  "components": {
+    "vps": {
+      "mode": "github-release",
+      "platform": "linux-x86_64",
+      "automatic": true,
+      "health_gate": true,
+      "rollback": true
+    },
+    "hub": {
+      "mode": "fleet",
+      "component": "hub",
+      "platform": "linux-x86_64",
+      "automatic": true,
+      "safe_when": [
+        "recording=false",
+        "packing=false",
+        "critical_mover_action=false"
+      ],
+      "rollback": true
+    },
+    "worker": {
+      "mode": "fleet",
+      "component": "worker",
+      "platform": "linux-x86_64",
+      "automatic": true,
+      "safe_when": [
+        "active_job=false"
+      ],
+      "rollback": true
+    },
+    "mover": {
+      "mode": "embedded-in-hub",
+      "component": "mover",
+      "automatic_with": "hub",
+      "standalone_fallback": {
+        "component": "mover-fallback",
+        "deployment": "disabled-by-default"
+      },
+      "platform_version": "1.7.12.5"
+    },
+    "space-relay": {
+      "mode": "fleet",
+      "component": "space-relay",
+      "platform": "linux-x86_64",
+      "automatic": true,
+      "rollback": true
+    },
+    "space-compute": {
+      "mode": "fleet",
+      "component": "space-compute",
+      "platform": "windows-x86_64",
+      "automatic": true,
+      "persistent_launcher": true,
+      "rollback": true,
+      "clock_source": "vps-fleet-http-date",
+      "catalog_source": "vps-cached-celestrak"
+    },
+    "rx-backend": {
+      "mode": "integrated-in-vps",
+      "component": "rx-backend",
+      "platform": "linux-x86_64",
+      "version": "1.7.12.5",
+      "automatic_with": "vps"
+    }
+  }
+}

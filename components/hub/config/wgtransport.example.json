@@ -1,0 +1,10 @@
+{
+  "vps_url": "http://REPLACE_WG_VPS_IP:39999",
+  "wireguard": {
+    "required": true,
+    "interface": "wg-acs",
+    "handshake_max_age_sec": 180,
+    "probe_timeout_sec": 3,
+    "require_handshake": false
+  }
+}

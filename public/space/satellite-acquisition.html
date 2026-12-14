@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#070f1c">
+<title>ACS Space · Спутниковые снимки</title>
+<link rel="stylesheet" href="/assets/theme.css?v=1.8.1.24-lasttest83-otherpages1-b340"><link rel="stylesheet" href="/assets/theme-light.css?v=1.8.1.24-lasttest83-otherpages1-b340">
+<script src="/assets/theme-boot.js?v=1.8.1.24-lasttest83-otherpages1-b340"></script>
+<link rel="stylesheet" href="/assets/shell19.css?v=1.8.1.65-lasttest124-plutomgr1-b388">
+<link rel="stylesheet" href="./satellite-acquisition.css?v=1.8.1.24-lasttest83-otherpages1-b340">
+</head>
+<body class="ux19" data-acs-active="meteor">
+<header class="top-bar" id="topBar" style="display:none"></header>
+<div class="shell">
+<aside class="side">
+<div class="brand-row"><a class="brand" href="/dashboard"><span class="brand-mark"><img alt="" src="/assets/mirea-logo.svg"></span><span><b>ACS</b><small>GROUND STATION</small></span></a></div>
+<nav aria-label="Основная навигация" class="side-nav" id="acsShellNav"></nav>
+<div class="side-foot"><div class="user-card"><span class="user-avatar" id="shellUserAvatar">?</span><span class="user-meta"><span class="user-name" id="shellUserName">—</span><br><span class="user-role" id="shellUserRole">—</span></span></div><div class="side-actions"><button class="side-action" id="shellLogout">Выйти</button></div></div>
+</aside>
+<main class="shell-main">
+<div class="page-head">
+<div><div class="crumb">ПРИЁМ ДАННЫХ / СНИМКИ СПУТНИКОВ</div><h1>Спутниковые снимки</h1>
+<div class="page-subtitle">Прогноз, SDR, запись IQ, передача на HUB и результат декодирования. Meteor всегда получает приоритет над вспомогательными сеансами на том же приёмнике.</div></div>
+<div class="sat-head">
+<a class="sat-btn" href="./meteor">Meteor и расписание</a>
+<a class="sat-btn" href="./meteor-gallery">Галерея снимков</a>
+<a class="sat-btn" href="/space/">Карта</a>
+<button id="sat-refresh" class="sat-btn primary" type="button">Обновить</button>
+</div></div>
+<div class="page-content sat-page">
+<div class="sat-intro">Приём считается <b>подтверждённым</b> только после синхронизации декодера и появления действительных изображений. Пик на спектре или статус «наведена» недостаточен. Для AHRPT обязательны подходящая антенна и свободный SDR.</div>
+<div id="sat-overview" class="sat-overview" aria-live="polite">Проверяю состояние приёмников и архива…</div>
+<div id="sat-error" class="sat-error" hidden role="alert"></div>
+<div class="sat-section"><h2>Meteor · главный приоритет</h2><div id="sat-meteor" class="sat-grid"></div></div>
+<div class="sat-section"><h2>Другие спутники с декодированием изображений</h2><div id="sat-other" class="sat-grid"></div></div>
+<div class="sat-section"><h2>Специальные передачи</h2><div id="sat-special" class="sat-grid"></div></div>
+<div class="sat-intro">Автоматическая запись MetOp запускается только после явного включения правила оператором. Привод самостоятельно не активируется этой страницей. Расписание ниже относится к захвату IQ и не гарантирует механическое сопровождение. Декодирование и изображения публикуются после проверки файла на HUB. Для ISS SSTV отдельный декодер и расписание событий ещё не интегрированы.</div>
+</div>
+</main>
+</div>
+<script src="/assets/common.js?v=1.8.1.24-lasttest83-otherpages1-b340"></script><script src="/assets/shell19.js?v=1.8.1.83-lasttest142-fans1-b406"></script>
+<script>(function boot(){if(window.ACS&&ACS.getUser&&ACS.getUser()){ACSShell19.render({active:'meteor'});return;}setTimeout(boot,80);})();</script>
+<script type="module" src="./satellite-acquisition.mjs?v=1.8.1.24-lasttest83-otherpages1-b340"></script>
+</body></html>

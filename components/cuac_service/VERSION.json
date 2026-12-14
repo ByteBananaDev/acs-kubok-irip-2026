@@ -1,0 +1,17 @@
+{
+  "component": "cuac-service",
+  "version": "0.5.0",
+  "update_code": "WEBCONTROL1",
+  "build": 123,
+  "channel": "testing",
+  "base_release": "1.7.10.57 AZCONTROL2 B121",
+  "base_branch": "feature/cuac-replacement-panelready-b122",
+  "base_commit": "7fc9d73a9b0b48f614338d170f9ca25a0bff9878",
+  "delivery": "included as code in paired HUB; controller PC update remains separate",
+  "hub_vps_versions_changed": true,
+  "legacy_wire_contract": "CUAC_WIRE_CONTRACT_B119.json",
+  "python_minimum": "3.8",
+  "dependencies": "python standard library only",
+  "real_motion_default": false,
+  "hardware_motion_tested": false
+}

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Журнал движения антенны · ACS</title>
+<link rel="stylesheet" href="/assets/theme.css">
+<link rel="stylesheet" href="/assets/theme-light.css">
+<script src="/assets/theme-boot.js"></script>
+<link rel="stylesheet" href="/assets/shell19.css?v=1.8.1.65-lasttest124-plutomgr1-b388">
+<link rel="stylesheet" href="/assets/antenna-motion-journal.css">
+</head>
+<body class="ux19" data-acs-active="control">
+<header class="top-bar" id="topBar" style="display:none"></header>
+<div class="shell">
+<aside class="side">
+  <div class="brand-row"><a class="brand" href="/dashboard"><span class="brand-mark"><img alt="" src="/assets/mirea-logo.svg"></span><span><b>ACS</b><small>GROUND STATION</small></span></a></div>
+  <nav aria-label="Основная навигация" class="side-nav" id="acsShellNav"></nav>
+  <div class="side-foot"><div class="user-card"><span class="user-avatar" id="shellUserAvatar">?</span><span class="user-meta"><span class="user-name" id="shellUserName">—</span><br><span class="user-role" id="shellUserRole">—</span></span></div><div class="side-actions"><button class="side-action" id="shellLogout">Выйти</button></div></div>
+</aside>
+<main class="shell-main">
+ <div class="page-head">
+  <div><div class="crumb">УПРАВЛЕНИЕ / ДИАГНОСТИКА</div><h1>Журнал движения антенны</h1>
+    <p class="aj-sub">Фактические AZ/EL, скорости, команды приводам, ошибки и концевики. Данные поступают от HUB; журнал не управляет антенной.</p>
+  </div>
+  <a class="aj-btn" href="/control-v2?post=post2">Управление антенной</a>
+ </div>
+ <div class="page-content aj-page">
+  <div class="aj-toolbar">
+   <label>Антенна <select id="ajPost"><option value="post2">Антенна 2,4 м (Post2)</option><option value="post1">Антенна 3,5 м (Post1)</option></select></label>
+   <label>Период <select id="ajRange"><option value="3600000">1 час</option><option selected value="21600000">6 часов</option><option value="86400000">24 часа</option><option value="604800000">7 дней</option><option value="2592000000">30 дней</option></select></label>
+   <label class="aj-check"><input id="ajAuto" type="checkbox" checked> Обновлять каждые 10 с</label>
+   <button type="button" class="aj-btn aj-primary" id="ajRefresh">Обновить</button>
+   <a class="aj-btn" id="ajCsv" href="#" download>CSV измерений</a>
+   <a class="aj-btn" id="ajEventsCsv" href="#" download>CSV событий</a>
+  </div>
+  <p id="ajMessage" class="aj-info" role="status">Получение данных…</p>
+  <div class="aj-kpis" id="ajKpis" aria-live="polite"></div>
+  <section class="aj-panel">
+   <div class="aj-panel-head"><h2>Положение и цель · градусы</h2><small>Сплошная линия — фактическое положение, пунктир — цель</small></div>
+   <canvas id="ajPosition" height="250" aria-label="График фактических и целевых AZ/EL" role="img"></canvas>
+   <div class="aj-legend"><span class="aj-az">AZ факт</span><span class="aj-az-dash">AZ цель</span><span class="aj-el">EL факт</span><span class="aj-el-dash">EL цель</span></div>
+  </section>
+  <section class="aj-panel">
+   <div class="aj-panel-head"><h2>Скорость · °/с</h2><small>По телеметрии приводов, не по расчётной траектории</small></div>
+   <canvas id="ajSpeed" height="185" aria-label="Фактические скорости AZ и EL" role="img"></canvas>
+   <div class="aj-legend"><span class="aj-az">AZ</span><span class="aj-el">EL</span></div>
+  </section>
+  <section class="aj-panel">
+   <div class="aj-panel-head"><h2>Команды скорости · %</h2><small>Показываются при наличии команды в телеметрии операции; отсутствие данных обозначается разрывом</small></div>
+   <canvas id="ajCommand" height="165" aria-label="Команды скорости AZ и EL в процентах" role="img"></canvas>
+   <div class="aj-legend"><span class="aj-az">AZ</span><span class="aj-el">EL</span></div>
+  </section>
+  <div class="aj-two">
+    <section class="aj-panel"><div class="aj-panel-head"><h2>События и ошибки</h2><small id="ajEventCount">—</small></div><div id="ajEvents" class="aj-events"></div></section>
+    <section class="aj-panel"><div class="aj-panel-head"><h2>Последние измерения</h2><small>История сохраняется 30 дней</small></div>
+      <div class="aj-scroll"><table><thead><tr><th>Время</th><th>AZ, °</th><th>EL, °</th><th>AZ °/с</th><th>EL °/с</th><th>AZ %</th><th>EL %</th><th>Операция</th></tr></thead><tbody id="ajSamples"></tbody></table></div>
+    </section>
+  </div>
+  <p class="aj-footnote">Шаг записи до 1 с при движении и 30 с в покое, по мере получения телеметрии HUB. При потере связи измерения не восстанавливаются искусственно; разрывы отображаются на графиках.</p>
+ </div>
+</main>
+</div>
+<script src="/assets/common.js"></script><script src="/assets/shell19.js?v=1.8.1.83-lasttest142-fans1-b406"></script>
+<script src="/assets/antenna-motion-journal.js"></script>
+</body>
+</html>

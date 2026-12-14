@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<title>Вентиляторы — ACS</title>
+<link href="/assets/theme.css?v=1.8.1.24-lasttest83-otherpages1-b340" rel="stylesheet"/><link rel="stylesheet" href="/assets/theme-light.css?v=1.8.1.24-lasttest83-otherpages1-b340"/><script src="/assets/theme-boot.js?v=1.8.1.24-lasttest83-otherpages1-b340"></script>
+<link href="/assets/shell19.css?v=1.8.1.65-lasttest124-plutomgr1-b388" rel="stylesheet"/>
+<style>
+[hidden]{display:none!important}
+.fn-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.fn-sub{font-size:12px;color:var(--text-mute)}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:800;padding:2px 8px;border:1px solid var(--border);border-radius:999px;white-space:nowrap}
+.pill.ok{color:var(--green);border-color:rgba(46,160,67,.45)}.pill.warn{color:var(--amber);border-color:rgba(210,153,34,.55)}
+.pill.crit{color:var(--red);border-color:rgba(248,81,73,.55)}.pill.idle{color:var(--text-mute)}.pill.man{color:var(--blue);border-color:var(--blue)}
+.fn-all{border:1px solid var(--border);border-radius:12px;background:var(--surface);padding:12px 14px;margin-bottom:14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.fn-all b{font-size:13px}
+.fn-all .fn-row{flex:1 1 420px}
+@media(max-width:520px){.fn-all .fn-row input[type=range]{flex:1 1 100%;order:-1}.fn-all .fn-row{flex-basis:100%}}
+.fn-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px}
+@media(max-width:520px){.fn-grid{grid-template-columns:1fr}}
+.fn-card{border:1px solid var(--border);border-radius:14px;background:var(--surface);padding:14px;min-width:0;display:flex;flex-direction:column;gap:12px;
+  transition:border-color .4s,box-shadow .4s}
+.fn-card.guard{border-color:rgba(248,81,73,.7);box-shadow:0 0 0 1px rgba(248,81,73,.35),0 0 24px rgba(248,81,73,.15)}
+.fn-card.off{opacity:.72}
+.fn-head{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+.fn-name{font-weight:900;font-size:15px;overflow-wrap:anywhere}.fn-meta{font-size:11px;color:var(--text-mute);margin-top:2px}
+.fn-body{display:grid;grid-template-columns:132px 1fr;gap:14px;align-items:center}
+@media(max-width:400px){.fn-body{grid-template-columns:1fr;justify-items:center}}
+.fn-rotor{position:relative;width:132px}
+.fn-rotor svg{width:132px;height:132px;display:block;overflow:visible}
+.fn-rotor .frame{fill:none;stroke:var(--border);stroke-width:3}
+.fn-rotor .duct{fill:var(--surface-2);stroke:var(--border);stroke-width:1}
+.fn-rotor .blade{fill:var(--fan-c,var(--blue));opacity:.88;transition:fill .8s}
+.fn-rotor .hub{fill:var(--surface);stroke:var(--fan-c,var(--blue));stroke-width:3;transition:stroke .8s}
+.fn-rotor .glow{fill:var(--fan-c,var(--blue));opacity:var(--fan-glow,.08);filter:blur(10px);transition:opacity .8s,fill .8s}
+.fn-rotor .screw{fill:var(--text-mute)}
+.fn-big{margin-top:6px;min-height:14px;text-align:center;font-size:11px;font-weight:800;color:var(--text-mute);font-variant-numeric:tabular-nums}
+.fn-stats{display:grid;gap:7px;min-width:0}
+.fn-kv{display:flex;justify-content:space-between;gap:8px;font-size:12px}.fn-kv span:first-child{color:var(--text-mute)}
+.fn-kv b{font-variant-numeric:tabular-nums}
+.fn-fans{display:grid;gap:4px}
+.fn-fan{display:grid;grid-template-columns:minmax(56px,1fr) minmax(40px,2fr) auto;gap:8px;align-items:center;font-size:11px}
+.fn-fan .nm{color:var(--text-mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fn-fan .bar{height:6px;border-radius:4px;background:var(--surface-2);overflow:hidden}
+.fn-fan .bar i{display:block;height:100%;width:0;background:var(--fan-c,var(--blue));border-radius:4px;transition:width .9s cubic-bezier(.2,.7,.2,1),background .8s}
+.fn-fan .v{text-align:right;font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
+.fn-note{font-size:12px;padding:7px 10px;border-radius:8px;background:var(--surface-2);color:var(--text-mute)}
+.fn-note.crit{color:var(--red);background:rgba(248,81,73,.08)}.fn-note.warn{color:var(--amber);background:rgba(210,153,34,.08)}
+.fn-ctl{border-top:1px solid var(--border);padding-top:12px;display:grid;gap:10px}
+.fn-seg{display:inline-flex;border:1px solid var(--border);border-radius:999px;overflow:hidden}
+.fn-seg button{height:30px;padding:0 14px;border:0;background:transparent;color:var(--text);font-weight:800;cursor:pointer}
+.fn-seg button.on{background:var(--blue);color:#fff}
+.fn-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.fn-row input[type=range]{flex:1;min-width:140px;accent-color:var(--blue)}
+.fn-pct{font-size:20px;font-weight:900;min-width:58px;text-align:right;font-variant-numeric:tabular-nums}
+.fn-row select{height:32px;border-radius:8px}
+.fn-chk{font-size:12px;display:flex;gap:6px;align-items:center;color:var(--amber)}
+.fn-bmcbox{border-top:1px dashed var(--border);padding-top:10px;display:grid;gap:8px}
+.fn-bmc-form{display:grid;gap:8px}.fn-bmc-form input{height:32px;border-radius:8px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);padding:0 10px}
+.fn-empty{border:1px dashed var(--border);border-radius:12px;padding:18px;color:var(--text-mute);font-size:13px}
+@media (prefers-reduced-motion: reduce){.fn-fan .bar i{transition:none}}
+</style>
+</head>
+<body class="ux19" data-acs-active="fans">
+<header class="top-bar" id="topBar" style="display:none"></header>
+<div class="shell"><aside class="side"><div class="brand-row"><a class="brand" href="/dashboard"><span class="brand-mark"><img alt="" src="/assets/mirea-logo.svg"/></span><span><b>ACS</b><small>GROUND STATION</small></span></a></div><nav aria-label="Основная навигация" class="side-nav" id="acsShellNav"></nav><div class="side-foot"><div class="user-card"><span class="user-avatar" id="shellUserAvatar">?</span><span class="user-meta"><span class="user-name" id="shellUserName">—</span><br/><span class="user-role" id="shellUserRole">—</span></span></div><div class="side-actions"><button class="side-action" id="shellLogout">Выйти</button></div></div></aside>
+<main class="shell-main"><div class="page-head"><div><div class="crumb">СИСТЕМА</div><h1>Вентиляторы</h1><div class="page-subtitle">Скорость вентиляторов серверов станции. Ручной режим не опускается ниже нижнего предела сервера; при перегреве CPU или GPU, потере связи с HUB или по окончании времени сервер сам возвращается к безопасному режиму.</div></div></div><div class="page-content">
+<div class="fn-bar"><span id="fnState" class="pill idle">Загрузка…</span><span class="fn-sub" id="fnAt"></span><span style="flex:1"></span><button class="btn secondary" id="fnFound" hidden>Найденные в сети</button><button class="btn secondary" id="fnWgRestore" hidden>Вернуть убранные</button><button class="btn secondary" id="fnScan" hidden>Найти серверы</button><button class="btn secondary" id="fnAddBmc" hidden>＋ Сервер по BMC</button><button class="btn secondary" id="fnRefresh">Обновить</button></div>
+<div class="fn-all" id="fnAll" hidden>
+  <b>Все серверы</b>
+  <div class="fn-row" style="flex:1">
+    <input type="range" id="fnAllPct" min="30" max="100" step="5" value="50" aria-label="Скорость для всех серверов"/>
+    <span class="fn-pct" id="fnAllPctV">50 %</span>
+    <select id="fnAllMin" aria-label="На сколько"></select>
+    <button class="btn" id="fnAllApply">Применить ко всем</button>
+    <button class="btn secondary" id="fnAllAuto">Все в авто</button>
+  </div>
+</div>
+<div id="fnMsg"></div>
+<div class="fn-grid" id="fnGrid"></div>
+</div></main></div>
+<script src="/assets/common.js?v=1.8.1.24-lasttest83-otherpages1-b340"></script>
+<script src="/assets/shell19.js?v=1.8.1.83-lasttest142-fans1-b406"></script>
+<script>(function bootShell(){if(window.ACS&&ACS.getUser&&ACS.getUser()){ACSShell19.render({active:document.body.dataset.acsActive});return;}setTimeout(bootShell,80);})();</script>
+<script src="/assets/fans.js?v=1.8.4.2-lasttest171-perfan1-b435"></script>
+</body>
+</html>

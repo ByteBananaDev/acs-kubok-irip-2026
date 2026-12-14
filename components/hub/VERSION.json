@@ -1,0 +1,9 @@
+{
+  "version": "1.7.12.21",
+  "component": "hub",
+  "build": 204,
+  "update_code": "TRACKPOLICY1",
+  "channel": "stable",
+  "mover": "embedded",
+  "fleet_status_protocol": "ACS-FLEET-STATUS-1.0"
+}

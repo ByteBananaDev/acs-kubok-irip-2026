@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>ACS · Виртуальные машины</title>
+<link rel="stylesheet" href="/assets/theme.css"/><link rel="stylesheet" href="/assets/theme-light.css?v=1.8.1.24-lasttest83-otherpages1-b340"/><script src="/assets/theme-boot.js?v=1.8.1.24-lasttest83-otherpages1-b340"></script>
+<link rel="stylesheet" href="/assets/shell19.css?v=1.8.1.65-lasttest124-plutomgr1-b388"/>
+<style>
+.page{padding:0 24px 34px}.vm-toolbar{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin-bottom:14px}.vm-toolbar .field{min-width:260px}.field label{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:var(--ux-dim);margin-bottom:5px}.field input,.field select,.field textarea{width:100%;box-sizing:border-box;background:var(--ux-panel2);border:1px solid var(--ux-border);border-radius:9px;color:var(--ux-text);padding:10px;font:inherit}.field textarea{min-height:82px;resize:vertical}.btn{border:1px solid var(--ux-border);background:var(--ux-panel2);color:var(--ux-text);border-radius:9px;padding:9px 13px;cursor:pointer;font:inherit}.btn:hover{border-color:#4d83bd}.btn.primary{background:#1769c2;border-color:#287bcf;color:#fff}.btn.danger{border-color:#733b3b;color:#ffbaba}.btn.warn{border-color:#806332;color:#ffd394}.btn:disabled{opacity:.45;cursor:not-allowed}.runtime{border:1px solid var(--ux-border);background:var(--ux-panel);border-radius:13px;padding:14px;margin-bottom:14px}.runtime-head{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}.status{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border-radius:999px;border:1px solid var(--ux-border);font-size:11px}.dot{width:8px;height:8px;border-radius:50%;background:#75859a}.dot.ok{background:#44c786}.dot.bad{background:#e06b6b}.runtime-grid{display:grid;grid-template-columns:repeat(5,minmax(120px,1fr));gap:8px;margin-top:12px}.stat{border:1px solid var(--ux-border);background:var(--ux-panel2);border-radius:10px;padding:10px}.stat span{display:block;color:var(--ux-dim);font-size:10px;text-transform:uppercase}.stat b{display:block;margin-top:4px}.notice{margin-top:10px;border-left:3px solid #3e79bb;background:rgba(62,121,187,.08);padding:9px 11px;border-radius:7px;color:var(--ux-soft);font-size:12px}.notice.bad{border-left-color:#b75b5b;background:rgba(183,91,91,.08)}.layout{display:grid;grid-template-columns:320px minmax(0,1fr);gap:14px}.panel{border:1px solid var(--ux-border);background:var(--ux-panel);border-radius:13px;overflow:hidden}.panel-head{padding:13px 14px;border-bottom:1px solid var(--ux-border);display:flex;align-items:center;justify-content:space-between}.vm-list{max-height:650px;overflow:auto}.vm-item{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--ux-border);background:transparent;color:var(--ux-text);padding:12px 14px;cursor:pointer}.vm-item:hover,.vm-item.active{background:var(--ux-panel2)}.vm-name{font-weight:700}.vm-meta{display:flex;gap:8px;flex-wrap:wrap;color:var(--ux-dim);font-size:11px;margin-top:5px}.empty{padding:28px 16px;text-align:center;color:var(--ux-soft)}.detail{padding:16px}.hero{display:flex;justify-content:space-between;gap:14px;align-items:flex-start;border-bottom:1px solid var(--ux-border);padding-bottom:14px}.hero h2{margin:0}.actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}.grid{display:grid;grid-template-columns:repeat(3,minmax(120px,1fr));gap:9px;margin-top:14px}.info{border:1px solid var(--ux-border);background:var(--ux-panel2);border-radius:10px;padding:10px}.info span{display:block;color:var(--ux-dim);font-size:10px;text-transform:uppercase}.info b,.info code{display:block;margin-top:4px;overflow-wrap:anywhere}.opbox{margin-top:14px;border:1px solid var(--ux-border);border-radius:10px;padding:10px;background:var(--ux-panel2);font-size:12px}.opbox.failed{border-color:#803d3d}.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;align-items:center;justify-content:center;padding:20px;z-index:10000}.modal-bg.open{display:flex}.modal{width:min(900px,100%);max-height:min(90vh,860px);overflow:auto;background:var(--ux-panel);border:1px solid var(--ux-border);border-radius:16px;padding:20px}.modal h2{margin:0 0 5px}.modal-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.modal-grid .wide{grid-column:1/-1}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}.section-title{font-weight:750;margin:18px 0 8px}.preset-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.preset-card{border:1px solid var(--ux-border);background:var(--ux-panel2);color:var(--ux-text);border-radius:12px;padding:12px;text-align:left;cursor:pointer}.preset-card:hover{border-color:#4d83bd}.preset-card.active{border-color:#3985d4;box-shadow:inset 0 0 0 1px #3985d4;background:rgba(57,133,212,.09)}.preset-name{font-weight:750}.preset-desc{font-size:11px;color:var(--ux-soft);margin-top:4px;line-height:1.4}.preset-spec{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px;color:var(--ux-dim);font-size:10px}.preset-spec span{border:1px solid var(--ux-border);border-radius:999px;padding:3px 6px}.advanced{display:none;margin-top:10px;padding-top:12px;border-top:1px solid var(--ux-border)}.advanced.open{display:block}.create-summary{border:1px solid var(--ux-border);background:var(--ux-panel2);border-radius:12px;padding:11px;margin-top:12px;font-size:12px}.create-summary b{color:var(--ux-text)}.secondary-row{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}.mode-switch{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}.mode-switch .btn.active{border-color:#3985d4;background:rgba(57,133,212,.12);box-shadow:inset 0 0 0 1px #3985d4}.custom-box{display:none}.custom-box.open{display:block}.component-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:7px}.component-item{display:flex;align-items:center;gap:8px;border:1px solid var(--ux-border);background:var(--ux-panel2);border-radius:9px;padding:9px 10px}.component-item input{width:auto}.approval-box{display:none;margin-top:12px;border:1px solid #806332;background:rgba(128,99,50,.09);border-radius:12px;padding:12px}.approval-box.open{display:block}.approval-reasons{font-size:12px;color:var(--ux-soft);line-height:1.5;margin-bottom:9px}.request-list{display:grid;gap:9px;padding:12px}.request-card{border:1px solid var(--ux-border);background:var(--ux-panel2);border-radius:11px;padding:12px}.request-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.request-title{font-weight:750}.request-meta{font-size:11px;color:var(--ux-dim);margin-top:4px;line-height:1.5}.request-reason{margin-top:8px;font-size:12px;color:var(--ux-soft);white-space:pre-wrap}.request-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.secret-row{display:grid;grid-template-columns:130px 1fr auto;gap:8px;align-items:center;margin-top:10px}.secret-row input{width:100%;box-sizing:border-box;background:var(--ux-panel2);border:1px solid var(--ux-border);border-radius:9px;color:var(--ux-text);padding:10px;font:inherit}.admin-only{display:none}.admin-only.visible{display:inline-flex}.owner-tag{font-size:11px;color:var(--ux-soft);margin-top:5px}@media(max-width:900px){.layout{grid-template-columns:1fr}.runtime-grid,.grid{grid-template-columns:repeat(2,minmax(120px,1fr))}}@media(max-width:600px){.runtime-grid,.grid,.modal-grid,.preset-grid{grid-template-columns:1fr}.modal-grid .wide{grid-column:auto}.hero{flex-direction:column}.actions{justify-content:flex-start}}
+</style>
+</head>
+<body class="ux19" data-acs-active="vps">
+<div class="shell">
+<aside class="side"><div class="brand-row"><a class="brand" href="/dashboard"><span class="brand-mark"><img alt="" src="/assets/mirea-logo.svg"/></span><span><b>ACS</b><small>GROUND STATION</small></span></a></div><nav aria-label="Основная навигация" class="side-nav" id="acsShellNav"></nav><div class="side-foot"><div class="user-card"><span class="user-avatar" id="shellUserAvatar">?</span><span class="user-meta"><span class="user-name" id="shellUserName">—</span><br/><span class="user-role" id="shellUserRole">—</span></span></div><div class="side-actions"><button class="side-action" id="shellLogout">Выйти</button></div></div></aside>
+<main class="shell-main">
+<div class="page-head"><div><div class="crumb">ИНФРАСТРУКТУРА / ВИРТУАЛЬНЫЕ МАШИНЫ</div><h1>Виртуальные машины</h1><div class="page-subtitle">Создание и управление виртуальными системами на VPS и физических HUB-узлах.</div></div><div><button class="btn" id="refresh">Обновить</button> <button class="btn primary" id="createVm">+ Создать виртуальную машину</button></div></div>
+<div class="page">
+<div class="vm-toolbar"><div class="field"><label>Узел размещения</label><select id="nodeSelect"></select></div></div>
+<section class="runtime"><div class="runtime-head"><div><b id="runtimeTitle">Среда виртуализации</b><div class="subtle" id="runtimeSub">—</div></div><span class="status"><span class="dot" id="runtimeDot"></span><span id="runtimeStatus">Проверка…</span></span></div><div class="runtime-grid" id="runtimeGrid"></div><div id="runtimeNotice"></div></section>
+<section class="panel" id="approvalPanel" style="display:none;margin-bottom:14px">
+  <div class="panel-head"><b>Заявки на согласование VM</b><span class="status" id="requestCount">0</span></div>
+  <div class="request-list" id="requestList"></div>
+</section>
+<div class="layout">
+<section class="panel"><div class="panel-head"><b>Виртуальные машины на узле</b><span class="status" id="vmCount">0</span></div><div class="vm-list" id="vmList"></div></section>
+<section class="panel"><div class="detail" id="detail"><div class="empty">Выберите виртуальную машину.</div></div></section>
+</div>
+</div>
+</main></div>
+
+<div class="modal-bg" id="createModal"><div class="modal">
+<h2>Создание виртуальной машины</h2>
+<p class="subtle" id="createNodeLabel">—</p>
+
+<div class="mode-switch">
+  <button class="btn active" type="button" id="modePreset">Готовый профиль</button>
+  <button class="btn" type="button" id="modeCustom">Настроить вручную</button>
+</div>
+
+<div id="presetSection">
+  <div class="section-title">1. Выберите готовый профиль</div>
+  <input id="vmPreset" type="hidden"/>
+  <div class="preset-grid" id="vmPresetCards"></div>
+</div>
+
+<div class="section-title">2. Основные параметры</div>
+<div class="modal-grid">
+  <div class="field wide"><label>Название виртуальной машины</label><input id="vmName" value="desktop-01" maxlength="48"/></div>
+  <div class="field wide"><label>Операционная система / базовый образ</label><select id="vmTemplate"></select></div>
+</div>
+
+<div class="custom-box" id="customSection">
+  <div class="section-title">3. Графика и компоненты</div>
+  <div class="modal-grid">
+    <div class="field wide"><label>Графическая оболочка</label><select id="vmDesktop"></select></div>
+  </div>
+  <div class="field wide" style="margin-top:10px"><label>Дополнительные компоненты</label><div class="component-grid" id="vmComponents"></div></div>
+</div>
+
+<div class="create-summary" id="vmCreateSummary">Выберите профиль.</div>
+
+<div class="secondary-row">
+  <span class="subtle">QCOW2 используется в тонком режиме: SYSTEM и DATA занимают физическое место только по мере записи.</span>
+  <button class="btn" type="button" id="toggleAdvanced">Расширенные настройки</button>
+</div>
+
+<div class="advanced" id="advancedSettings">
+  <div class="modal-grid">
+    <div class="field"><label>Процессор, vCPU</label><input id="vmCpu" type="number" min="1" max="64" value="2"/></div>
+    <div class="field"><label>Оперативная память, МБ</label><input id="vmRam" type="number" min="512" max="262144" step="256" value="2048"/></div>
+    <div class="field"><label>Системный диск, ГБ</label><input id="vmDisk" type="number" min="4" max="4096" value="20"/></div>
+    <div class="field"><label>Диск данных, ГБ</label><input id="vmDataDisk" type="number" min="8" max="16384" value="40"/></div>
+    <div class="field wide"><label>Публичный SSH-ключ (необязательно)</label><textarea id="vmSsh" placeholder="ssh-ed25519 AAAA... user@host"></textarea></div>
+    <div class="field wide"><label><input id="vmAutostart" type="checkbox"/> Автоматически запускать виртуальную машину вместе с узлом</label></div>
+  </div>
+</div>
+
+<div class="approval-box" id="approvalBox">
+  <b>Требуется согласование супер-администратора</b>
+  <div class="approval-reasons" id="approvalReasons"></div>
+  <div class="field"><label>Обоснование</label><textarea id="vmJustification" maxlength="2000" placeholder="Опишите, зачем нужна дополнительная VM или увеличенные ресурсы. Минимум 20 символов."></textarea></div>
+</div>
+
+<div class="notice">Обычному пользователю доступна одна VM без отдельного согласования в пределах стандартных ресурсов. Вторая VM или повышенные CPU/RAM/диски создают заявку и отправляют письмо супер-администраторам. Большие входные данные и готовые результаты должны храниться в пользовательских папках, а локальный DATA использоваться как рабочее пространство.</div>
+<div class="modal-actions"><button class="btn" id="createCancel">Отмена</button><button class="btn primary" id="createConfirm">Создать виртуальную машину</button></div>
+</div></div>
+
+<div class="modal-bg" id="credentialModal"><div class="modal" style="width:min(620px,100%)">
+  <h2>Аварийный доступ</h2>
+  <p class="subtle">Учётная запись создаётся отдельно для каждой VM. Просмотр доступа записывается в аудит ACS.</p>
+  <div class="secret-row"><b>Логин</b><input id="credentialUser" readonly value="superadmin"/><button class="btn" id="copyCredentialUser">Копировать</button></div>
+  <div class="secret-row"><b>Пароль</b><input id="credentialPassword" readonly/><button class="btn" id="copyCredentialPassword">Копировать</button></div>
+  <div class="modal-actions"><button class="btn" id="credentialClose">Закрыть</button></div>
+</div></div>
+
+<div class="modal-bg" id="editModal"><div class="modal" style="width:min(680px,100%)">
+  <h2>Изменить виртуальную машину</h2>
+  <p class="subtle" id="editVmLabel">—</p>
+  <div class="modal-grid">
+    <div class="field"><label>Процессор, vCPU</label><input id="editCpu" type="number" min="1" max="64"/></div>
+    <div class="field"><label>Оперативная память, МБ</label><input id="editRam" type="number" min="512" max="262144" step="256"/></div>
+    <div class="field wide"><label>Владелец</label><select id="editOwner"></select></div>
+    <div class="field wide"><label><input id="editAutostart" type="checkbox"/> Автозапуск</label></div>
+  </div>
+  <div class="notice" id="editNotice">Изменение CPU/RAM выполняется только при выключенной VM. Диски здесь не уменьшаются.</div>
+  <div class="modal-actions"><button class="btn" id="editCancel">Отмена</button><button class="btn primary" id="editSave">Сохранить</button></div>
+</div></div>
+
+<script src="/assets/common.js"></script>
+<script src="/assets/shell19.js?v=1.8.1.83-lasttest142-fans1-b406"></script>
+<script>
+(async()=>{
+ const esc=s=>ACS.escapeHtml?ACS.escapeHtml(s):String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const me=await ACS.loadCurrentUser(); if(!me)return;
+ ACSShell19.render({active:'vps'});
+ const level=Number(me.level||0);
+ const vmAccess=level>=25 && ACS.hasPermission('hub.vm.request');
+ if(!vmAccess){ACS.showAccessDenied('.page','Раздел виртуальных машин доступен начиная с роли «Инженер».');return}
+ const isSuperadmin=level>=40;
+ const q=s=>document.querySelector(s), enc=encodeURIComponent;
+ let nodes=[],nodeId='',payload=null,selectedVm='',lastOperation=null,opPoll=null,createMode='preset',usersCache=null;
+ const running=v=>['running','idle','paused'].includes(String(v?.state||'').toLowerCase());
+ function node(){return nodes.find(x=>x.id===nodeId)||null}
+ function vm(){return (payload?.vms||[]).find(x=>x.name===selectedVm)||null}
+ const STATE_LABELS={running:'Запущена',idle:'Запущена',paused:'Приостановлена','shut off':'Выключена',shutoff:'Выключена',crashed:'Ошибка',blocked:'Заблокирована',unknown:'Неизвестно'};
+ const PROFILE_LABELS={server:'Сервер','desktop-lite':'Лёгкий рабочий стол',desktop:'Рабочая станция',developer:'Разработка',minimal:'Минимальная VM',radio:'GNU Radio','workstation-large':'Большая рабочая станция',custom:'Настроить вручную'};
+ const PROFILE_DESCRIPTIONS={server:'Для служб, консольной работы и фоновых задач.','desktop-lite':'Лёгкий XFCE для удалённой графической работы.',desktop:'Полноценная графическая рабочая среда.',developer:'Рабочая среда с инструментами разработки.',minimal:'Минимум ресурсов для небольших задач.',radio:'Графическая среда для SDR и GNU Radio.','workstation-large':'Повышенные ресурсы для тяжёлых приложений.'};
+ const REASON_LABELS={additional_vm:'У пользователя уже есть VM или активная заявка',high_cpu:'CPU выше стандартного лимита',high_memory:'RAM выше стандартного лимита',high_system_disk:'SYSTEM-диск выше стандартного лимита',high_data_disk:'DATA-диск выше стандартного лимита',manual_request:'Ручная заявка'};
+ function stateText(v){const key=String(v?.state||'unknown').toLowerCase();return STATE_LABELS[key]||String(v?.state||'Неизвестно')}
+ function fmtBytes(n){n=Number(n||0);if(!n)return '—';const u=['Б','КБ','МБ','ГБ','ТБ'];let i=0;while(n>=1024&&i<u.length-1){n/=1024;i++}return n.toFixed(i?1:0)+' '+u[i]}
+ function presetById(id){return (payload?.runtime?.presets||[]).find(p=>p.id===id)||null}
+ function profileLabel(p){return PROFILE_LABELS[p?.id]||p?.label||p?.id||'Профиль'}
+ function profileDescription(p){return PROFILE_DESCRIPTIONS[p?.id]||p?.description||''}
+ function templateLabel(name){const n=String(name||'');const map={'ubuntu-24.04-server':'Ubuntu 24.04 LTS','ubuntu-26.04-server':'Ubuntu 26.04 LTS','debian-13-server':'Debian 13','fedora-44-server':'Fedora 44','rocky-9-server':'Rocky Linux 9','almalinux-10-server':'AlmaLinux 10'};return map[n]||n.replace(/-/g,' ')}
+ function operationStatus(s){return ({queued:'В очереди',running:'Выполняется',done:'Завершено',failed:'Ошибка',pending:'Ожидание'})[String(s||'').toLowerCase()]||String(s||'—')}
+ function consoleTunnel(v){
+   const con=v?.console||{}; if(!con.enabled||!con.port)return null;
+   const ra=payload?.runtime?.remote_access||{},host=ra.ssh_host||'<SSH_HOST>',sshPort=Number(ra.ssh_port||22),localPort=Number(con.port);
+   return {command:'ssh -N'+(sshPort===22?'':' -p '+sshPort)+' -L '+localPort+':127.0.0.1:'+Number(con.port)+' <SSH_USER>@'+host,viewer:'vnc://127.0.0.1:'+localPort};
+ }
+ async function loadNodes(){
+   const r=await ACS.api('/api/v1/node-control/nodes');
+   nodes=(r.nodes||[]).filter(x=>x.kind==='hub'||x.id==='vps-local');
+   const previous=nodeId,sel=q('#nodeSelect');
+   sel.innerHTML=nodes.map(n=>'<option value="'+esc(n.id)+'">'+esc((n.kind==='vps'?'VPS (локально)':n.id)+(n.hostname&&n.hostname!==n.id?' · '+n.hostname:'')+(n.online?'':' · НЕДОСТУПЕН'))+'</option>').join('');
+   if(previous&&nodes.some(n=>n.id===previous))nodeId=previous;else if(nodes.some(n=>n.id==='vps-local'))nodeId='vps-local';else nodeId=nodes[0]?.id||'';
+   sel.value=nodeId;
+ }
+ async function loadVm(){
+   if(!nodeId){payload={runtime:{},templates:[],vms:[],operations:[],policy:{}};render();return}
+   payload=await ACS.api('/api/v1/node-control/nodes/'+enc(nodeId)+'/vms');
+   if(selectedVm&&!payload.vms.some(x=>x.name===selectedVm))selectedVm='';
+   if(!selectedVm&&payload.vms.length)selectedVm=payload.vms[0].name;
+   render();
+   if(isSuperadmin)await loadRequests();
+ }
+ function render(){
+   const n=node(),rt=payload?.runtime||{},templates=payload?.templates||[],vms=payload?.vms||[],policy=payload?.policy||{};
+   q('#runtimeTitle').textContent=n?.kind==='vps'?'VPS · виртуальные машины':nodeId||'Нет доступных узлов';
+   q('#runtimeSub').textContent=n?(n.online?'Узел доступен':'Узел недоступен'):'';
+   const ready=!!rt.vm_runtime_ready;
+   q('#runtimeDot').className='dot '+(ready?'ok':'bad');q('#runtimeStatus').textContent=ready?'Среда готова':'Среда не готова';
+   const net=rt.network||{},tools=rt.tools||{},stream=rt.stream_bus||{},storage=rt.storage||{};
+   q('#runtimeGrid').innerHTML=[
+     ['KVM',rt.kvm_available?'Доступен':'Недоступен'],['libvirt',rt.libvirt_ready?'Готов':'Недоступен'],['Виртуальная сеть',net.active?'Активна':'Отключена'],
+     ['Образы ОС',String(templates.length)],['Мои VM',String(vms.length)],['Лимит без согласования',isSuperadmin?'Без ограничений':'1 VM'],
+     ['CPU без согласования',isSuperadmin?'—':String(policy.standard_limits?.vcpus||4)+' vCPU'],['RAM без согласования',isSuperadmin?'—':String(policy.standard_limits?.memory_mb||8192)+' МБ'],
+     ['Свободно для данных',fmtBytes(storage.data?.free_bytes||0)],['Сохранённые диски',String((rt.retained_data_disks||[]).length)]
+   ].map(x=>'<div class="stat"><span>'+esc(x[0])+'</span><b>'+esc(x[1])+'</b></div>').join('');
+   const reasons=[];if(!rt.kvm_available)reasons.push('/dev/kvm недоступен');if(!rt.libvirt_ready)reasons.push('libvirt недоступен');if(!net.active)reasons.push('сеть libvirt по умолчанию не активна');if(!templates.length)reasons.push('нет образов QCOW2');if(Object.keys(tools).length)for(const [k,v] of Object.entries(tools))if(!v)reasons.push('нет '+k);
+   q('#runtimeNotice').innerHTML=reasons.length?'<div class="notice bad">'+reasons.map(esc).join(' · ')+'</div>':'<div class="notice">Среда готова. Пользователь видит только свои VM; супер-администратор — все. Большие входные данные и результаты хранятся отдельно от локального DATA.</div>';
+   q('#createVm').disabled=!n?.online||!ready||!templates.length;
+   q('#vmCount').textContent=String(vms.length);
+   q('#vmList').innerHTML=vms.length?vms.map(v=>'<button class="vm-item '+(v.name===selectedVm?'active':'')+'" data-vm="'+esc(v.name)+'"><div class="vm-name"><span class="dot '+(running(v)?'ok':'')+'"></span> '+esc(v.name)+'</div><div class="vm-meta"><span>'+esc(stateText(v))+'</span><span>'+Number(v.vcpus||0)+' vCPU</span><span>'+Number(v.memory_mb||0)+' МБ</span></div>'+(isSuperadmin?'<div class="owner-tag">Владелец: '+esc(v.metadata?.owner_username||'системная VM')+'</div>':'')+'</button>').join(''):'<div class="empty">На этом узле пока нет доступных VM.</div>';
+   q('#vmList').querySelectorAll('[data-vm]').forEach(b=>b.onclick=()=>{selectedVm=b.dataset.vm;render()});
+   renderDetail();
+ }
+ function renderDetail(){
+   const v=vm();if(!v){q('#detail').innerHTML='<div class="empty">Выберите виртуальную машину.</div>';return}
+   const ips=(v.addresses||[]).join(', ')||'—';
+   const adminButtons=isSuperadmin?'<button class="btn" data-admin-edit>Изменить</button><button class="btn warn" data-emergency>Аварийный доступ</button>':'';
+   q('#detail').innerHTML='<div class="hero"><div><h2>'+esc(v.name)+'</h2><div class="vm-meta"><span>'+esc(v.domain||'')+'</span><span>'+esc(stateText(v))+'</span></div>'+(isSuperadmin?'<div class="owner-tag">Владелец: '+esc(v.metadata?.owner_username||'не назначен')+'</div>':'')+'</div><div class="actions">'+adminButtons+
+     '<button class="btn primary" data-act="start" '+(running(v)?'disabled':'')+'>Запустить</button><button class="btn" data-act="shutdown" '+(!running(v)?'disabled':'')+'>Выключить</button><button class="btn warn" data-act="reboot" '+(!running(v)?'disabled':'')+'>Перезагрузить</button><button class="btn danger" data-act="stop" '+(!running(v)?'disabled':'')+'>Остановить принудительно</button><button class="btn danger" data-act="delete">Удалить VM</button><button class="btn danger" data-act="delete-all">Удалить VM и данные</button></div></div>'+
+     '<div class="grid">'+[
+       ['Состояние',stateText(v)],['Профиль',PROFILE_LABELS[v.preset_id]||v.metadata?.preset_label||v.preset_id||'Сервер'],['Графика',v.graphical?(v.desktop||'Графический режим'):'Без графики'],
+       ['Операционная система',templateLabel(v.template||'—')],['Процессор',String(v.vcpus||'—')+' vCPU'],['Оперативная память',(v.memory_mb||'—')+' МБ'],['Системный диск',(v.disk_gb||'—')+' ГБ'],['Диск данных',(v.data_disk_gb||'—')+' ГБ'],
+       ['GNU Radio',v.metadata?.gnuradio?'Установлен':'Нет'],['Компоненты',(v.metadata?.components||[]).join(', ')||'—'],['IP-адрес',ips],['Автозапуск',v.autostart?'Включён':'Выключен'],['Аварийный вход',v.metadata?.emergency_login_available?'Настроен':'—']
+     ].map(x=>'<div class="info"><span>'+esc(x[0])+'</span><b>'+esc(x[1])+'</b></div>').join('')+'</div>'+remoteAccessHtml(v)+operationHtml();
+   q('#detail').querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>actionVm(v,b.dataset.act,b));
+   const eb=q('#detail').querySelector('[data-emergency]');if(eb)eb.onclick=()=>showEmergency(v,eb);
+   const edit=q('#detail').querySelector('[data-admin-edit]');if(edit)edit.onclick=()=>openEdit(v);
+   const tunnel=consoleTunnel(v),ct=q('#detail').querySelector('[data-copy-tunnel]'),cv=q('#detail').querySelector('[data-copy-vnc]');
+   if(ct&&tunnel)ct.onclick=()=>navigator.clipboard.writeText(tunnel.command).then(()=>ACS.toast('SSH-туннель скопирован','ok'));
+   if(cv&&tunnel)cv.onclick=()=>navigator.clipboard.writeText(tunnel.viewer).then(()=>ACS.toast('VNC-адрес скопирован','ok'));
+ }
+ function remoteAccessHtml(v){
+   if(!v?.graphical)return '<div class="notice">VM работает без графического интерфейса.</div>';
+   const tunnel=consoleTunnel(v);if(!tunnel)return '<div class="notice">Графический режим включён. VNC-консоль появится после запуска VM.</div>';
+   return '<div class="opbox"><b>Удалённая графическая консоль</b><br/>VNC доступен только через SSH-туннель физического узла.<div style="margin-top:8px"><code>'+esc(tunnel.command)+'</code></div><div style="margin-top:7px"><code>'+esc(tunnel.viewer)+'</code></div><div class="actions" style="margin-top:8px;justify-content:flex-start"><button class="btn" data-copy-tunnel>Копировать SSH-туннель</button><button class="btn" data-copy-vnc>Копировать VNC-адрес</button></div></div>';
+ }
+ function operationHtml(){if(!lastOperation)return '';const cls=lastOperation.status==='failed'?'opbox failed':'opbox';return '<div class="'+cls+'"><b>Последняя операция: '+esc(lastOperation.type||'—')+'</b><br/>Состояние: '+esc(operationStatus(lastOperation.status))+(lastOperation.error?'<br/>Ошибка: '+esc(lastOperation.error):'')+'</div>'}
+ async function actionVm(v,action,btn){
+   let body={action};if(action==='delete'){if(!confirm('Удалить VM «'+v.name+'» и SYSTEM-диск? DATA будет сохранён.'))return;body={action:'delete',confirm:'delete-vm',delete_disk:true,delete_data_disk:false}}
+   if(action==='delete-all'){if(!confirm('БЕЗВОЗВРАТНО удалить VM «'+v.name+'», SYSTEM и DATA?'))return;action='delete';body={action:'delete',confirm:'delete-vm',delete_disk:true,delete_data_disk:true}}
+   btn.disabled=true;try{const r=await ACS.api('/api/v1/node-control/nodes/'+enc(nodeId)+'/vms/'+enc(v.name)+'/action',{method:'POST',body:JSON.stringify(body)});lastOperation=r.operation||null;watchOperation(lastOperation?.id);await loadVm()}catch(e){ACS.toast(ACS.errorText(e),'err');btn.disabled=false}
+ }
+ function renderTemplateOptions(p){
+   const all=payload?.templates||[],allowed=Array.isArray(p?.allowed_templates)&&p.allowed_templates.length?p.allowed_templates:null,compatible=allowed?all.filter(t=>allowed.includes(t.name)):all;
+   q('#vmTemplate').innerHTML=compatible.map(t=>'<option value="'+esc(t.name)+'">'+esc(templateLabel(t.name))+' · '+fmtBytes(t.virtual_size_bytes||t.size_bytes)+'</option>').join('');
+   if(!compatible.length)q('#vmTemplate').innerHTML='<option value="">Нет совместимого образа</option>';return compatible;
+ }
+ function renderCustomTemplates(){
+   const catalog=payload?.runtime?.customization||{},compatible=(payload?.templates||[]).filter(t=>catalog[t.name]);
+   q('#vmTemplate').innerHTML=compatible.map(t=>'<option value="'+esc(t.name)+'">'+esc(catalog[t.name]?.label||templateLabel(t.name))+' · '+fmtBytes(t.virtual_size_bytes||t.size_bytes)+'</option>').join('');
+   if(!compatible.length)q('#vmTemplate').innerHTML='<option value="">Нет образов с ручной настройкой</option>';
+   renderCustomOptions();return compatible;
+ }
+ function renderCustomOptions(){
+   const spec=(payload?.runtime?.customization||{})[q('#vmTemplate').value]||{desktops:[],components:[]};
+   q('#vmDesktop').innerHTML=(spec.desktops||[]).map(x=>'<option value="'+esc(x.id)+'">'+esc(x.label)+'</option>').join('');
+   q('#vmComponents').innerHTML=(spec.components||[]).map(x=>'<label class="component-item"><input type="checkbox" value="'+esc(x.id)+'"/> <span>'+esc(x.label)+'</span></label>').join('')||'<div class="subtle">Дополнительные компоненты для этой ОС не предусмотрены.</div>';
+   q('#vmComponents').querySelectorAll('input').forEach(x=>x.onchange=updateCreateSummary);
+   q('#vmDesktop').onchange=updateCreateSummary;
+   updateCreateSummary();
+ }
+ function selectedComponents(){return [...q('#vmComponents').querySelectorAll('input:checked')].map(x=>x.value)}
+ function applyPreset(id){
+   const p=presetById(id);if(!p)return;q('#vmPreset').value=p.id;q('#vmCpu').value=Number(p.vcpus||2);q('#vmRam').value=Number(p.memory_mb||2048);q('#vmDisk').value=Number(p.disk_gb||20);q('#vmDataDisk').value=Number(p.data_disk_gb||40);
+   const compatible=renderTemplateOptions(p);if(compatible.some(t=>t.name===p.template))q('#vmTemplate').value=p.template;q('#vmPresetCards')?.querySelectorAll('[data-preset]').forEach(el=>el.classList.toggle('active',el.dataset.preset===p.id));q('#createConfirm').disabled=!compatible.length;updateCreateSummary();
+ }
+ function renderPresetCards(presets){
+   const rows=presets.filter(p=>p.id!=='custom');q('#vmPresetCards').innerHTML=rows.map(p=>'<button type="button" class="preset-card" data-preset="'+esc(p.id)+'"><div class="preset-name">'+esc(profileLabel(p))+'</div><div class="preset-desc">'+esc(profileDescription(p))+'</div><div class="preset-spec"><span>'+Number(p.vcpus||0)+' vCPU</span><span>'+Number(p.memory_mb||0)+' МБ</span><span>SYSTEM '+Number(p.disk_gb||0)+' ГБ</span><span>DATA '+Number(p.data_disk_gb||0)+' ГБ</span></div></button>').join('');q('#vmPresetCards').querySelectorAll('[data-preset]').forEach(el=>el.onclick=()=>applyPreset(el.dataset.preset));
+ }
+ function setCreateMode(mode){
+   createMode=mode==='custom'?'custom':'preset';q('#modePreset').classList.toggle('active',createMode==='preset');q('#modeCustom').classList.toggle('active',createMode==='custom');q('#presetSection').style.display=createMode==='preset'?'block':'none';q('#customSection').classList.toggle('open',createMode==='custom');
+   if(createMode==='custom'){q('#vmPreset').value='custom';q('#vmCpu').value=2;q('#vmRam').value=4096;q('#vmDisk').value=25;q('#vmDataDisk').value=40;renderCustomTemplates()}else{const presets=payload?.runtime?.presets||[],first=presets.find(p=>p.id==='desktop-lite')||presets.find(p=>p.id!=='custom');if(first)applyPreset(first.id)}
+   updateCreateSummary();
+ }
+ function approvalReasons(){
+   if(isSuperadmin)return [];const pol=payload?.policy||{},lim=pol.standard_limits||{},r=[];
+   if(Number(pol.owned_vm_count||0)+Number(pol.reserved_vm_count||0)>=Number(pol.max_vms_without_approval||1))r.push('additional_vm');
+   if(Number(q('#vmCpu').value)>Number(lim.vcpus||4))r.push('high_cpu');
+   if(Number(q('#vmRam').value)>Number(lim.memory_mb||8192))r.push('high_memory');
+   if(Number(q('#vmDisk').value)>Number(lim.disk_gb||50))r.push('high_system_disk');
+   if(Number(q('#vmDataDisk').value)>Number(lim.data_disk_gb||100))r.push('high_data_disk');
+   return r;
+ }
+ function updateApprovalBox(){
+   const reasons=approvalReasons(),box=q('#approvalBox');box.classList.toggle('open',reasons.length>0);q('#approvalReasons').textContent=reasons.length?'Причины: '+reasons.map(x=>REASON_LABELS[x]||x).join('; '):'';
+   q('#createConfirm').textContent=reasons.length?'Отправить на согласование':'Создать виртуальную машину';return reasons;
+ }
+ function updateCreateSummary(){
+   const tpl=q('#vmTemplate').value||'—',parts=[];let title='';
+   if(createMode==='custom'){title='Ручная конфигурация';const desk=q('#vmDesktop')?.selectedOptions?.[0]?.textContent||'Без графики';parts.push(desk);const comps=selectedComponents();if(comps.length)parts.push(comps.join(', '))}
+   else{const p=presetById(q('#vmPreset').value);title=profileLabel(p)}
+   q('#vmCreateSummary').innerHTML='<b>'+esc(title)+'</b> · '+esc(templateLabel(tpl))+(parts.length?' · '+esc(parts.join(' · ')):'')+' · '+Number(q('#vmCpu').value)+' vCPU · '+Number(q('#vmRam').value)+' МБ RAM · SYSTEM '+Number(q('#vmDisk').value)+' ГБ · DATA '+Number(q('#vmDataDisk').value)+' ГБ';
+   updateApprovalBox();
+ }
+ function openCreate(){
+   renderPresetCards(payload?.runtime?.presets||[]);q('#createNodeLabel').textContent='Узел размещения: '+(node()?.kind==='vps'?'VPS':nodeId);q('#advancedSettings').classList.remove('open');q('#toggleAdvanced').textContent='Расширенные настройки';q('#vmJustification').value='';q('#createModal').classList.add('open');setCreateMode('preset');
+ }
+ function closeCreate(){q('#createModal').classList.remove('open')}
+ async function createVm(){
+   const btn=q('#createConfirm'),reasons=approvalReasons(),justification=q('#vmJustification').value.trim();
+   if(reasons.length&&justification.length<20){ACS.toast('Для согласования нужно обоснование минимум 20 символов','err');q('#vmJustification').focus();return}
+   btn.disabled=true;try{
+     const body={name:q('#vmName').value.trim(),mode:createMode,preset_id:createMode==='custom'?'custom':q('#vmPreset').value,template:q('#vmTemplate').value,desktop:createMode==='custom'?q('#vmDesktop').value:'none',components:createMode==='custom'?selectedComponents():[],vcpus:Number(q('#vmCpu').value),memory_mb:Number(q('#vmRam').value),disk_gb:Number(q('#vmDisk').value),data_disk_gb:Number(q('#vmDataDisk').value),autostart:q('#vmAutostart').checked,ssh_public_key:q('#vmSsh').value.trim(),justification};
+     const r=await ACS.api('/api/v1/node-control/nodes/'+enc(nodeId)+'/vms',{method:'POST',body:JSON.stringify(body)});
+     closeCreate();
+     if(r.approval_required){ACS.toast('Заявка отправлена супер-администраторам','ok',5000);await loadVm();return}
+     lastOperation=r.operation||null;selectedVm=body.name;watchOperation(lastOperation?.id);ACS.toast('Создание VM поставлено в очередь','ok');await loadVm();
+   }catch(e){ACS.toast(ACS.errorText(e),'err')}finally{btn.disabled=false;updateCreateSummary()}
+ }
+ async function loadRequests(){
+   if(!isSuperadmin)return;try{const r=await ACS.api('/api/v1/node-control/vm-requests?status=pending&limit=100');renderRequests(r.requests||[])}catch(e){console.error(e)}
+ }
+ function renderRequests(rows){
+   const panel=q('#approvalPanel');panel.style.display='block';q('#requestCount').textContent=String(rows.length);
+   q('#requestList').innerHTML=rows.length?rows.map(r=>{const x=r.request||{},reasons=(r.approval_reasons||[]).map(z=>REASON_LABELS[z]||z).join(', ');return '<div class="request-card"><div class="request-top"><div><div class="request-title">'+esc(x.owner_username||r.requested_by||'Пользователь')+' · '+esc(x.name||'VM')+'</div><div class="request-meta">'+esc(r.node_id)+' · '+esc(templateLabel(x.template))+' · '+Number(x.vcpus||0)+' vCPU · '+Number(x.memory_mb||0)+' МБ · SYSTEM '+Number(x.disk_gb||0)+' ГБ · DATA '+Number(x.data_disk_gb||0)+' ГБ</div></div><span class="status">Ожидает</span></div><div class="request-meta">Причины: '+esc(reasons||'ручное согласование')+'</div><div class="request-reason"><b>Обоснование:</b> '+esc(x.justification||'—')+'</div><div class="request-actions"><button class="btn primary" data-approve="'+esc(r.id)+'">Разрешить</button><button class="btn danger" data-reject="'+esc(r.id)+'">Отклонить</button></div></div>'}).join(''):'<div class="empty">Нет заявок, ожидающих решения.</div>';
+   q('#requestList').querySelectorAll('[data-approve]').forEach(b=>b.onclick=()=>approveRequest(b.dataset.approve,b));q('#requestList').querySelectorAll('[data-reject]').forEach(b=>b.onclick=()=>rejectRequest(b.dataset.reject,b));
+ }
+ async function approveRequest(id,btn){btn.disabled=true;try{await ACS.api('/api/v1/node-control/vm-requests/'+enc(id)+'/approve',{method:'POST',body:'{}'});ACS.toast('Заявка одобрена','ok');await loadRequests();await loadVm()}catch(e){ACS.toast(ACS.errorText(e),'err');btn.disabled=false}}
+ async function rejectRequest(id,btn){const reason=prompt('Причина отклонения:','Недостаточно обоснования или ресурсов');if(reason===null)return;btn.disabled=true;try{await ACS.api('/api/v1/node-control/vm-requests/'+enc(id)+'/reject',{method:'POST',body:JSON.stringify({reason})});ACS.toast('Заявка отклонена','ok');await loadRequests()}catch(e){ACS.toast(ACS.errorText(e),'err');btn.disabled=false}}
+ function showCredentialModal(creds){q('#credentialUser').value=creds?.username||'superadmin';q('#credentialPassword').value=creds?.password||'';q('#credentialModal').classList.add('open')}
+ async function showEmergency(v,btn){
+   btn.disabled=true;try{const r=await ACS.api('/api/v1/node-control/nodes/'+enc(nodeId)+'/vms/'+enc(v.name)+'/emergency-credentials');if(r.credentials){showCredentialModal(r.credentials);return}
+     const op=r.operation,secret=r.secret_endpoint;if(!op||!secret)throw new Error('credential_operation_invalid');for(let i=0;i<60;i++){await new Promise(x=>setTimeout(x,1000));const st=await ACS.api('/api/v1/node-control/nodes/'+enc(nodeId)+'/operations/'+enc(op.id));if(st.operation?.status==='failed')throw new Error(st.operation.error||'credential_operation_failed');if(st.operation?.status==='done'){const sec=await ACS.api(secret);showCredentialModal(sec.credentials);return}}throw new Error('credential_operation_timeout');
+   }catch(e){ACS.toast(ACS.errorText(e),'err')}finally{btn.disabled=false}
+ }
+ async function loadEligibleUsers(){if(usersCache)return usersCache;const r=await ACS.api('/api/users');usersCache=(r.users||[]).filter(u=>u.enabled&&Number(u.level)>=25);return usersCache}
+ async function openEdit(v){
+   const users=await loadEligibleUsers();q('#editVmLabel').textContent='VM: '+v.name+(running(v)?' · сейчас запущена':'');q('#editCpu').value=Number(v.vcpus||2);q('#editRam').value=Number(v.memory_mb||2048);q('#editCpu').disabled=running(v);q('#editRam').disabled=running(v);q('#editAutostart').checked=!!v.autostart;q('#editOwner').innerHTML='<option value="0">Системная VM / без владельца</option>'+users.map(u=>'<option value="'+Number(u.id)+'">'+esc(u.username)+' · '+esc(u.full_name||u.email||'')+'</option>').join('');q('#editOwner').value=String(v.metadata?.owner_user_id||0);q('#editNotice').textContent=running(v)?'VM запущена: CPU/RAM можно изменить после выключения. Владелец и автозапуск доступны сейчас.':'CPU/RAM применятся к следующему запуску. Диски здесь не уменьшаются.';q('#editModal').dataset.vm=v.name;q('#editModal').classList.add('open');
+ }
+ async function saveEdit(){
+   const name=q('#editModal').dataset.vm,body={autostart:q('#editAutostart').checked,owner_user_id:Number(q('#editOwner').value||0)};if(!q('#editCpu').disabled){body.vcpus=Number(q('#editCpu').value);body.memory_mb=Number(q('#editRam').value)}
+   const btn=q('#editSave');btn.disabled=true;try{const r=await ACS.api('/api/v1/node-control/nodes/'+enc(nodeId)+'/vms/'+enc(name),{method:'PATCH',body:JSON.stringify(body)});q('#editModal').classList.remove('open');lastOperation=r.operation||null;watchOperation(lastOperation?.id);ACS.toast('Изменения поставлены в очередь','ok')}catch(e){ACS.toast(ACS.errorText(e),'err')}finally{btn.disabled=false}
+ }
+ function watchOperation(id){
+   clearInterval(opPoll);if(!id)return;let tries=0;opPoll=setInterval(async()=>{if(++tries>120){clearInterval(opPoll);return}try{const r=await ACS.api('/api/v1/node-control/nodes/'+enc(nodeId)+'/operations/'+enc(id));lastOperation=r.operation||null;renderDetail();if(['done','failed'].includes(lastOperation?.status)){clearInterval(opPoll);setTimeout(()=>loadVm().catch(()=>{}),600)}}catch(_){}},1000);
+ }
+ q('#nodeSelect').onchange=async()=>{nodeId=q('#nodeSelect').value;selectedVm='';lastOperation=null;await loadVm()};q('#refresh').onclick=async()=>{await loadNodes();await loadVm()};q('#createVm').onclick=openCreate;q('#createCancel').onclick=closeCreate;q('#createConfirm').onclick=createVm;
+ q('#modePreset').onclick=()=>setCreateMode('preset');q('#modeCustom').onclick=()=>setCreateMode('custom');
+ q('#toggleAdvanced').onclick=()=>{const a=q('#advancedSettings'),open=!a.classList.contains('open');a.classList.toggle('open',open);q('#toggleAdvanced').textContent=open?'Скрыть расширенные настройки':'Расширенные настройки'};
+ q('#vmTemplate').onchange=()=>{if(createMode==='custom')renderCustomOptions();else updateCreateSummary()};['#vmCpu','#vmRam','#vmDisk','#vmDataDisk'].forEach(sel=>{q(sel).oninput=updateCreateSummary});
+ q('#createModal').onclick=e=>{if(e.target===q('#createModal'))closeCreate()};
+ q('#credentialClose').onclick=()=>q('#credentialModal').classList.remove('open');q('#copyCredentialUser').onclick=()=>navigator.clipboard.writeText(q('#credentialUser').value).then(()=>ACS.toast('Логин скопирован','ok'));q('#copyCredentialPassword').onclick=()=>navigator.clipboard.writeText(q('#credentialPassword').value).then(()=>ACS.toast('Пароль скопирован','ok'));
+ q('#editCancel').onclick=()=>q('#editModal').classList.remove('open');q('#editSave').onclick=saveEdit;
+ await loadNodes();await loadVm();setInterval(()=>{if(!q('#createModal').classList.contains('open')&&document.visibilityState==='visible')loadVm().catch(()=>{})},5000);
+})().catch(e=>{console.error(e);ACS.showPageError('.page',e,{title:'Не удалось открыть VM',retry:()=>location.reload()})});
+</script>
+</body>
+</html>

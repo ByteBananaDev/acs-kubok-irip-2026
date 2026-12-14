@@ -1,0 +1,8 @@
+{
+  "schema": "acs-release-integrity-v1",
+  "version": "1.8.1.24",
+  "algorithm": "SHA-256",
+  "manifest": "SHA256SUMS.txt",
+  "manifest_sha256": "030354739dbfd779303321148781ff028e23840b6f13719ff9f292e8f0a9477d",
+  "file_count": 2754
+}

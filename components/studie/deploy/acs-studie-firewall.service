@@ -1,0 +1,13 @@
+[Unit]
+Description=ACS Studie ingress firewall (TLS on the Selectel gateway variant)
+After=network-online.target
+Wants=network-online.target
+Before=acs-studie.service
+
+[Service]
+Type=oneshot
+ExecStart=/opt/acs-studie/current/deploy/studie-ingress-firewall.sh
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

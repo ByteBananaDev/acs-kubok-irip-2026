@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Другие страницы · ACS</title>
+<link rel="stylesheet" href="/assets/theme.css?v=1.8.1.24-lasttest83-otherpages1-b340">
+<link rel="stylesheet" href="/assets/theme-light.css?v=1.8.1.24-lasttest83-otherpages1-b340">
+<script src="/assets/theme-boot.js?v=1.8.1.24-lasttest83-otherpages1-b340"></script>
+<link rel="stylesheet" href="/assets/shell19.css?v=1.8.1.65-lasttest124-plutomgr1-b388">
+<link rel="stylesheet" href="/assets/other-pages.css?v=1.8.1.24-lasttest83-otherpages1-b340">
+</head>
+<body class="ux19" data-acs-active="otherpages">
+<header class="top-bar" id="topBar" style="display:none"></header>
+<div class="shell">
+  <aside class="side">
+    <div class="brand-row"><a class="brand" href="/dashboard"><span class="brand-mark"><img alt="" src="/assets/mirea-logo.svg"></span><span><b>ACS</b><small>GROUND STATION</small></span></a></div>
+    <nav class="side-nav" id="acsShellNav" aria-label="Основная навигация"></nav>
+    <div class="side-foot"><div class="user-card"><span class="user-avatar" id="shellUserAvatar">?</span><span class="user-meta"><span class="user-name" id="shellUserName">—</span><br><span class="user-role" id="shellUserRole">—</span></span></div><div class="side-actions"><button class="side-action" id="shellLogout">Выйти</button></div></div>
+  </aside>
+  <main class="shell-main" id="main">
+    <div class="page-head op-head">
+      <div><div class="crumb">ACS / ДОПОЛНИТЕЛЬНО</div><h1>Другие страницы</h1>
+      <p class="op-sub">Сохранённые, служебные и диагностические страницы текущей установленной версии ACS. Каждая открывается в обычном полноразмерном интерфейсе.</p></div>
+      <a class="op-button" href="/dashboard">На главную</a>
+    </div>
+    <div class="page-content op-content">
+      <div class="op-info" role="note">Этот каталог не публикует черновики и не отменяет авторизацию. Если страница не включена в установленный релиз, открыть её до развёртывания нельзя. Действия внутри страниц подчиняются обычным правам ACS.</div>
+      <div class="op-toolbar">
+        <label class="op-search">
+          <span class="op-label">Поиск</span>
+          <input id="opSearch" type="search" autocomplete="off" placeholder="Название, назначение, адрес" aria-label="Поиск по другим страницам">
+        </label>
+        <label class="op-filter">
+          <span class="op-label">Тип страницы</span>
+          <select id="opCategory">
+            <option value="all">Все доступные</option>
+            <option value="legacy">Старые / совместимость</option>
+            <option value="hidden">Скрытые в меню</option>
+            <option value="diagnostic">Диагностика</option>
+          </select>
+        </label>
+        <span id="opCount" class="op-count" role="status" aria-live="polite">—</span>
+      </div>
+      <div id="opMessage" class="op-message" role="status">Проверка доступа…</div>
+      <section id="opGrid" class="op-grid" aria-label="Каталог дополнительных страниц" hidden></section>
+      <div class="op-bottom"><p>Устаревшие страницы могут содержать прежние элементы интерфейса или перенаправлять на современные аналоги. Раздел не меняет их работу и не включает отключённые сервисы.</p></div>
+    </div>
+  </main>
+</div>
+<script src="/assets/common.js?v=1.8.1.24-lasttest83-otherpages1-b340"></script>
+<script src="/assets/shell19.js?v=1.8.1.83-lasttest142-fans1-b406"></script>
+<script src="/assets/other-pages-catalog.js?v=1.8.1.24-lasttest83-otherpages1-b340"></script>
+<script src="/assets/other-pages.js?v=1.8.1.24-lasttest83-otherpages1-b340"></script>
+</body>
+</html>

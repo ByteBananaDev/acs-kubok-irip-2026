@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ACS — загрузка на Space</title>
+  <link rel="stylesheet" href="/assets/common.css">
+  <style>
+    body{background:#080b11;color:#eef3f8;font-family:Inter,system-ui,-apple-system,sans-serif;margin:0}
+    main{max-width:920px;margin:0 auto;padding:40px 22px}
+    .card{background:rgba(18,24,34,.9);border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:24px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+    h1{font-size:28px;margin:0 0 10px}.muted{color:#98a6b7}.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+    input[type=file]{width:100%;padding:16px;border:1px dashed rgba(255,255,255,.18);border-radius:12px;background:#0d121b;color:#dce7f1}
+    button{border:0;border-radius:10px;padding:12px 18px;font-weight:700;cursor:pointer;background:#e8eef5;color:#0a1018}
+    button.secondary{background:#1a2330;color:#dfe9f3}button:disabled{opacity:.45;cursor:not-allowed}
+    .bar{height:13px;background:#111722;border:1px solid rgba(255,255,255,.08);border-radius:999px;overflow:hidden;margin:18px 0 8px}
+    .bar>div{height:100%;width:0;background:linear-gradient(90deg,#7fa5c9,#dbe7f2);transition:width .1s linear}
+    pre{white-space:pre-wrap;word-break:break-word;background:#0b1017;border-radius:12px;padding:15px;border:1px solid rgba(255,255,255,.08)}
+    .ok{color:#8bd59d}.bad{color:#ff9b9b}.info{display:grid;grid-template-columns:180px 1fr;gap:8px 14px;margin:18px 0}
+    code{color:#cbdff0}
+  </style>
+<link rel="stylesheet" href="/assets/theme-light.css?v=1.8.1.24-lasttest83-otherpages1-b340"/><script src="/assets/theme-boot.js?v=1.8.1.24-lasttest83-otherpages1-b340"></script>
+</head>
+<body data-acs-active="settings">
+<main>
+  <div class="card">
+    <h1>Загрузка установщика на Space</h1>
+    <p class="muted">Только superadmin. Файл передаётся через ACS Relay частями и сохраняется только в <code>C:\ACS-Space\installers\</code>.</p>
+    <div class="info">
+      <div class="muted">Максимум</div><div id="maxSize">—</div>
+      <div class="muted">Разрешено</div><div id="extensions">—</div>
+      <div class="muted">Назначение</div><div><code id="destination">—</code></div>
+    </div>
+    <input id="file" type="file" accept=".exe,.msi,.zip,.7z,.cab,.msix">
+    <div class="bar"><div id="progress"></div></div>
+    <div class="row">
+      <button id="upload" disabled>Загрузить на Space</button>
+      <button id="cancel" class="secondary" disabled>Отменить</button>
+      <span id="percent" class="muted">0%</span>
+    </div>
+    <pre id="status">Проверка доступа…</pre>
+  </div>
+</main>
+<script src="/assets/common.js"></script>
+<script>
+(() => {
+  const fileEl=document.getElementById('file'), uploadBtn=document.getElementById('upload'),
+    cancelBtn=document.getElementById('cancel'), bar=document.getElementById('progress'),
+    percent=document.getElementById('percent'), status=document.getElementById('status');
+  let current=null, cancelled=false, limits=null;
+
+  function msg(text, cls=''){ status.className=cls; status.textContent=text; }
+  function human(n){ const u=['B','KB','MB','GB']; let i=0,v=Number(n)||0; while(v>=1024&&i<u.length-1){v/=1024;i++} return v.toFixed(i?1:0)+' '+u[i]; }
+  function toB64(buffer){
+    const bytes=new Uint8Array(buffer); let binary='';
+    const step=0x8000;
+    for(let i=0;i<bytes.length;i+=step) binary+=String.fromCharCode(...bytes.subarray(i,Math.min(i+step,bytes.length)));
+    return btoa(binary);
+  }
+  async function api(path,body,timeoutMs=30000){
+    return ACS.api('/api/v1/admin/space-upload/'+path,{method:'POST',body:JSON.stringify(body),timeoutMs});
+  }
+  const sleep=(ms)=>new Promise(r=>setTimeout(r,ms));
+  function transient(e){
+    return e?.code==='request_timeout'||e?.code==='network_error'||[408,425,429,502,503,504].includes(Number(e?.status));
+  }
+  async function retryRpc(path,body,{attempts=6,timeoutMs=30000,label='Запрос'}={}){
+    let last;
+    for(let i=0;i<attempts;i++){
+      if(cancelled) throw new Error('upload_cancelled');
+      try{return await api(path,body,timeoutMs)}
+      catch(e){
+        last=e;
+        if(!transient(e)||i===attempts-1)throw e;
+        const delay=Math.min(5000,300*Math.pow(2,i));
+        msg(label+': временный обрыв, повтор '+(i+1)+'/'+(attempts-1)+' через '+(delay/1000).toFixed(1)+' с…');
+        await sleep(delay);
+      }
+    }
+    throw last;
+  }
+
+  async function boot(){
+    const user=await ACS.loadCurrentUser();
+    if(!user) return;
+    try{
+      limits=await ACS.api('/api/v1/admin/space-upload/status',{timeoutMs:7000});
+      document.getElementById('maxSize').textContent=human(limits.max_file_bytes);
+      document.getElementById('extensions').textContent=(limits.allowed_extensions||[]).join(', ');
+      document.getElementById('destination').textContent=limits.destination;
+      if(!limits.configured){ msg('Внутренний ключ загрузки не настроен.','bad'); return; }
+      msg('Готово. Выберите файл.','ok');
+      uploadBtn.disabled=!fileEl.files.length;
+    }catch(e){
+      msg('Доступ запрещён или Space uploader недоступен: '+(e.body?.error||e.message),'bad');
+    }
+  }
+
+  fileEl.addEventListener('change',()=>{
+    const f=fileEl.files[0];
+    uploadBtn.disabled=!f||!limits||!limits.configured;
+    if(f) msg(f.name+' — '+human(f.size));
+  });
+
+  cancelBtn.addEventListener('click',async()=>{
+    cancelled=true;
+    if(current?.upload_id){ try{await api('cancel',{upload_id:current.upload_id})}catch(_){} }
+    current=null; cancelBtn.disabled=true; uploadBtn.disabled=false;
+    msg('Загрузка отменена.','bad');
+  });
+
+  uploadBtn.addEventListener('click',async()=>{
+    const f=fileEl.files[0]; if(!f)return;
+    if(f.size>limits.max_file_bytes){msg('Файл превышает лимит '+human(limits.max_file_bytes),'bad');return;}
+    cancelled=false; uploadBtn.disabled=true; cancelBtn.disabled=false; bar.style.width='0'; percent.textContent='0%';
+    try{
+      current=await api('start',{filename:f.name,size:f.size});
+      const chunk=Math.min(Number(current.chunk_bytes)||81920,81920);
+      let offset=Number(current.offset)||0;
+      while(offset<f.size){
+        if(cancelled) return;
+        const buf=await f.slice(offset,Math.min(offset+chunk,f.size)).arrayBuffer();
+        const r=await retryRpc('chunk',{upload_id:current.upload_id,offset,data_b64:toB64(buf)},{attempts:7,timeoutMs:30000,label:'Передача '+human(offset)});
+        const next=Number(r.offset);
+        if(!Number.isSafeInteger(next)||next<=offset||next>f.size) throw new Error('upload_offset_invalid');
+        offset=next;
+        const p=Math.min(100,offset/f.size*100);
+        bar.style.width=p.toFixed(2)+'%'; percent.textContent=p.toFixed(1)+'%';
+        msg('Передача: '+human(offset)+' / '+human(f.size)+'\n'+f.name);
+      }
+      msg('Проверка SHA-256 на Space…');
+      const result=await retryRpc('finish',{upload_id:current.upload_id},{attempts:6,timeoutMs:45000,label:'Завершение'});
+      bar.style.width='100%'; percent.textContent='100%';
+      msg('ГОТОВО\n\nФайл: '+result.filename+'\nПуть: '+result.path+'\nРазмер: '+human(result.size)+'\nSHA-256: '+result.sha256,'ok');
+      current=null;
+    }catch(e){
+      const id=current?.upload_id;
+      if(id){try{await api('cancel',{upload_id:id})}catch(_){}}
+      current=null;
+      msg('Ошибка загрузки: '+(e.body?.error||e.message)+(e.body?.detail?'\n'+JSON.stringify(e.body.detail):''),'bad');
+    }finally{
+      cancelBtn.disabled=true; uploadBtn.disabled=!fileEl.files.length;
+    }
+  });
+
+  boot();
+})();
+</script>
+</body>
+</html>

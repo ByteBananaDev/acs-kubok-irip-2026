@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="noindex, nofollow" name="robots"/>
+<title>Дизайн письма — ACS</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center;
+    background:#0A161D; color:#e8f0f7; font:16px/1.5 -apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; }
+  .wrap { width:92%; max-width:460px; text-align:center; padding:32px 24px; }
+  .label { font-size:11px; letter-spacing:2px; text-transform:uppercase; color:#6CA7F8; font-weight:600; margin-bottom:14px; }
+  h1 { font-size:26px; line-height:1.25; margin:0 0 10px; }
+  p { margin:0 0 22px; color:#9fb6c8; }
+  .row { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
+  button { font-family:inherit; font-size:14px; line-height:20px; font-weight:600; padding:10px 20px; border-radius:8px; cursor:pointer;
+    border:1px solid #3a6188; background:#0A161D; color:#c3d6e6; }
+  button.primary { background:#6CA7F8; border-color:#6CA7F8; color:#06121a; }
+  button:disabled { opacity:.5; cursor:default; }
+  a { color:#6CA7F8; text-decoration:none; }
+  .small { font-size:13px; margin-top:24px; color:#6d8596; }
+</style>
+<link rel="stylesheet" href="/assets/theme-light.css?v=1.8.1.24-lasttest83-otherpages1-b340"/><script src="/assets/theme-boot.js?v=1.8.1.24-lasttest83-otherpages1-b340"></script>
+</head>
+<body>
+<div class="wrap">
+  <div class="label">ACS · Космоцентр ИРИ · РТУ МИРЭА</div>
+  <h1 id="title">Нравится ли новый дизайн письма?</h1>
+  <p id="text">Выберите вариант — это займёт секунду.</p>
+  <div class="row" id="buttons">
+    <button class="primary" data-vote="like" type="button">Нравится</button>
+    <button data-vote="dislike" type="button">Не нравится</button>
+  </div>
+  <div class="small"><a href="/">radio.rtymirea.ru</a></div>
+</div>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search);
+  var design = q.get('d'), mail = q.get('m');
+  var titles = { like: 'Спасибо, рады, что нравится!', dislike: 'Спасибо, учтём!' };
+  var title = document.getElementById('title');
+  var text = document.getElementById('text');
+  var box = document.getElementById('buttons');
+
+  function send(vote) {
+    box.querySelectorAll('button').forEach(function (b) { b.disabled = true; });
+    return fetch('/api/v1/email-feedback', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ vote: vote, design: design, mail: mail })
+    }).then(function (r) {
+      if (!r.ok) throw new Error('http_' + r.status);
+      title.textContent = titles[vote];
+      text.textContent = 'Ответ записан. Если передумали — можно выбрать другой вариант.';
+      box.querySelectorAll('button').forEach(function (b) { b.disabled = b.dataset.vote === vote; });
+    }).catch(function () {
+      text.textContent = 'Не удалось сохранить ответ. Попробуйте ещё раз чуть позже.';
+      box.querySelectorAll('button').forEach(function (b) { b.disabled = false; });
+    });
+  }
+
+  box.addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (b) send(b.dataset.vote);
+  });
+
+  // opened from a button in the e-mail: v=like|dislike is already chosen
+  var v = q.get('v');
+  if (v === 'like' || v === 'dislike') send(v);
+})();
+</script>
+</body>
+</html>

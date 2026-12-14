@@ -1,0 +1,25 @@
+{
+  "name": "acs-vps",
+  "version": "1.8.4.9",
+  "private": true,
+  "description": "ACS Космоцентр ИРИ — DUALSDR1 B230 · WebSDR: SDRplay RSPdx + HackRF One (RX only)",
+  "main": "server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node --no-warnings server.js",
+    "init-db": "node --no-warnings src/db/migrate.js",
+    "test": "node tests_remoteconfig1.js && node tests_securitycompat1.js && node tests_recovery1.js && node tests_webadmin1.js && node tests_sdkprotocol1.js && node tests_delivery1.js && node tests_observability1.js && node tests_faulttest1.js && node tests_integration1.js && node tests_staging1.js && node tests_multihost1.js && node tests_hardening1.js && node tests_updatecontrol1.js && node tests_deviceversion1.js && node tests_rxbackend1.js && node tests_mission2.js && node tests_sandbox1.js && node tests_remoteworker1.js && node tests_uxfix2.js && node tests_autoupdate1.js && node tests_githubupdate1.js && node tests_fastupdate1.js && node tests_researchruntime1.js && node tests_researchprocessor1.js && node tests_storagemount1.js && node tests_nodecontrol1.js && node tests_startclean1.js && node tests_docslogin1.js && node tests_usercreate1.js && node tests_cleanbase1_ui.js && node tests_cleanbase1_db.js && node tests_cleanbase1_sql_contract.js && node tests_antenna_mover_ui1.js && node tests_vmstorage1_b94.js && node tests_emaildesign1.js && node tools/test_mailfix1_b168.js && node tests_spaceupdate1_b185.js",
+    "production-check": "node tools/production_check.js",
+    "backup-verify": "node tools/backup_verify.js",
+    "test:hardening1": "node --no-warnings tests_hardening1_b82.js && python3 -m unittest discover -s launcher -p 'test_hardening1_b82.py' && node --no-warnings tests_hardening1_http.js"
+  },
+  "engines": {
+    "node": ">=22.5"
+  },
+  "dependencies": {
+    "cookie-parser": "^1.4.7",
+    "express": "^4.22.3",
+    "nodemailer": "^9.1.1",
+    "ws": "^8.18.0"
+  }
+}

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<title>SDK & API · ACS</title>
+<link href="/assets/theme.css?v=1.8.1.24-lasttest83-otherpages1-b340" rel="stylesheet"/><link rel="stylesheet" href="/assets/theme-light.css?v=1.8.1.24-lasttest83-otherpages1-b340"/><script src="/assets/theme-boot.js?v=1.8.1.24-lasttest83-otherpages1-b340"></script>
+<link href="/assets/auth19.css?v=1.8.1.24-lasttest83-otherpages1-b340" rel="stylesheet"/>
+<style>
+  .sdk-wrap{width:min(1040px,calc(100% - 32px));margin:92px auto 60px}
+  .sdk-hero,.sdk-card{background:rgba(7,17,26,.82);border:1px solid rgba(148,163,184,.22);backdrop-filter:blur(14px);border-radius:18px}
+  .sdk-hero{padding:28px}
+  .sdk-kicker{font:700 11px/1.2 ui-monospace,monospace;letter-spacing:1.6px;text-transform:uppercase;color:#8fc6ff}
+  .sdk-hero h1{margin:8px 0 10px;font-size:clamp(34px,6vw,64px);line-height:.98;color:#f5f9ff}
+  .sdk-hero p,.sdk-card p,.sdk-card li{color:#bfd0e3;line-height:1.65}
+  .sdk-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+  .sdk-actions a{display:inline-flex;padding:10px 14px;border-radius:10px;text-decoration:none;font-weight:800}
+  .sdk-primary{background:#5aa7ff;color:#04101f}
+  .sdk-secondary{border:1px solid rgba(148,163,184,.28);color:#dcecff}
+  .sdk-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}
+  .sdk-card{padding:20px}
+  .sdk-card h2{margin:0 0 8px;color:#f2f7ff;font-size:16px}
+  pre{overflow:auto;padding:14px;border-radius:12px;background:#020711;border:1px solid rgba(148,163,184,.18);color:#d9e9fb;font:12px/1.55 ui-monospace,monospace}
+  code{font-family:ui-monospace,monospace;color:#9fd0ff}
+  .sdk-note{font-size:12px;color:#8fa7bf;margin-top:10px}
+  @media(max-width:760px){.sdk-grid{grid-template-columns:1fr}.sdk-wrap{margin-top:76px}}
+</style>
+</head>
+<body class="auth19 landing-photo">
+<div class="auth-top"><a class="auth-brand" href="/"><span class="auth-mark"><img alt="" src="/assets/mirea-logo.svg"/></span><span><b>ACS</b><small>GROUND STATION</small></span></a></div>
+<main class="sdk-wrap">
+  <section class="sdk-hero">
+    <div class="sdk-kicker">Предварительный просмотр Python SDK ACS</div>
+    <h1>Python SDK &amp; API</h1>
+    <p>Публичная часть показывает безопасный пример SDK 0.9.0.13 только для чтения и позволяет напрямую скачать wheel с сервера ACS. После входа открываются установка SDK 0.9.0.13, обязательная e-mail 2FA, методы антенны, миссий, камер, SDR, Wi-Fi, VM и административные сценарии.</p>
+    <div class="sdk-actions">
+      <a class="sdk-primary" href="/login?next=%2Fsdk">Войти и открыть полную версию</a>
+      <a class="sdk-secondary" href="/sdk/releases/latest.whl">Скачать актуальный wheel</a>
+      <a class="sdk-secondary" href="/sdk/releases/latest.json">Манифест SDK</a>
+      <a class="sdk-secondary" href="/api/health">Проверить публичное состояние</a>
+      <a class="sdk-secondary" href="/">На главную</a>
+    </div>
+  </section>
+
+  <div class="sdk-grid">
+    <section class="sdk-card">
+      <h2>HTTP API · безопасный пример</h2>
+      <p>Публичная проверка состояния не требует сессии и не раскрывает управляющие функции.</p>
+      <pre>curl -sS https://radio.rtymirea.ru/api/health</pre>
+    </section>
+
+    <section class="sdk-card">
+      <h2>JavaScript</h2>
+      <p>Минимальный пример чтения публичного состояния сервиса.</p>
+      <pre>const res = await fetch('/api/health');
+if (!res.ok) throw new Error(`HTTP ${res.status}`);
+console.log(await res.json());</pre>
+    </section>
+
+    <section class="sdk-card">
+      <h2>Python SDK</h2>
+      <p>В составе ACS есть Python SDK. Публично показываем только безвредный вызов <code>health()</code>.</p>
+      <pre>from acs_sdk import ACSClient
+
+acs = ACSClient("https://radio.rtymirea.ru")
+print(acs.health())</pre>
+      <div class="sdk-note">Wheel и манифест можно скачать публично; вход/2FA, API-ключи, примеры для VPS/systemd и полный каталог методов доступны после входа.</div>
+    </section>
+
+    <section class="sdk-card">
+      <h2>Что открывается после входа</h2>
+      <ul>
+        <li>полный REST API и коды ошибок;</li>
+        <li>Python SDK и готовые файлы примеров;</li>
+        <li>авторизация, 2FA и API-ключи;</li>
+        <li>антенна, SDR, данные, камеры, Research и инфраструктура;</li>
+        <li>примеры запросов с учётом прав текущей учётной записи.</li>
+      </ul>
+    </section>
+  </div>
+</main>
+</body>
+</html>

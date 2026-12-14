@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<title>Документация · ACS</title>
+<link href="/assets/theme.css?v=1.8.1.24-lasttest83-otherpages1-b340" rel="stylesheet"/><link rel="stylesheet" href="/assets/theme-light.css?v=1.8.1.24-lasttest83-otherpages1-b340"/><script src="/assets/theme-boot.js?v=1.8.1.24-lasttest83-otherpages1-b340"></script>
+<link href="/assets/auth19.css?v=1.8.1.24-lasttest83-otherpages1-b340" rel="stylesheet"/>
+<style>
+  .docs-wrap{width:min(1080px,calc(100% - 32px));margin:92px auto 60px}
+  .docs-hero,.docs-card{background:rgba(7,17,26,.82);border:1px solid rgba(148,163,184,.22);backdrop-filter:blur(14px);border-radius:18px}
+  .docs-hero{padding:28px}
+  .docs-kicker{font:700 11px/1.2 ui-monospace,monospace;letter-spacing:1.6px;text-transform:uppercase;color:#8fc6ff}
+  .docs-hero h1{margin:8px 0 10px;font-size:clamp(34px,6vw,58px);line-height:1;color:#f5f9ff}
+  .docs-hero p,.docs-card p,.docs-card li{color:#bfd0e3;line-height:1.65}
+  .docs-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+  .docs-actions a{display:inline-flex;padding:10px 14px;border-radius:10px;text-decoration:none;font-weight:800}
+  .docs-primary{background:#5aa7ff;color:#04101f}
+  .docs-secondary{border:1px solid rgba(148,163,184,.28);color:#dcecff}
+  .docs-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}
+  .docs-card{padding:20px}
+  .docs-card h2{margin:0 0 8px;color:#f2f7ff;font-size:17px}
+  code{font-family:ui-monospace,monospace;color:#9fd0ff}
+  .safe{font-size:12px;color:#8fa7bf;margin-top:10px}
+  @media(max-width:760px){.docs-grid{grid-template-columns:1fr}.docs-wrap{margin-top:76px}}
+</style>
+</head>
+<body class="auth19 landing-photo">
+<div class="auth-top"><a class="auth-brand" href="/"><span class="auth-mark"><img alt="" src="/assets/mirea-logo.svg"/></span><span><b>ACS</b><small>GROUND STATION</small></span></a></div>
+<main class="docs-wrap">
+  <section class="docs-hero">
+    <div class="docs-kicker">ACS Public Documentation</div>
+    <h1>Документация</h1>
+    <p>Публично доступно общее описание системы, её компонентов и модели доступа. Детальные endpoint, команды управления, внутренние пути, служебные настройки и готовые рабочие скрипты доступны только после входа.</p>
+    <div class="docs-actions">
+      <a class="docs-primary" href="/login?next=%2Fdocs">Войти и открыть полную документацию</a>
+      <a class="docs-secondary" href="/sdk">SDK &amp; API</a>
+      <a class="docs-secondary" href="/">На главную</a>
+    </div>
+  </section>
+
+  <div class="docs-grid">
+    <section class="docs-card">
+      <h2>Что такое ACS</h2>
+      <p>ACS объединяет управление антенной, миссии наблюдений, SDR/IQ, камеры, хранение данных, вычисления и инфраструктуру станции в одном контуре.</p>
+    </section>
+
+    <section class="docs-card">
+      <h2>Основные компоненты</h2>
+      <ul>
+        <li><b>VPS</b> — основной веб-интерфейс, API, пользователи и оркестрация.</li>
+        <li><b>HUB</b> — локальный узел станции, связь с оборудованием и резервный веб-контур.</li>
+        <li><b>Mover</b> — безопасный тракт управления антенной.</li>
+        <li><b>RX / SDR</b> — приём и обработка радиоданных.</li>
+      </ul>
+    </section>
+
+    <section class="docs-card">
+      <h2>Доступ и роли</h2>
+      <p>Доступ к рабочим функциям определяется учётной записью и набором прав. Публичные страницы не дают доступ к управлению оборудованием и не раскрывают служебные секреты.</p>
+    </section>
+
+    <section class="docs-card">
+      <h2>Безопасная публичная часть</h2>
+      <p>Без входа можно изучить назначение ACS и безопасный обзор SDK/API. Полные примеры, авторизация, API keys и эксплуатационные операции скрыты до входа.</p>
+      <div class="safe">Публичная документация намеренно не содержит внутренних адресов, паролей, токенов, команд движения и административных процедур.</div>
+    </section>
+  </div>
+</main>
+</body>
+</html>

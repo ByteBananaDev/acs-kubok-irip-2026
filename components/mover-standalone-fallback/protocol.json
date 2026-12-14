@@ -1,0 +1,17 @@
+{
+  "protocol": "acs-mover-control-v1",
+  "commands": [
+    "move_to",
+    "stop",
+    "park"
+  ],
+  "telemetry": [
+    "target.az",
+    "target.el",
+    "actual.az",
+    "actual.el",
+    "moving"
+  ],
+  "az_semantics": "0=north",
+  "el_semantics": "0=horizon,90=zenith"
+}

@@ -1,0 +1,19 @@
+[Unit]
+Description=ACS VM SSH public-domain relay to HUB
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=root
+Group=root
+EnvironmentFile=-/etc/acs-vps/vm-ssh-relay.env
+ExecStart=/usr/bin/python3 /opt/acs-vm-ssh-relay/vm_ssh_relay.py
+Restart=always
+RestartSec=3
+LimitNOFILE=8192
+NoNewPrivileges=true
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

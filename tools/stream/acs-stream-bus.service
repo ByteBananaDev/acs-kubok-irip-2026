@@ -1,0 +1,24 @@
+[Unit]
+Description=ACS SDR raw TCP stream fan-out bus
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+EnvironmentFile=-/etc/acs-stream-bus.env
+ExecStart=/usr/bin/python3 /opt/acs-stream-bus/acs_stream_bus.py
+Restart=always
+RestartSec=2
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+RuntimeDirectory=acs-stream-bus
+RuntimeDirectoryMode=0755
+ReadWritePaths=/run/acs-stream-bus
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+
+[Install]
+WantedBy=multi-user.target

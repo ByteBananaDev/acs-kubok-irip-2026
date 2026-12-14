@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Диагностика антенн — ACS</title>
+<link rel="stylesheet" href="/assets/theme.css"><link rel="stylesheet" href="/assets/theme-light.css">
+<script src="/assets/theme-boot.js"></script>
+<link rel="stylesheet" href="/assets/shell19.css?v=1.8.1.65-lasttest124-plutomgr1-b388">
+<link rel="stylesheet" href="/assets/antenna-admin.css">
+</head>
+<body class="ux19" data-acs-active="antenna-admin">
+<header class="top-bar" id="topBar" style="display:none"></header>
+<div class="shell">
+<aside class="side">
+<div class="brand-row"><a class="brand" href="/dashboard"><span class="brand-mark"><img alt="" src="/assets/mirea-logo.svg"></span><span><b>ACS</b><small>GROUND STATION</small></span></a></div>
+<nav class="side-nav" aria-label="Основная навигация" id="acsShellNav"></nav>
+<div class="side-foot"><div class="user-card"><span class="user-avatar" id="shellUserAvatar">?</span><span class="user-meta"><span class="user-name" id="shellUserName">—</span><br><span class="user-role" id="shellUserRole">—</span></span></div><div class="side-actions"><button class="side-action" id="shellLogout">Выйти</button></div></div>
+</aside>
+<main class="shell-main">
+<div class="page-head">
+ <div><div class="crumb">АДМИНИСТРИРОВАНИЕ / АНТЕННЫ</div><h1>Диагностика антенных постов</h1>
+ <p class="aa-muted">Состояние HUB, контроллеров CUAC, AZ/EL, концевиков, приводов, сессий и команд. Только чтение — команды двигателям не отправляются.</p></div>
+</div>
+<div class="page-content aa-page">
+<div class="aa-warning"><b>Индикация не является допуском к движению.</b> При общем LIMIT_FAULT сохраняется полная блокировка. Независимость аппаратных цепей Post1/Post2 программной телеметрией не подтверждается.</div>
+<div class="aa-toolbar">
+ <button type="button" id="aaRefresh">Обновить</button>
+ <label><input type="checkbox" id="aaAuto" checked> Обновление каждые 5 с</label>
+ <button type="button" id="aaExport">Сохранить отчёт JSON</button>
+ <a href="/antenna-motion-journal?post=post2">Графики движения AZ/EL</a>
+ <span id="aaUpdated" aria-live="polite">Получение телеметрии…</span>
+</div>
+<div id="aaError" role="alert" hidden></div>
+<div id="aaReport" aria-live="polite"></div>
+<div id="aaReceptionAi"></div>
+<div id="aaSuperadmin" hidden></div>
+</div>
+</main></div>
+<script src="/assets/common.js"></script>
+<script src="/assets/shell19.js?v=1.8.1.83-lasttest142-fans1-b406"></script>
+<script src="/assets/antenna-admin.js"></script>
+<script src="/assets/antenna-superadmin.js"></script>
+<script src="/assets/antenna-ai-reception.js?v=1.8.1.65-lasttest124-plutomgr1-b388"></script>
+</body></html>

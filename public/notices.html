@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+
+<html lang="ru">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Доска объявлений — ACS</title>
+<link href="/assets/theme.css?v=1.8.1.24-lasttest83-otherpages1-b340" rel="stylesheet"/><link rel="stylesheet" href="/assets/theme-light.css?v=1.8.1.24-lasttest83-otherpages1-b340"/><script src="/assets/theme-boot.js?v=1.8.1.24-lasttest83-otherpages1-b340"></script><link href="/assets/shell19.css?v=1.8.1.65-lasttest124-plutomgr1-b388" rel="stylesheet"/>
+<style>
+  .nb-summary { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 14px 16px; border-radius: 12px; margin-bottom: 16px; border: 1px solid var(--border); background: var(--surface-2); font-size: 14px; }
+  .nb-summary.ok { border-color: color-mix(in srgb, var(--green,#16a34a) 45%, transparent); background: color-mix(in srgb, var(--green,#16a34a) 10%, transparent); }
+  .nb-summary.warn { border-color: color-mix(in srgb, #d97706 55%, transparent); background: color-mix(in srgb, #d97706 12%, transparent); }
+  .nb-summary.bad { border-color: color-mix(in srgb, #dc2626 55%, transparent); background: color-mix(in srgb, #dc2626 12%, transparent); }
+  .nb-summary b { font-size: 15px; }
+  .nb-toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+  .tabs .btn { height: 30px; padding: 0 14px; font-size: 12px; }
+  .nb-list { display: grid; gap: 12px; }
+  .nb-item { border: 1px solid var(--border); border-left-width: 4px; border-radius: 12px; padding: 14px 16px; background: var(--surface); }
+  .nb-item.s-active { border-left-color: #d97706; }
+  .nb-item.s-active.i-unavailable { border-left-color: #dc2626; }
+  .nb-item.s-planned { border-left-color: var(--blue,#2563eb); }
+  .nb-item.s-completed { border-left-color: var(--green,#16a34a); }
+  .nb-item.s-cancelled { border-left-color: var(--border); opacity: .8; }
+  .nb-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .nb-title { font-size: 16px; font-weight: 700; margin: 0; flex: 1 1 260px; }
+  .st { font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; padding: 3px 8px; border-radius: 6px; white-space: nowrap; }
+  .st-active    { background: color-mix(in srgb, #d97706 20%, transparent); color: #d97706; }
+  .st-planned   { background: color-mix(in srgb, var(--blue,#2563eb) 16%, transparent); color: var(--blue,#2563eb); }
+  .st-completed { background: color-mix(in srgb, var(--green,#16a34a) 18%, transparent); color: var(--green,#16a34a); }
+  .st-cancelled { background: var(--surface-2); color: var(--text-mute); }
+  .st-info      { background: var(--surface-2); color: var(--text-soft); }
+  .imp { font-size: 12px; font-weight: 600; padding: 3px 8px; border-radius: 6px; white-space: nowrap; }
+  .imp-unavailable { background: color-mix(in srgb, #dc2626 16%, transparent); color: #dc2626; }
+  .imp-degraded { background: color-mix(in srgb, #d97706 16%, transparent); color: #b45309; }
+  .imp-none { background: var(--surface-2); color: var(--text-soft); }
+  .nb-times { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 8px 0 6px; font-size: 13px; color: var(--text-soft); }
+  .nb-times b { color: var(--text); font-weight: 600; }
+  .nb-sections { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+  .chip { font-size: 12px; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-2); }
+  .chip.site { border-color: color-mix(in srgb, #dc2626 50%, transparent); color: #dc2626; font-weight: 600; }
+  .nb-desc { white-space: pre-wrap; font-size: 14px; line-height: 1.5; margin: 8px 0 0; }
+  .nb-result { white-space: pre-wrap; font-size: 13px; margin: 10px 0 0; padding: 8px 10px; border-radius: 8px; background: var(--surface-2); }
+  .nb-meta { font-size: 12px; color: var(--text-mute); margin-top: 10px; }
+  .nb-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .nb-actions .btn { height: 28px; padding: 0 10px; font-size: 12px; }
+  .nb-form { display: grid; gap: 12px; }
+  .nb-form .f { display: grid; gap: 5px; font-size: 13px; font-weight: 600; }
+  .nb-form input[type=text], .nb-form textarea, .nb-form select { width: 100%; box-sizing: border-box; }
+  .nb-dt { display: flex; gap: 8px; }
+  .nb-dt input[type=date] { flex: 1 1 auto; min-width: 0; }
+  .nb-dt input[type=time] { flex: 0 0 110px; min-width: 0; }
+  .nb-form textarea { min-height: 96px; resize: vertical; font: inherit; }
+  .nb-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+  .nb-checks { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 6px 14px; font-size: 13px; font-weight: 400; }
+  .nb-checks label { display: flex; gap: 8px; align-items: flex-start; }
+  .nb-hint { font-size: 12px; color: var(--text-mute); font-weight: 400; }
+  .nb-mail { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; color: var(--text-mute); padding: 8px 10px; border: 1px dashed var(--border); border-radius: 8px; }
+  .nb-form-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body class="ux19" data-acs-active="notices">
+<header class="top-bar" id="topBar" style="display:none"></header>
+<div class="shell"><aside class="side"><div class="brand-row"><a class="brand" href="/dashboard"><span class="brand-mark"><img alt="" src="/assets/mirea-logo.svg"/></span><span><b>ACS</b><small>GROUND STATION</small></span></a></div><nav aria-label="Основная навигация" class="side-nav" id="acsShellNav"></nav><div class="side-foot"><div class="user-card"><span class="user-avatar" id="shellUserAvatar">?</span><span class="user-meta"><span class="user-name" id="shellUserName">—</span><br/><span class="user-role" id="shellUserRole">—</span></span></div><div class="side-actions"><button class="side-action" id="shellLogout">Выйти</button></div></div></aside><main class="shell-main"><div class="page-head"><div><div class="crumb">СТАНЦИЯ / ОБЪЯВЛЕНИЯ</div><h1>Доска объявлений</h1><div class="page-subtitle">Технические работы: что сейчас делается, какие разделы могут работать неисправно, когда работы начались и закончились.</div></div><div class="head-badges"></div></div><div class="page-content page">
+
+<div id="msg"></div>
+<div class="nb-summary" id="summary">Загружаем объявления…</div>
+
+<!-- Publish / edit (publisher accounts only: banan, korwillion) -->
+<div class="card hidden" id="formCard">
+<h2 id="formTitle">Новое объявление</h2>
+<form class="nb-form" id="nbForm" autocomplete="off" novalidate>
+  <div class="nb-row">
+    <label class="f">Тип
+      <select id="fKind"><option value="maintenance">Технические работы</option><option value="info">Объявление (без работ)</option></select>
+    </label>
+    <label class="f">Влияние на разделы
+      <select id="fImpact"></select>
+    </label>
+  </div>
+  <label class="f">Заголовок
+    <input id="fTitle" maxlength="140" placeholder="Например: Замена привода азимута" type="text" required/>
+  </label>
+  <label class="f">Описание <span class="nb-hint">— что делается, чего ждать пользователям, что делать, если что-то не работает</span>
+    <textarea id="fDesc" maxlength="4000"></textarea>
+  </label>
+  <div class="f" id="fSectionsBox"><b style="font-size:13px">Какие разделы могут работать неисправно</b>
+    <div class="nb-checks" id="fSections"></div>
+  </div>
+  <div class="nb-row">
+    <div class="f"><span>Плановое начало (МСК) <span class="nb-hint">— необязательно</span></span>
+      <span class="nb-dt"><input aria-label="Дата начала" id="fStartDate" type="date"/><input aria-label="Время начала" id="fStartTime" type="time"/></span>
+    </div>
+    <div class="f"><span>Плановое окончание (МСК) <span class="nb-hint">— необязательно</span></span>
+      <span class="nb-dt"><input aria-label="Дата окончания" id="fEndDate" type="date"/><input aria-label="Время окончания" id="fEndTime" type="time"/></span>
+    </div>
+  </div>
+  <div class="nb-checks" id="fNowBox"><label><input id="fNow" type="checkbox"/> Работы уже идут — отметить начало сейчас</label></div>
+  <div class="nb-mail" title="Рассылка спроектирована, но в этой версии не отправляется">
+    <input disabled type="checkbox"/> <span>Разослать письмо всем пользователям (при публикации, начале и окончании работ) — <b>появится в следующей версии</b>.</span>
+  </div>
+  <div class="nb-form-actions">
+    <button class="btn" id="fSave" type="submit">Опубликовать</button>
+    <button class="btn secondary" id="fCancel" type="button">Отмена</button>
+  </div>
+</form>
+</div>
+
+<div class="card">
+<div class="nb-toolbar">
+  <div class="tabs">
+    <button class="btn" data-tab="current" type="button">Текущие и запланированные</button>
+    <button class="btn secondary" data-tab="completed" type="button">Завершённые</button>
+    <button class="btn secondary" data-tab="all" type="button">Все</button>
+  </div>
+  <button class="btn hidden" id="newBtn" type="button">+ Новое объявление</button>
+</div>
+<div class="nb-list client-fallback" id="list"><div class="page-state page-state-loading"><div class="page-state-icon">◌</div><div class="page-state-title">Загрузка объявлений…</div><div class="page-state-text">Если этот экран не изменится, обновите страницу без кеша.</div></div></div>
+</div>
+</div></main></div>
+<script src="/assets/common.js?v=1.8.1.24-lasttest83-otherpages1-b340"></script><script src="/assets/shell19.js?v=1.8.1.83-lasttest142-fans1-b406"></script><script>(function(){let tries=0;function boot(){tries++;if(window.ACS&&window.ACSShell19&&((ACS.getUser&&ACS.getUser())||tries>12)){ACSShell19.render({active:document.body.dataset.acsActive});return;}setTimeout(boot,80)}boot()})();</script>
+<script src="/assets/notices.js?v=1.8.1.24-lasttest83-otherpages1-b340"></script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+{
+  "version": "1.7.12.5",
+  "component": "worker",
+  "build": 187,
+  "update_code": "SPACEVIS1",
+  "channel": "stable",
+  "fleet_status_protocol": "ACS-FLEET-STATUS-1.0"
+}

@@ -1,0 +1,24 @@
+{
+  "name": "acs-studie",
+  "version": "0.4.0",
+  "private": true,
+  "description": "ACS Studie - образовательное пространство космоцентра (STUDIE1)",
+  "main": "server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node --no-warnings server.js",
+    "dev": "node --no-warnings --env-file-if-exists=.env server.js",
+    "test": "node --no-warnings tools/validate_content.js && node --no-warnings --test \"tests/*.test.cjs\"",
+    "validate": "node --no-warnings tools/validate_content.js",
+    "sync-acs-styles": "node tools/sync_acs_styles.js"
+  },
+  "engines": {
+    "node": ">=22.5"
+  },
+  "dependencies": {
+    "cookie-parser": "^1.4.7",
+    "express": "^4.22.3",
+    "temml": "^0.14.0"
+  }
+}
+

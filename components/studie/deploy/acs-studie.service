@@ -1,0 +1,56 @@
+# ACS Studie - образовательное пространство космоцентра.
+# Отдельный сервис: свой пользователь, свой каталог данных и логи, жёсткие
+# лимиты ресурсов, чтобы не вытеснять сеансы наведения и связь с HUB.
+# Перезапуск Studie не трогает сервисы ACS, и наоборот (нет PartOf/BindsTo).
+[Unit]
+Description=ACS Studie (educational web app)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=acs-studie
+Group=acs-studie
+WorkingDirectory=/opt/acs-studie/current
+EnvironmentFile=/etc/acs-studie/studie.env
+# The SSO client secret is passed as a systemd credential, not in the env file.
+LoadCredential=sso-secret:/etc/acs-studie/sso-secret
+Environment=STUDIE_SSO_CLIENT_SECRET_FILE=%d/sso-secret
+Environment=NODE_ENV=production
+ExecStartPre=-/usr/bin/node --no-warnings tools/validate_content.js
+ExecStart=/usr/bin/node --no-warnings --max-old-space-size=160 server.js
+ExecReload=/bin/kill -HUP $MAINPID
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=10
+
+# Resources: low priority, capped memory and CPU.
+MemoryHigh=1536M
+MemoryMax=2G
+CPUQuota=200%
+CPUWeight=20
+IOWeight=20
+TasksMax=256
+Nice=10
+LimitNOFILE=4096
+
+# Hardening and isolation from ACS files.
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+ProtectClock=true
+RestrictSUIDSGID=true
+RestrictRealtime=true
+LockPersonality=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+ReadWritePaths=/var/lib/acs-studie /var/log/acs-studie
+InaccessiblePaths=-/data/acs -/opt/acs-vps -/var/lib/acs-vps -/var/lib/acs -/etc/acs -/etc/acs-space -/var/backups/acs
+UMask=0027
+
+[Install]
+WantedBy=multi-user.target

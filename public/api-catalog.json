@@ -1,0 +1,3101 @@
+{
+  "schema": "acs-api-catalog-v1",
+  "generated_for": "ACS 1.7.11.16 DEVRU1 B174",
+  "sdk_version": "0.9.0.13",
+  "notes": [
+    "Для интерактивного входа все обычные учётные записи используют e-mail 2FA.",
+    "Сервисные скрипты должны использовать Bearer API-ключи; scopes дополнительно сужают обычные RBAC-права владельца.",
+    "В Control V2 post1 — антенна 3,5 м на ремонте; post2 — рабочая антенна 2,4 м.",
+    "Machine-auth маршруты HUB и воркеров намеренно не входят в пользовательский/service-каталог.",
+    "SDK 0.9.0.13 содержит именованный метод для каждого endpoint этого пользовательского/service-каталога."
+  ],
+  "auth_modes": {
+    "cookie_session": "Интерактивный вход + e-mail 2FA. Браузерная сессия использует защищённую cookie __Host-acs_session.",
+    "api_key": "Authorization: Bearer <API-ключ ACS>. Рекомендуется для VPS, systemd, cron и сервисных скриптов.",
+    "scopes": {
+      "read": "Безопасные операции чтения.",
+      "control": "Чтение и операции, изменяющие состояние.",
+      "stream": "Чтение потоков, скачиваний и бинарных артефактов."
+    }
+  },
+  "categories": [
+    {
+      "id": "auth",
+      "title": "Аутентификация и система",
+      "description": "Вход, обязательная e-mail 2FA, текущий пользователь и состояние системы.",
+      "endpoints": [
+        {
+          "method": "POST",
+          "path": "/api/login",
+          "summary": "Вход по логину и паролю. Для обычной учётной записи создаётся 2FA-запрос.",
+          "sdk": "login",
+          "danger": "normal",
+          "auth": "public",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/login/verify",
+          "summary": "Проверка кода e-mail 2FA.",
+          "sdk": "verify_2fa",
+          "danger": "normal",
+          "auth": "public",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/logout",
+          "summary": "Завершение текущей cookie-сессии.",
+          "sdk": "logout",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/me",
+          "summary": "Данные текущего аутентифицированного пользователя.",
+          "sdk": "me",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/change-password",
+          "summary": "Смена текущего пароля.",
+          "sdk": "change_password",
+          "danger": "sensitive",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/health",
+          "summary": "Публичная проверка доступности процесса.",
+          "sdk": "health",
+          "danger": "normal",
+          "auth": "public",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/ready",
+          "summary": "Публичная проверка готовности сервиса.",
+          "sdk": "ready",
+          "danger": "normal",
+          "auth": "public",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/health/full",
+          "summary": "Расширенное состояние здоровья системы.",
+          "sdk": "full_health",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/status",
+          "summary": "Текущее состояние системы.",
+          "sdk": "status",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/ha/status",
+          "summary": "Состояние высокой доступности VPS/HUB.",
+          "sdk": "ha_status",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/permissions/catalog",
+          "summary": "Каталог разрешений.",
+          "sdk": "permissions_catalog",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/hub/sessions",
+          "summary": "Текущие сессии HUB.",
+          "sdk": "hub_sessions",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        }
+      ]
+    },
+    {
+      "id": "control-v2",
+      "title": "Управление V2",
+      "description": "Управление физическими антенными постами: post1 = 3,5 м (ремонт), post2 = 2,4 м (рабочая).",
+      "endpoints": [
+        {
+          "method": "GET",
+          "path": "/api/v2/control/posts",
+          "summary": "Список физических антенных постов и состояние доступа.",
+          "sdk": "control_posts",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/v2/control/state",
+          "summary": "Состояние поста, владелец управления и блокировки осей.",
+          "sdk": "control_state",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/v2/control/command/:id",
+          "summary": "Состояние команды.",
+          "sdk": "control_command",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v2/control/take",
+          "summary": "Захват права управления выбранным постом.",
+          "sdk": "control_take",
+          "danger": "physical",
+          "auth": "session_or_api_key",
+          "permission": "antenna.move.immediate",
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v2/control/release",
+          "summary": "Освобождение управления с остановкой и деактивацией осей.",
+          "sdk": "control_release",
+          "danger": "physical",
+          "auth": "session_or_api_key",
+          "permission": "antenna.stop",
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v2/control/move",
+          "summary": "Перемещение одной или двух осей к заданным координатам в угловых секундах.",
+          "sdk": "control_move",
+          "danger": "physical",
+          "auth": "session_or_api_key",
+          "permission": "antenna.move.immediate",
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v2/control/relative",
+          "summary": "Относительное перемещение по одной оси.",
+          "sdk": "control_relative",
+          "danger": "physical",
+          "auth": "session_or_api_key",
+          "permission": "antenna.move.immediate",
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v2/control/timed",
+          "summary": "Движение по одной оси в течение заданного времени.",
+          "sdk": "control_timed",
+          "danger": "physical",
+          "auth": "session_or_api_key",
+          "permission": "antenna.move.immediate",
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v2/control/manual",
+          "summary": "Ручное двухосевое управление с deadman-контролем.",
+          "sdk": "control_manual",
+          "danger": "physical",
+          "auth": "session_or_api_key",
+          "permission": "antenna.move.immediate",
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v2/control/stop-axis",
+          "summary": "Остановка одной оси.",
+          "sdk": "control_stop_axis",
+          "danger": "physical",
+          "auth": "session_or_api_key",
+          "permission": "antenna.stop",
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v2/control/stop-all",
+          "summary": "Немедленная остановка выбранного поста.",
+          "sdk": "control_stop_all",
+          "danger": "physical",
+          "auth": "session_or_api_key",
+          "permission": "antenna.stop",
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v2/control/tuning",
+          "summary": "Применение параметров торможения и настройки привода.",
+          "sdk": "control_tuning",
+          "danger": "sensitive",
+          "auth": "session_or_api_key",
+          "permission": "admin",
+          "step_up": true
+        }
+      ]
+    },
+    {
+      "id": "antenna",
+      "title": "API антенны",
+      "description": "Высокоуровневый API очереди и движения антенны для автоматизации и совместимости.",
+      "endpoints": [
+        {
+          "method": "GET",
+          "path": "/api/v1/antenna/state",
+          "summary": "Состояние антенны.",
+          "sdk": "antenna_state",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/antenna/queue",
+          "summary": "Очередь команд.",
+          "sdk": "antenna_queue",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/antenna/history",
+          "summary": "История команд.",
+          "sdk": "antenna_history",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/antenna/control",
+          "summary": "Состояние права управления.",
+          "sdk": "antenna_control",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/antenna/control/take",
+          "summary": "Захват права управления.",
+          "sdk": "take_control",
+          "danger": "physical",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/antenna/control/release",
+          "summary": "Освобождение права управления.",
+          "sdk": "release_control",
+          "danger": "physical",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/antenna/move",
+          "summary": "Постановка абсолютного перемещения в очередь.",
+          "sdk": "move",
+          "danger": "physical",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/antenna/move_relative",
+          "summary": "Постановка относительного перемещения в очередь.",
+          "sdk": "move_relative",
+          "danger": "physical",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/antenna/goto_zero",
+          "summary": "Перемещение в нулевое/опорное положение.",
+          "sdk": "goto_zero",
+          "danger": "physical",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/antenna/motion",
+          "summary": "Состояние движения.",
+          "sdk": "motion_state",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/antenna/motion/jog",
+          "summary": "Ручное движение оси.",
+          "sdk": "jog",
+          "danger": "physical",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/antenna/motion/move_to",
+          "summary": "Перемещение к целевой позиции.",
+          "sdk": "motion_move_to",
+          "danger": "physical",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/antenna/motion/move_axis_to",
+          "summary": "Перемещение одной оси.",
+          "sdk": "motion_move_axis_to",
+          "danger": "physical",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/antenna/motion/step",
+          "summary": "Одиночный шаг.",
+          "sdk": "motion_step",
+          "danger": "physical",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/antenna/motion/hold",
+          "summary": "Удержание/приостановка движения.",
+          "sdk": "motion_hold",
+          "danger": "physical",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/antenna/motion/cancel",
+          "summary": "Отмена движения.",
+          "sdk": "motion_cancel",
+          "danger": "physical",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/antenna/motion/self_test",
+          "summary": "Запуск самотеста системы движения.",
+          "sdk": "motion_self_test",
+          "danger": "physical",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/antenna/motion/track/start",
+          "summary": "Запуск низкоуровневого сопровождения.",
+          "sdk": "motion_track_start",
+          "danger": "physical",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/antenna/motion/track/update",
+          "summary": "Обновление низкоуровневого сопровождения.",
+          "sdk": "motion_track_update",
+          "danger": "physical",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/antenna/motion/track/stop",
+          "summary": "Остановка низкоуровневого сопровождения.",
+          "sdk": "motion_track_stop",
+          "danger": "physical",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/antenna/motion/scan/start",
+          "summary": "Запуск низкоуровневого сканирования.",
+          "sdk": "motion_scan_start",
+          "danger": "physical",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/antenna/motion/scan/pause",
+          "summary": "Пауза низкоуровневого сканирования.",
+          "sdk": "motion_scan_pause",
+          "danger": "physical",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/antenna/motion/scan/resume",
+          "summary": "Продолжение низкоуровневого сканирования.",
+          "sdk": "motion_scan_resume",
+          "danger": "physical",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/antenna/motion/scan/stop",
+          "summary": "Остановка низкоуровневого сканирования.",
+          "sdk": "motion_scan_stop",
+          "danger": "physical",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/antenna/stop",
+          "summary": "Остановка антенны.",
+          "sdk": "stop",
+          "danger": "physical",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/antenna/park",
+          "summary": "Перевод антенны в парковочное положение.",
+          "sdk": "park",
+          "danger": "physical",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/antenna/home",
+          "summary": "Поиск/переход в домашнее положение антенны.",
+          "sdk": "home",
+          "danger": "physical",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/antenna/emergency_stop",
+          "summary": "Аварийная остановка.",
+          "sdk": "emergency_stop",
+          "danger": "critical",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/antenna/emergency_reset",
+          "summary": "Сброс аварийного состояния.",
+          "sdk": "emergency_reset",
+          "danger": "critical",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/antenna/pause",
+          "summary": "Приостановка очереди.",
+          "sdk": "pause_queue",
+          "danger": "physical",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/antenna/resume",
+          "summary": "Продолжение очереди.",
+          "sdk": "resume_queue",
+          "danger": "physical",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/antenna/clear",
+          "summary": "Очистка очереди.",
+          "sdk": "clear_queue",
+          "danger": "physical",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/v1/antenna/queue/:id",
+          "summary": "Отмена команды в очереди.",
+          "sdk": "cancel_queue_item",
+          "danger": "physical",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        }
+      ]
+    },
+    {
+      "id": "tracking",
+      "title": "Слежение и сканирование",
+      "description": "Сеансы сопровождения целей и растрового сканирования.",
+      "endpoints": [
+        {
+          "method": "GET",
+          "path": "/api/v1/tracking/sessions",
+          "summary": "Список сеансов сопровождения.",
+          "sdk": "tracking_sessions",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/tracking/sessions/:id",
+          "summary": "Подробности сеанса сопровождения.",
+          "sdk": "tracking_session",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/tracking/preview",
+          "summary": "Предпросмотр траектории цели.",
+          "sdk": "tracking_preview",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/tracking/start",
+          "summary": "Запуск сопровождения.",
+          "sdk": "start_tracking",
+          "danger": "physical",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/tracking/sessions/:id/stop",
+          "summary": "Остановка сопровождения.",
+          "sdk": "stop_tracking",
+          "danger": "physical",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/tracking/current",
+          "summary": "Текущий сеанс сопровождения.",
+          "sdk": "current_tracking",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/scanning/sessions",
+          "summary": "Список сеансов сканирования.",
+          "sdk": "scanning_sessions",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/scanning/sessions/:id",
+          "summary": "Подробности сеанса сканирования.",
+          "sdk": "scanning_session",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/scanning/preview",
+          "summary": "Предпросмотр растра сканирования.",
+          "sdk": "scanning_preview",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/scanning/start",
+          "summary": "Запуск сканирования.",
+          "sdk": "start_scanning",
+          "danger": "physical",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/scanning/sessions/:id/stop",
+          "summary": "Остановка сканирования.",
+          "sdk": "stop_scanning",
+          "danger": "physical",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/scanning/current",
+          "summary": "Текущий сеанс сканирования.",
+          "sdk": "current_scanning",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        }
+      ]
+    },
+    {
+      "id": "schedule",
+      "title": "Расписание и бронирования",
+      "description": "Запланированные задачи и эксклюзивные окна управления антенной.",
+      "endpoints": [
+        {
+          "method": "GET",
+          "path": "/api/v1/schedule/",
+          "summary": "Список запланированных задач.",
+          "sdk": "schedule_list",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/schedule/:id",
+          "summary": "Подробности задачи.",
+          "sdk": "schedule_get",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/schedule/",
+          "summary": "Создание запланированной задачи.",
+          "sdk": "schedule_create",
+          "danger": "sensitive",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/schedule/:id/cancel",
+          "summary": "Отмена задачи.",
+          "sdk": "schedule_cancel",
+          "danger": "sensitive",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/v1/schedule/:id",
+          "summary": "Удаление задачи.",
+          "sdk": "schedule_delete",
+          "danger": "sensitive",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/bookings/config",
+          "summary": "Настройки бронирования.",
+          "sdk": "booking_config",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/bookings/",
+          "summary": "Список бронирований.",
+          "sdk": "bookings",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/bookings/current",
+          "summary": "Текущее бронирование.",
+          "sdk": "current_booking",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/bookings/",
+          "summary": "Создание бронирования.",
+          "sdk": "create_booking",
+          "danger": "sensitive",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/bookings/:id/extend",
+          "summary": "Продление бронирования.",
+          "sdk": "extend_booking",
+          "danger": "sensitive",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/v1/bookings/:id",
+          "summary": "Удаление бронирования.",
+          "sdk": "delete_booking",
+          "danger": "sensitive",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        }
+      ]
+    },
+    {
+      "id": "missions",
+      "title": "Миссии",
+      "description": "Полный жизненный цикл наблюдательных миссий, шаблоны, отчёты и повтор.",
+      "endpoints": [
+        {
+          "method": "GET",
+          "path": "/api/v1/missions/templates",
+          "summary": "Список шаблонов миссий.",
+          "sdk": "mission_templates",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/missions/templates",
+          "summary": "Создание шаблона.",
+          "sdk": "create_mission_template",
+          "danger": "sensitive",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/v1/missions/templates/:templateId",
+          "summary": "Удаление шаблона.",
+          "sdk": "delete_mission_template",
+          "danger": "sensitive",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/missions/station-timeline",
+          "summary": "Лента миссий станции.",
+          "sdk": "station_timeline",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/missions/",
+          "summary": "Список миссий.",
+          "sdk": "missions",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/missions/:id",
+          "summary": "Подробности миссии.",
+          "sdk": "mission",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/missions/",
+          "summary": "Создание миссии.",
+          "sdk": "create_mission",
+          "danger": "sensitive",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/missions/:id",
+          "summary": "Изменение миссии.",
+          "sdk": "update_mission",
+          "danger": "sensitive",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/missions/:id/preflight",
+          "summary": "Предполётная проверка миссии.",
+          "sdk": "mission_preflight",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/missions/:id/plan",
+          "summary": "Планирование миссии.",
+          "sdk": "plan_mission",
+          "danger": "sensitive",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/missions/:id/start",
+          "summary": "Запуск миссии.",
+          "sdk": "start_mission",
+          "danger": "physical",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/missions/:id/cancel",
+          "summary": "Отмена миссии.",
+          "sdk": "cancel_mission",
+          "danger": "sensitive",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/missions/:id/complete",
+          "summary": "Завершение миссии.",
+          "sdk": "complete_mission",
+          "danger": "sensitive",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/missions/:id/clone",
+          "summary": "Клонирование миссии.",
+          "sdk": "clone_mission",
+          "danger": "sensitive",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/missions/:id/template",
+          "summary": "Сохранение миссии как шаблона.",
+          "sdk": "mission_to_template",
+          "danger": "sensitive",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/missions/:id/replay",
+          "summary": "Повтор миссии.",
+          "sdk": "mission_replay",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/missions/:id/links",
+          "summary": "Добавление ссылки к миссии.",
+          "sdk": "link_mission_resource",
+          "danger": "sensitive",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/missions/:id/notes",
+          "summary": "Добавление заметки к миссии.",
+          "sdk": "add_mission_note",
+          "danger": "sensitive",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/missions/:id/report",
+          "summary": "Отчёт по миссии.",
+          "sdk": "mission_report",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        }
+      ]
+    },
+    {
+      "id": "cameras",
+      "title": "Камеры и NVR",
+      "description": "Реестр камер, потоки NVR, PTZ и длинная выдержка.",
+      "endpoints": [
+        {
+          "method": "GET",
+          "path": "/api/cameras/",
+          "summary": "Список камер.",
+          "sdk": "cameras",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/cameras/",
+          "summary": "Изменение реестра камер.",
+          "sdk": "update_cameras",
+          "danger": "sensitive",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/cameras/:id",
+          "summary": "Удаление камеры.",
+          "sdk": "delete_camera",
+          "danger": "sensitive",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/cameras/:id/stream",
+          "summary": "Поток камеры.",
+          "sdk": "camera_stream_url",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/cameras/nvr",
+          "summary": "Метаданные NVR и список каналов.",
+          "sdk": "nvr",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/cameras/nvr/:channel/stream",
+          "summary": "Поток NVR.",
+          "sdk": "nvr_stream_url",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/cameras/nvr/:channel/ptz",
+          "summary": "Команда PTZ через NVR.",
+          "sdk": "nvr_ptz",
+          "danger": "physical",
+          "auth": "session_or_api_key",
+          "permission": "camera.ptz",
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/cameras/longexp/capture",
+          "summary": "Запуск съёмки с длинной выдержкой.",
+          "sdk": "long_exposure_capture",
+          "danger": "sensitive",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/cameras/longexp/result/:id",
+          "summary": "Результат съёмки с длинной выдержкой.",
+          "sdk": "long_exposure_result",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/cameras/longexp/image/:id",
+          "summary": "Изображение с длинной выдержкой.",
+          "sdk": "long_exposure_image",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        }
+      ]
+    },
+    {
+      "id": "sdr",
+      "title": "SDR / IQ приёмник",
+      "description": "Управление приёмником, диагностика, записи, экспорт и хранилище.",
+      "endpoints": [
+        {
+          "method": "GET",
+          "path": "/api/v1/sdr/capabilities",
+          "summary": "Возможности приёмника.",
+          "sdk": "sdr_capabilities",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/sdr/tune",
+          "summary": "Настройка частоты/параметров приёмника.",
+          "sdk": "sdr_tune",
+          "danger": "sensitive",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/sdr/profile",
+          "summary": "Применение профиля приёмника.",
+          "sdk": "sdr_profile",
+          "danger": "sensitive",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/sdr/diagnostics",
+          "summary": "Запуск диагностики SDR.",
+          "sdk": "sdr_diagnostics",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/sdr/devices/scan",
+          "summary": "Поиск устройств приёмника.",
+          "sdk": "sdr_scan_devices",
+          "danger": "sensitive",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/sdr/commands/:id",
+          "summary": "Состояние команды SDR.",
+          "sdk": "sdr_command",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/sdr/record/start",
+          "summary": "Запуск записи.",
+          "sdk": "sdr_record_start",
+          "danger": "sensitive",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/sdr/record/stop",
+          "summary": "Остановка записи.",
+          "sdk": "sdr_record_stop",
+          "danger": "sensitive",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/sdr/recordings",
+          "summary": "Список записей.",
+          "sdk": "sdr_recordings",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/sdr/storage/status",
+          "summary": "Состояние хранилища.",
+          "sdk": "sdr_storage_status",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/sdr/backup/status",
+          "summary": "Состояние резервного копирования.",
+          "sdk": "sdr_backup_status",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/sdr/recordings/days",
+          "summary": "Дни, за которые доступны записи.",
+          "sdk": "sdr_recording_days",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/sdr/recordings/days/:date",
+          "summary": "Записи за выбранную дату.",
+          "sdk": "sdr_recording_day",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/sdr/recordings/chunks/*",
+          "summary": "Фрагмент записи.",
+          "sdk": "sdr_recording_chunk",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/sdr/recordings/export-sigmf",
+          "summary": "Экспорт в SigMF.",
+          "sdk": "sdr_export_sigmf",
+          "danger": "sensitive",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/sdr/recordings/download",
+          "summary": "Скачивание записи.",
+          "sdk": "sdr_recording_download",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/sdr/recordings/days/:date/download",
+          "summary": "Скачивание архива записей за день.",
+          "sdk": "sdr_recording_day_download",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/sdr/backup/retry",
+          "summary": "Повтор резервного копирования SDR.",
+          "sdk": "sdr_backup_retry",
+          "danger": "sensitive",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        }
+      ]
+    },
+    {
+      "id": "data",
+      "title": "Наборы данных и реестр",
+      "description": "Наборы данных, проекты, совместный доступ и потоки.",
+      "endpoints": [
+        {
+          "method": "GET",
+          "path": "/api/v1/datasets/",
+          "summary": "Список наборов данных.",
+          "sdk": "datasets",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/datasets/upload",
+          "summary": "Загрузка набора данных.",
+          "sdk": "upload_dataset",
+          "danger": "sensitive",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/datasets/:id/download",
+          "summary": "Скачивание набора данных.",
+          "sdk": "download_dataset",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/v1/datasets/:id",
+          "summary": "Удаление набора данных.",
+          "sdk": "delete_dataset",
+          "danger": "sensitive",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/data/",
+          "summary": "Список объектов данных.",
+          "sdk": "data_objects",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/data/users",
+          "summary": "Пользователи реестра данных.",
+          "sdk": "data_users",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/data/projects",
+          "summary": "Список проектов.",
+          "sdk": "data_projects",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/data/projects",
+          "summary": "Создание проекта.",
+          "sdk": "create_data_project",
+          "danger": "sensitive",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/data/projects/:id",
+          "summary": "Изменение проекта.",
+          "sdk": "update_data_project",
+          "danger": "sensitive",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/data/projects/:id/shares",
+          "summary": "Настройки совместного доступа к проекту.",
+          "sdk": "data_project_shares",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "PUT",
+          "path": "/api/v1/data/projects/:id/share/:userId",
+          "summary": "Предоставление доступа к проекту.",
+          "sdk": "set_data_project_share",
+          "danger": "sensitive",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/v1/data/projects/:id/share/:userId",
+          "summary": "Удаление доступа к проекту.",
+          "sdk": "remove_data_project_share",
+          "danger": "sensitive",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/data/streams",
+          "summary": "Список потоков данных.",
+          "sdk": "data_streams",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/data/streams",
+          "summary": "Создание потока данных.",
+          "sdk": "create_data_stream",
+          "danger": "sensitive",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/data/streams/subscriptions",
+          "summary": "Подписки на потоки данных.",
+          "sdk": "stream_subscriptions",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/data/streams/subscriptions",
+          "summary": "Создание подписки.",
+          "sdk": "create_stream_subscription",
+          "danger": "sensitive",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/v1/data/streams/subscriptions/:id",
+          "summary": "Удаление подписки.",
+          "sdk": "delete_stream_subscription",
+          "danger": "sensitive",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/data/:id",
+          "summary": "Объект данных.",
+          "sdk": "dataset",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/data/:id/download",
+          "summary": "Скачивание объекта данных.",
+          "sdk": "download_data_object",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/data/:id",
+          "summary": "Изменение метаданных объекта данных.",
+          "sdk": "update_data_object",
+          "danger": "sensitive",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/data/:id/shares",
+          "summary": "Настройки совместного доступа к данным.",
+          "sdk": "data_object_shares",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "PUT",
+          "path": "/api/v1/data/:id/share/:userId",
+          "summary": "Предоставление доступа к данным.",
+          "sdk": "set_data_object_share",
+          "danger": "sensitive",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/v1/data/:id/share/:userId",
+          "summary": "Удаление доступа к данным.",
+          "sdk": "remove_data_object_share",
+          "danger": "sensitive",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        }
+      ]
+    },
+    {
+      "id": "scripts",
+      "title": "Скрипты и Research",
+      "description": "Серверные скрипты и задания исследовательского процессора.",
+      "endpoints": [
+        {
+          "method": "GET",
+          "path": "/api/v1/scripts/",
+          "summary": "Список скриптов.",
+          "sdk": "scripts",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/scripts/:id",
+          "summary": "Подробности скрипта.",
+          "sdk": "script",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/scripts/",
+          "summary": "Создание скрипта.",
+          "sdk": "create_script",
+          "danger": "sensitive",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/scripts/:id",
+          "summary": "Изменение скрипта.",
+          "sdk": "update_script",
+          "danger": "sensitive",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/scripts/:id/data-settings",
+          "summary": "Настройки данных скрипта.",
+          "sdk": "script_data_settings",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "PUT",
+          "path": "/api/v1/scripts/:id/data-settings",
+          "summary": "Изменение настроек данных скрипта.",
+          "sdk": "update_script_data_settings",
+          "danger": "sensitive",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/scripts/:id/versions/:v",
+          "summary": "Версия скрипта.",
+          "sdk": "script_version",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/v1/scripts/:id",
+          "summary": "Удаление скрипта.",
+          "sdk": "delete_script",
+          "danger": "sensitive",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/scripts/:id/run",
+          "summary": "Запуск скрипта.",
+          "sdk": "run_script",
+          "danger": "sensitive",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/scripts/runs/:runId/resume",
+          "summary": "Продолжение выполнения скрипта.",
+          "sdk": "resume_script_run",
+          "danger": "sensitive",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/scripts/runs/:runId",
+          "summary": "Состояние запуска скрипта.",
+          "sdk": "script_run",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/scripts/:id/runs",
+          "summary": "История запусков скрипта.",
+          "sdk": "script_runs",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/research/profile",
+          "summary": "Профиль Research.",
+          "sdk": "research_profile",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/research/nodes",
+          "summary": "Узлы Research.",
+          "sdk": "research_nodes",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/research/contract",
+          "summary": "Контракт Research.",
+          "sdk": "research_contract",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/research/readiness",
+          "summary": "Готовность Research.",
+          "sdk": "research_readiness",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/research/processor/resources",
+          "summary": "Ресурсы процессора Research.",
+          "sdk": "research_resources",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/research/storage",
+          "summary": "Хранилище Research.",
+          "sdk": "research_storage",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/research/storage/cleanup",
+          "summary": "Очистка хранилища Research.",
+          "sdk": "cleanup_research_storage",
+          "danger": "sensitive",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/research/processors/run",
+          "summary": "Запуск процессора Research.",
+          "sdk": "research_run",
+          "danger": "sensitive",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/research/processor-jobs/:jobId",
+          "summary": "Задание процессора Research.",
+          "sdk": "research_job",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/research/processor-jobs/:jobId/artifacts/*",
+          "summary": "Артефакт задания Research.",
+          "sdk": "research_artifact",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        }
+      ]
+    },
+    {
+      "id": "wifi",
+      "title": "Wi‑Fi шлюз",
+      "description": "Captive portal, SSO, сессии, устройства, политики и временные коды доступа.",
+      "endpoints": [
+        {
+          "method": "GET",
+          "path": "/api/v1/wifi/overview",
+          "summary": "Обзор Wi‑Fi.",
+          "sdk": "wifi_overview",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/wifi/auth-status",
+          "summary": "Состояние авторизации шлюза.",
+          "sdk": "wifi_auth_status",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/wifi/sso-settings",
+          "summary": "Настройки SSO.",
+          "sdk": "wifi_sso_settings",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/wifi/sso-settings",
+          "summary": "Изменение настроек SSO.",
+          "sdk": "update_wifi_sso_settings",
+          "danger": "sensitive",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/wifi/gateways",
+          "summary": "Список шлюзов.",
+          "sdk": "wifi_gateways",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/wifi/sessions",
+          "summary": "Сессии Wi‑Fi.",
+          "sdk": "wifi_sessions",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/wifi/sessions/:id/terminate",
+          "summary": "Принудительное завершение Wi‑Fi-сессии.",
+          "sdk": "terminate_wifi_session",
+          "danger": "sensitive",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/wifi/devices",
+          "summary": "Устройства Wi‑Fi.",
+          "sdk": "wifi_devices",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/wifi/devices/:mac/block",
+          "summary": "Блокировка устройства.",
+          "sdk": "wifi_device_block",
+          "danger": "sensitive",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/wifi/devices/:mac/unblock",
+          "summary": "Разблокировка устройства.",
+          "sdk": "wifi_device_block",
+          "danger": "sensitive",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/wifi/policies",
+          "summary": "Список политик.",
+          "sdk": "wifi_policies",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/wifi/policies/:id",
+          "summary": "Изменение политики.",
+          "sdk": "update_wifi_policy",
+          "danger": "sensitive",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/wifi/audit",
+          "summary": "Аудит Wi‑Fi.",
+          "sdk": "wifi_audit",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/wifi/access-codes",
+          "summary": "Коды доступа.",
+          "sdk": "wifi_access_codes",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/wifi/access-codes",
+          "summary": "Создание кода доступа.",
+          "sdk": "create_wifi_access_code",
+          "danger": "sensitive",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/wifi/access-codes/:id/revoke",
+          "summary": "Отзыв кода доступа.",
+          "sdk": "revoke_wifi_access_code",
+          "danger": "sensitive",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        }
+      ]
+    },
+    {
+      "id": "nodes",
+      "title": "Узлы и виртуальные машины",
+      "description": "Управление HUB-узлами, файлами, процессами, VM-хранилищем, виртуальными машинами и заявками.",
+      "endpoints": [
+        {
+          "method": "GET",
+          "path": "/api/v1/node-control/profiles",
+          "summary": "Профили узлов.",
+          "sdk": "node_profiles",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/node-control/nodes",
+          "summary": "Список узлов.",
+          "sdk": "nodes",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/node-control/nodes/:id",
+          "summary": "Подробности узла.",
+          "sdk": "node",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/node-control/nodes/:id/profile",
+          "summary": "Применение профиля узла.",
+          "sdk": "apply_node_profile",
+          "danger": "sensitive",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "PUT",
+          "path": "/api/v1/node-control/nodes/:id/services",
+          "summary": "Изменение сервисов узла.",
+          "sdk": "update_node_services",
+          "danger": "sensitive",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/node-control/nodes/:id/services/:component",
+          "summary": "Действие над сервисом.",
+          "sdk": "node_service_action",
+          "danger": "sensitive",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/node-control/nodes/:id/network",
+          "summary": "Сетевая конфигурация узла.",
+          "sdk": "node_network",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/node-control/nodes/:id/storage",
+          "summary": "Хранилище узла.",
+          "sdk": "node_storage",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "PUT",
+          "path": "/api/v1/node-control/nodes/:id/storage",
+          "summary": "Изменение настроек хранилища.",
+          "sdk": "update_node_storage",
+          "danger": "sensitive",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/node-control/nodes/:id/data-flow",
+          "summary": "Конфигурация потока данных.",
+          "sdk": "node_data_flow",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "PUT",
+          "path": "/api/v1/node-control/nodes/:id/data-flow",
+          "summary": "Изменение конфигурации потока данных.",
+          "sdk": "update_node_data_flow",
+          "danger": "sensitive",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/node-control/nodes/:id/sync-now",
+          "summary": "Принудительная синхронизация.",
+          "sdk": "node_sync_now",
+          "danger": "sensitive",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/node-control/nodes/:id/files/list",
+          "summary": "Список файлов узла.",
+          "sdk": "node_files",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/node-control/nodes/:id/files/",
+          "summary": "Операция с файлами узла.",
+          "sdk": "node_file_operation",
+          "danger": "sensitive",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/node-control/nodes/:id/operations",
+          "summary": "Список операций.",
+          "sdk": "node_operations",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/node-control/nodes/:id/operations/:opId",
+          "summary": "Подробности операции.",
+          "sdk": "node_operation",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/node-control/nodes/:id/probe",
+          "summary": "Проверка доступности узла.",
+          "sdk": "probe_node",
+          "danger": "sensitive",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/node-control/nodes/:id/processes",
+          "summary": "Процессы узла.",
+          "sdk": "node_processes",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/node-control/nodes/:id/processes/run",
+          "summary": "Запуск процесса.",
+          "sdk": "run_node_process",
+          "danger": "critical",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/node-control/nodes/:id/scripts/:scriptId/run",
+          "summary": "Запуск скрипта на узле.",
+          "sdk": "run_node_script",
+          "danger": "critical",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/node-control/nodes/:id/vm-storage",
+          "summary": "Хранилище виртуальных машин.",
+          "sdk": "node_vm_storage",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/node-control/nodes/:id/vm-storage/migrate",
+          "summary": "Миграция хранилища виртуальных машин.",
+          "sdk": "migrate_vm_storage",
+          "danger": "critical",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/node-control/nodes/:id/vm-templates/prune",
+          "summary": "Очистка неиспользуемых шаблонов виртуальных машин.",
+          "sdk": "prune_vm_templates",
+          "danger": "sensitive",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/node-control/nodes/:id/vms",
+          "summary": "Виртуальные машины узла.",
+          "sdk": "node_vms",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/node-control/nodes/:id/vms",
+          "summary": "Создание виртуальной машины.",
+          "sdk": "create_vm",
+          "danger": "critical",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/node-control/vm-requests",
+          "summary": "Заявки на виртуальные машины.",
+          "sdk": "vm_requests",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/node-control/nodes/:id/vm-requests",
+          "summary": "Создание заявки на виртуальную машину.",
+          "sdk": "create_vm_request",
+          "danger": "sensitive",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/node-control/vm-requests/:requestId/approve",
+          "summary": "Одобрение заявки на виртуальную машину.",
+          "sdk": "approve_vm_request",
+          "danger": "critical",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/node-control/vm-requests/:requestId/reject",
+          "summary": "Отклонение заявки на виртуальную машину.",
+          "sdk": "reject_vm_request",
+          "danger": "sensitive",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/node-control/nodes/:id/vms/:name",
+          "summary": "Изменение виртуальной машины.",
+          "sdk": "update_vm",
+          "danger": "critical",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/node-control/nodes/:id/vms/:name/action",
+          "summary": "Действие над виртуальной машиной.",
+          "sdk": "vm_action",
+          "danger": "critical",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/node-control/nodes/:id/vms/:name/emergency-credentials",
+          "summary": "Аварийные учётные данные виртуальной машины.",
+          "sdk": "vm_emergency_credentials",
+          "danger": "critical",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/node-control/nodes/:id/operations/:opId/secret",
+          "summary": "Секрет операции.",
+          "sdk": "node_operation_secret",
+          "danger": "critical",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        }
+      ]
+    },
+    {
+      "id": "admin",
+      "title": "Пользователи, устройства, ключи и настройки",
+      "description": "Административные реестры, API-ключи, почта и резервные копии.",
+      "endpoints": [
+        {
+          "method": "GET",
+          "path": "/api/users/",
+          "summary": "Список пользователей.",
+          "sdk": "users",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/users/",
+          "summary": "Создание пользователя.",
+          "sdk": "create_user",
+          "danger": "sensitive",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/users/:id",
+          "summary": "Подробности пользователя.",
+          "sdk": "user",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/users/:id/ips",
+          "summary": "История IP-адресов пользователя.",
+          "sdk": "user_ips",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/users/:id",
+          "summary": "Изменение пользователя.",
+          "sdk": "update_user",
+          "danger": "sensitive",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/users/:id/reset-password",
+          "summary": "Сброс пароля.",
+          "sdk": "reset_user_password",
+          "danger": "critical",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/users/:id",
+          "summary": "Удаление пользователя.",
+          "sdk": "delete_user",
+          "danger": "critical",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/users/:id/permissions",
+          "summary": "Разрешения пользователя.",
+          "sdk": "user_permissions",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "PUT",
+          "path": "/api/users/:id/permissions",
+          "summary": "Полная замена разрешений.",
+          "sdk": "set_user_permissions",
+          "danger": "critical",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/users/:id/permissions/:key",
+          "summary": "Выдача разрешения.",
+          "sdk": "grant_user_permission",
+          "danger": "critical",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/users/:id/permissions/:key",
+          "summary": "Отзыв разрешения.",
+          "sdk": "revoke_user_permission",
+          "danger": "critical",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/users/:id/apply-preset",
+          "summary": "Применение пресета прав.",
+          "sdk": "apply_user_preset",
+          "danger": "critical",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/devices/",
+          "summary": "Зарегистрированные устройства.",
+          "sdk": "registered_devices",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/devices/",
+          "summary": "Создание устройства.",
+          "sdk": "create_device",
+          "danger": "critical",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/devices/:id",
+          "summary": "Подробности устройства.",
+          "sdk": "device",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/devices/:id",
+          "summary": "Изменение устройства.",
+          "sdk": "update_device",
+          "danger": "critical",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/devices/:id",
+          "summary": "Удаление устройства.",
+          "sdk": "delete_device",
+          "danger": "critical",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/devices/:id/rotate-key",
+          "summary": "Ротация ключа устройства.",
+          "sdk": "rotate_device_key",
+          "danger": "critical",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/devices/:id/state",
+          "summary": "Состояние устройства.",
+          "sdk": "device_state",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/apikeys/",
+          "summary": "Список API-ключей.",
+          "sdk": "api_keys",
+          "danger": "sensitive",
+          "auth": "session_only",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/apikeys/",
+          "summary": "Создание API-ключа.",
+          "sdk": "create_api_key",
+          "danger": "critical",
+          "auth": "session_only",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/apikeys/:id",
+          "summary": "Метаданные API-ключа.",
+          "sdk": "api_key",
+          "danger": "sensitive",
+          "auth": "session_only",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/apikeys/:id",
+          "summary": "Изменение API-ключа.",
+          "sdk": "update_api_key",
+          "danger": "critical",
+          "auth": "session_only",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/apikeys/:id/revoke",
+          "summary": "Отзыв API-ключа.",
+          "sdk": "revoke_api_key",
+          "danger": "critical",
+          "auth": "session_only",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/apikeys/:id",
+          "summary": "Удаление API-ключа.",
+          "sdk": "delete_api_key",
+          "danger": "critical",
+          "auth": "session_only",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/apikeys/:id/rotate",
+          "summary": "Ротация API-ключа.",
+          "sdk": "rotate_api_key",
+          "danger": "critical",
+          "auth": "session_only",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/settings/mail",
+          "summary": "Настройки почты.",
+          "sdk": "mail_settings",
+          "danger": "sensitive",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/settings/mail",
+          "summary": "Изменение настроек почты.",
+          "sdk": "update_mail_settings",
+          "danger": "critical",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/settings/mail/verify",
+          "summary": "Проверка SMTP.",
+          "sdk": "verify_mail",
+          "danger": "sensitive",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/settings/mail/test",
+          "summary": "Отправка тестового письма.",
+          "sdk": "test_mail",
+          "danger": "sensitive",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/backups/",
+          "summary": "Список резервных копий.",
+          "sdk": "backups",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/backups/",
+          "summary": "Создание резервной копии.",
+          "sdk": "create_backup",
+          "danger": "critical",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/backups/:name/download",
+          "summary": "Скачивание резервной копии.",
+          "sdk": "download_backup",
+          "danger": "critical",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/v1/backups/:name",
+          "summary": "Удаление резервной копии.",
+          "sdk": "delete_backup",
+          "danger": "critical",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/alerts/",
+          "summary": "Список оповещений.",
+          "sdk": "alerts",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/alerts/recent",
+          "summary": "Последние оповещения.",
+          "sdk": "recent_alerts",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/alerts/:id/ack",
+          "summary": "Подтверждение оповещения.",
+          "sdk": "acknowledge_alert",
+          "danger": "sensitive",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/alerts/",
+          "summary": "Создание оповещения.",
+          "sdk": "create_alert",
+          "danger": "sensitive",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        }
+      ]
+    },
+    {
+      "id": "config",
+      "title": "Конфигурация, журналы и вычисления",
+      "description": "Конфигурационный контур, аудит, вычислительные задания и эксперименты.",
+      "endpoints": [
+        {
+          "method": "GET",
+          "path": "/api/v1/config/compatibility",
+          "summary": "Матрица совместимости.",
+          "sdk": "compatibility",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/config/devices",
+          "summary": "Устройства конфигурационного контура.",
+          "sdk": "devices",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/config/devices/:deviceId/status",
+          "summary": "Состояние HUB.",
+          "sdk": "hub_status",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/config/devices/:deviceId",
+          "summary": "Конфигурация HUB.",
+          "sdk": "hub_config",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/config/devices/:deviceId/draft",
+          "summary": "Черновик конфигурации HUB.",
+          "sdk": "hub_draft",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/config/devices/:deviceId/validate",
+          "summary": "Проверка конфигурации.",
+          "sdk": "validate_config",
+          "danger": "sensitive",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/config/devices/:deviceId/draft",
+          "summary": "Сохранение черновика.",
+          "sdk": "save_draft",
+          "danger": "sensitive",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/config/devices/:deviceId/apply",
+          "summary": "Применение черновика.",
+          "sdk": "apply_draft",
+          "danger": "critical",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/config/devices/:deviceId/diagnostics",
+          "summary": "Диагностика.",
+          "sdk": "diagnostics",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/config/devices/:deviceId/runtime",
+          "summary": "Состояние выполнения.",
+          "sdk": "runtime",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/config/devices/:deviceId/history",
+          "summary": "История конфигурации.",
+          "sdk": "history",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/config/devices/:deviceId/rollback",
+          "summary": "Откат конфигурации.",
+          "sdk": "rollback",
+          "danger": "critical",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/config/devices/:deviceId/recovery/health",
+          "summary": "Состояние подсистемы восстановления.",
+          "sdk": "recovery_health",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/config/devices/:deviceId/recovery/backup",
+          "summary": "Резервная копия для восстановления.",
+          "sdk": "recovery_backup",
+          "danger": "critical",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/config/devices/:deviceId/recovery/export",
+          "summary": "Экспорт данных восстановления.",
+          "sdk": "recovery_export",
+          "danger": "critical",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/config/devices/:deviceId/recovery/import",
+          "summary": "Импорт данных восстановления.",
+          "sdk": "recovery_import",
+          "danger": "critical",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/logs/audit",
+          "summary": "Журнал аудита.",
+          "sdk": "audit_log",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/logs/hub",
+          "summary": "Журналы HUB.",
+          "sdk": "hub_logs",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/logs/actions",
+          "summary": "Журнал действий.",
+          "sdk": "action_logs",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/logs/categories",
+          "summary": "Категории журналов.",
+          "sdk": "log_categories",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/compute/astronomy",
+          "summary": "Астрономический расчёт.",
+          "sdk": "compute_astronomy",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/compute/scan_plan",
+          "summary": "Формирование плана сканирования.",
+          "sdk": "compute_scan_plan",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/compute/sandbox",
+          "summary": "Вычислительная песочница.",
+          "sdk": "compute_sandbox",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/compute/jobs/:id/artifacts/:name",
+          "summary": "Артефакт вычислительного задания.",
+          "sdk": "compute_artifact",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/compute/workers",
+          "summary": "Вычислительные воркеры.",
+          "sdk": "compute_workers",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/compute-workers/",
+          "summary": "Список вычислительных воркеров.",
+          "sdk": "managed_compute_workers",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/compute-workers/",
+          "summary": "Создание вычислительного воркера.",
+          "sdk": "create_compute_worker",
+          "danger": "critical",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/compute-workers/:id",
+          "summary": "Изменение вычислительного воркера.",
+          "sdk": "update_compute_worker",
+          "danger": "critical",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/compute-workers/:id/rotate-token",
+          "summary": "Ротация токена воркера.",
+          "sdk": "rotate_compute_worker_token",
+          "danger": "critical",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/experiments/",
+          "summary": "Список экспериментов.",
+          "sdk": "experiments",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/experiments/",
+          "summary": "Создание эксперимента.",
+          "sdk": "create_experiment",
+          "danger": "sensitive",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/experiments/:id",
+          "summary": "Подробности эксперимента.",
+          "sdk": "experiment",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/experiments/:id/files",
+          "summary": "Файлы эксперимента.",
+          "sdk": "experiment_files",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/experiments/:id/files/:dataId/download",
+          "summary": "Скачивание файла эксперимента.",
+          "sdk": "experiment_file",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/experiments/:id/export.zip",
+          "summary": "Экспорт эксперимента.",
+          "sdk": "experiment_export",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/experiments/:id/api-manifest",
+          "summary": "API-манифест эксперимента.",
+          "sdk": "experiment_api_manifest",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "PUT",
+          "path": "/api/v1/experiments/:id/acl/:userId",
+          "summary": "Изменение ACL эксперимента.",
+          "sdk": "set_experiment_acl",
+          "danger": "critical",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/self-update/status",
+          "summary": "Состояние постоянного обновлятора.",
+          "sdk": "self_update_status",
+          "danger": "normal",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/self-update/check",
+          "summary": "Принудительная проверка обновлений.",
+          "sdk": "self_update_check",
+          "danger": "critical",
+          "auth": "session_or_api_key",
+          "permission": null,
+          "step_up": false
+        }
+      ]
+    }
+  ]
+}

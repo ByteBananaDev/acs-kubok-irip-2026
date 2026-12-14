@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SDR Лаборатория · ACS</title>
+<link rel="stylesheet" href="/assets/theme.css"><link rel="stylesheet" href="/assets/theme-light.css?v=1.8.1.24-lasttest83-otherpages1-b340"/><script src="/assets/theme-boot.js?v=1.8.1.24-lasttest83-otherpages1-b340"></script>
+<link rel="stylesheet" href="/assets/shell19.css?v=1.8.1.65-lasttest124-plutomgr1-b388">
+<style>
+:root{--lab-gap:12px}
+body{margin:0}
+.lab-page{max-width:1500px;margin:0 auto;padding:18px}
+.hero{display:flex;gap:14px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;margin-bottom:14px}
+.hero h1{margin:0;font-size:28px}.muted{opacity:.68}
+.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+select,input,textarea,button{font:inherit}
+select,input,textarea{background:var(--panel,#151c28);color:inherit;border:1px solid rgba(127,150,180,.35);border-radius:8px;padding:8px}
+button{border:1px solid rgba(127,150,180,.35);border-radius:8px;padding:8px 12px;background:var(--panel,#172131);color:inherit;cursor:pointer}
+button.primary{background:#244c72}button:disabled{opacity:.45;cursor:not-allowed}
+.chip{display:inline-flex;align-items:center;gap:5px;border:1px solid rgba(127,150,180,.3);border-radius:999px;padding:5px 9px;font-size:12px}
+.chip.ok{border-color:#32865f}.chip.err{border-color:#a44}.chip.warn{border-color:#9b7b32}
+.grid{display:grid;grid-template-columns:minmax(300px,.72fr) minmax(480px,1.6fr);gap:var(--lab-gap)}
+.card{background:var(--panel,#141d29);border:1px solid rgba(127,150,180,.22);border-radius:13px;padding:14px;min-width:0}
+.card h2,.card h3{margin:0 0 10px}
+.control-grid{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}
+.control-row{display:grid;grid-template-columns:120px 1fr auto auto;gap:7px;align-items:center;margin:7px 0}
+.control-row input,.control-row select{width:100%;box-sizing:border-box}
+.tabs{display:flex;gap:7px;flex-wrap:wrap;margin:14px 0}.tab.active{background:#244c72}
+.panel{display:none}.panel.active{display:block}
+.scale-bar{margin:-2px 0 8px}.scale-bar #scaleLock.on{background:#ffca5f;color:#07111f;border-color:#ffca5f}
+.canvases{display:grid;grid-template-rows:250px 290px;gap:8px}
+canvas{width:100%;height:100%;background:#05080d;border-radius:9px;display:block}
+pre{white-space:pre-wrap;word-break:break-word;background:#080c13;border-radius:9px;padding:11px;max-height:420px;overflow:auto}
+textarea.code{width:100%;min-height:210px;box-sizing:border-box;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(110px,1fr));gap:8px;margin-top:10px}
+.metric{border:1px solid rgba(127,150,180,.2);border-radius:9px;padding:8px}.metric span{display:block;font-size:11px;opacity:.65}.metric b{font-size:14px}
+.vm-grid{display:grid;grid-template-columns:minmax(300px,.7fr) minmax(460px,1.3fr);gap:12px}
+.vm-row{border-top:1px solid rgba(127,150,180,.18);padding:10px 0}.vm-row:first-child{border-top:0}
+.vm-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.log-row{display:grid;grid-template-columns:110px 75px 1fr 70px 80px;gap:7px;padding:7px 0;border-bottom:1px solid rgba(127,150,180,.13);font-family:ui-monospace,monospace;font-size:12px}
+.hex{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;line-height:1.55}
+@media(max-width:980px){.grid,.two,.vm-grid{grid-template-columns:1fr}.metrics{grid-template-columns:1fr 1fr}.canvases{grid-template-rows:220px 250px}}
+</style>
+</head>
+<body>
+<header id="topBar"></header>
+<main class="lab-page" id="page">
+  <div class="hero">
+    <div><h1>SDR Лаборатория</h1><div class="muted">Виртуальная лицевая панель · команды · IQ · документация · HUB Test VM</div></div>
+    <div class="toolbar">
+      <label>Приёмник <select id="receiver"></select></label>
+      <span class="chip" id="stateChip">—</span>
+      <span class="chip" id="ownerChip">—</span>
+      <button id="refreshBtn">Обновить</button>
+    </div>
+  </div>
+
+  <div class="grid">
+    <section class="card">
+      <h2>Виртуальная панель</h2>
+      <div id="deviceMeta" class="muted">Загрузка…</div>
+      <div id="controls"></div>
+      <div class="toolbar" style="margin-top:12px">
+        <button class="primary" id="startBtn">START</button>
+        <button id="stopBtn">STOP</button>
+        <button id="kickBtn">RESTART RX</button>
+        <button id="showCmdBtn">&lt;/&gt; команда</button>
+      </div>
+      <div class="metrics" id="metrics"></div>
+    </section>
+
+    <section class="card">
+      <h2>Сигнал</h2>
+      <div class="toolbar scale-bar">
+        <button id="scaleLock" title="Зафиксировать текущую шкалу dB">⇕ Авто-шкала</button>
+        <label>min dB <input id="scaleMin" type="number" step="1" style="width:84px"></label>
+        <label>max dB <input id="scaleMax" type="number" step="1" style="width:84px"></label>
+        <span class="muted" id="scaleHint">шкала подстраивается под сигнал</span>
+      </div>
+      <div class="canvases">
+        <canvas id="spectrum"></canvas>
+        <canvas id="waterfall"></canvas>
+      </div>
+    </section>
+  </div>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="console">Команды</button>
+    <button class="tab" data-tab="packets">Raw / IQ</button>
+    <button class="tab" data-tab="docs">Документация</button>
+    <button class="tab" data-tab="vm">Test VM</button>
+    <button class="tab" data-tab="log">Журнал</button>
+  </nav>
+
+  <section class="panel active" id="panel-console">
+    <div class="two">
+      <div class="card">
+        <h2>Ручная команда</h2>
+        <div class="muted">Та же команда, которую можно отправить кнопкой. Shell здесь намеренно недоступен.</div>
+        <textarea class="code" id="manualText">{
+  "method": "POST",
+  "path": "/control",
+  "body": {
+    "op": "tune",
+    "center_hz": 137900000
+  }
+}</textarea>
+        <div class="toolbar"><button class="primary" id="manualSend">Отправить</button><button id="manualStatus">GET /status</button><button id="manualSpectrum">GET /spectrum</button></div>
+      </div>
+      <div class="card"><h2>Ответ</h2><pre id="manualResult">—</pre></div>
+    </div>
+  </section>
+
+  <section class="panel" id="panel-packets">
+    <div class="two">
+      <div class="card">
+        <h2>Снимок потока</h2>
+        <div class="toolbar">
+          <label>Байт <input id="captureBytes" type="number" min="64" max="2097152" value="4096"></label>
+          <button class="primary" id="captureBtn">Считать</button>
+          <button id="captureDownload">Скачать CU8 + metadata</button>
+        </div>
+        <div class="muted" id="captureMeta">—</div>
+      </div>
+      <div class="card"><h2>HEX</h2><pre class="hex" id="hexView">—</pre></div>
+    </div>
+  </section>
+
+  <section class="panel" id="panel-docs">
+    <div class="two">
+      <div class="card"><h2>Возможности устройства</h2><div id="docsHuman">—</div></div>
+      <div class="card"><h2>Цифровая документация</h2><pre id="docsRaw">—</pre></div>
+    </div>
+  </section>
+
+  <section class="panel" id="panel-vm">
+    <div class="vm-grid">
+      <div class="card">
+        <h2>Быстрый старт VM на HUB</h2>
+        <div class="muted">VM создаётся на HUB. В интерфейсе показывается только домен ACS и выделенный SSH-порт.</div>
+        <div class="control-row"><label>HUB</label><select id="vmNode"></select><span></span></div>
+        <div class="control-row"><label>Имя</label><input id="vmName" value="sdr-lab-01" maxlength="48"><span></span></div>
+        <div class="control-row"><label>Шаблон</label><select id="vmTemplate"></select><span></span></div>
+        <div class="control-row"><label>Профиль</label><select id="vmPreset"><option value="radio">GNU Radio / SDR</option><option value="developer">Разработка</option><option value="server">Сервер</option><option value="minimal">Минимальная</option></select><span></span></div>
+        <div class="control-row"><label>vCPU</label><input id="vmCpu" type="number" min="1" max="64" value="4"><span></span></div>
+        <div class="control-row"><label>RAM MB</label><input id="vmRam" type="number" min="512" max="262144" value="8192"><span></span></div>
+        <div class="control-row"><label>System GB</label><input id="vmDisk" type="number" min="4" max="4096" value="40"><span></span></div>
+        <div class="control-row"><label>Data GB</label><input id="vmData" type="number" min="8" max="16384" value="80"><span></span></div>
+        <div class="control-row"><label>SSH key</label><input id="vmKey" placeholder="необязательно"><span></span></div>
+        <button class="primary" id="vmCreate">Создать и запустить</button>
+        <pre id="vmCreateResult">—</pre>
+      </div>
+      <div class="card">
+        <div class="toolbar" style="justify-content:space-between"><h2>Мои VM на HUB</h2><button id="vmRefresh">Обновить</button></div>
+        <div id="vmRuntime" class="muted">—</div>
+        <div id="vmList">—</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="panel-log">
+    <div class="card"><h2>Журнал команд</h2><div id="commandLog">—</div></div>
+  </section>
+</main>
+<script src="/assets/common.js"></script>
+<script>
+(async()=>{
+  await ACS.loadCurrentUser(); ACS.renderTopBar();
+  const $=id=>document.getElementById(id), esc=ACS.escapeHtml;
+  const canUseVm=ACS.atLeast('engineer')&&ACS.hasPermission('hub.vm.request');
+  const vmTab=document.querySelector('[data-tab="vm"]');
+  if(vmTab&&!canUseVm)vmTab.style.display='none';
+  let receivers=[], current=null, status=null, spectrumTimer=null, vmNodes=[];
+  const spectrumCanvas=$('spectrum'), waterfallCanvas=$('waterfall');
+  const sx=spectrumCanvas.getContext('2d'), wx=waterfallCanvas.getContext('2d');
+
+  function sizeCanvas(canvas){
+    const r=canvas.getBoundingClientRect(), d=Math.max(1,devicePixelRatio||1);
+    const w=Math.max(10,Math.round(r.width*d)),h=Math.max(10,Math.round(r.height*d));
+    if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
+  }
+  function numericBins(raw){
+    const bins=raw?.bins||[];
+    return bins.map(x=>typeof x==='number'?x:Number(x?.db??x?.value??x?.power??x)).filter(Number.isFinite);
+  }
+  // B277: vertical scale. AUTO follows the signal (smoothed, no per-frame
+  // jumps); FIX keeps the chosen dB range per receiver until it is released.
+  const scale={auto:true,min:-110,max:-20,live:null};
+  function scaleKey(){return 'acs.sdrlab.scale.'+(current?.receiver_id||'none')}
+  function loadScale(){
+    scale.live=null;
+    try{const v=JSON.parse(localStorage.getItem(scaleKey())||'null');if(v&&Number.isFinite(v.min)&&Number.isFinite(v.max)){scale.auto=v.auto!==false;scale.min=v.min;scale.max=v.max}else scale.auto=true}catch(_){scale.auto=true}
+    syncScale();
+  }
+  function saveScale(){try{localStorage.setItem(scaleKey(),JSON.stringify({auto:scale.auto,min:scale.min,max:scale.max}))}catch(_){}}
+  function shownRange(){return scale.auto?(scale.live||{min:scale.min,max:scale.max}):{min:scale.min,max:Math.max(scale.max,scale.min+5)}}
+  function syncScale(){
+    const r=shownRange(),b=$('scaleLock');
+    b.classList.toggle('on',!scale.auto);b.textContent=scale.auto?'⇕ Авто-шкала':'🔒 Шкала зафиксирована';
+    b.title=scale.auto?'Зафиксировать текущую шкалу dB':'Вернуть автоматическую шкалу';
+    if(document.activeElement!==$('scaleMin'))$('scaleMin').value=Math.round(r.min);
+    if(document.activeElement!==$('scaleMax'))$('scaleMax').value=Math.round(r.max);
+    $('scaleHint').textContent=scale.auto?'шкала подстраивается под сигнал':'колесо над спектром — масштаб, перетаскивание — сдвиг';
+  }
+  function lockScale(on){
+    if(on){const r=shownRange();scale.min=Math.floor(r.min);scale.max=Math.max(Math.ceil(r.max),scale.min+5);scale.auto=false}
+    else{scale.auto=true;scale.live=null}
+    saveScale();syncScale();if(lastBins)drawSpectrum(lastBins,true);
+  }
+  function setScale(min,max){scale.min=Math.round(Math.max(-200,min)*2)/2;scale.max=Math.round(Math.max(scale.min+5,Math.min(60,max))*2)/2;scale.auto=false;saveScale();syncScale();if(lastBins)drawSpectrum(lastBins,true)}
+  $('scaleLock').onclick=()=>lockScale(scale.auto);
+  for(const id of ['scaleMin','scaleMax'])$(id).addEventListener('change',()=>{const a=Number($('scaleMin').value),b=Number($('scaleMax').value);if(Number.isFinite(a)&&Number.isFinite(b))setScale(a,b)});
+  spectrumCanvas.addEventListener('wheel',ev=>{ev.preventDefault();const r=shownRange(),rc=spectrumCanvas.getBoundingClientRect(),at=r.max-(ev.clientY-rc.top)/rc.height*(r.max-r.min),f=ev.deltaY>0?1.15:1/1.15;setScale(at-(at-r.min)*f,at+(r.max-at)*f)},{passive:false});
+  let ydrag=null;
+  spectrumCanvas.addEventListener('pointerdown',ev=>{if(ev.button!==0)return;spectrumCanvas.setPointerCapture(ev.pointerId);ydrag={y:ev.clientY,r:shownRange(),h:spectrumCanvas.getBoundingClientRect().height}});
+  spectrumCanvas.addEventListener('pointermove',ev=>{if(!ydrag)return;const dy=ev.clientY-ydrag.y;if(Math.abs(dy)<2)return;const k=(ydrag.r.max-ydrag.r.min)/Math.max(20,ydrag.h);setScale(ydrag.r.min+dy*k,ydrag.r.max+dy*k)});
+  for(const t of ['pointerup','pointercancel'])spectrumCanvas.addEventListener(t,()=>{ydrag=null});
+  spectrumCanvas.addEventListener('dblclick',()=>lockScale(false));
+  spectrumCanvas.style.cursor='ns-resize';
+  let lastBins=null;
+  function drawSpectrum(raw,redrawOnly){
+    sizeCanvas(spectrumCanvas);sizeCanvas(waterfallCanvas);
+    const bins=Array.isArray(raw)?raw:numericBins(raw);if(!bins.length)return;
+    lastBins=bins;
+    if(scale.auto&&!redrawOnly){
+      let lo=Infinity,hi=-Infinity;for(const v of bins){if(v<lo)lo=v;if(v>hi)hi=v}
+      const want={min:Math.floor(lo-3),max:Math.ceil(hi+6)};
+      scale.live=scale.live?{min:scale.live.min+(want.min-scale.live.min)*0.15,max:scale.live.max+(want.max-scale.live.max)*0.15}:want;
+      syncScale();
+    }
+    const r=shownRange(),min=r.min,span=Math.max(1,r.max-r.min),d=Math.max(1,devicePixelRatio||1);
+    const w=spectrumCanvas.width,h=spectrumCanvas.height;
+    sx.clearRect(0,0,w,h);
+    sx.font=(10*d)+'px ui-monospace,monospace';sx.textBaseline='middle';sx.textAlign='left';
+    const step=[1,2,5,10,20,50].find(s=>span/s<=Math.max(3,h/(30*d)))||100;
+    for(let v=Math.ceil(min/step)*step;v<=r.max;v+=step){const y=Math.round(h-(v-min)/span*h)+.5;sx.strokeStyle='rgba(120,160,210,.13)';sx.lineWidth=1;sx.beginPath();sx.moveTo(0,y);sx.lineTo(w,y);sx.stroke();sx.fillStyle='rgba(174,191,214,.75)';sx.fillText(String(v),4*d,Math.max(7*d,Math.min(h-7*d,y)))}
+    if(!scale.auto){sx.fillStyle='rgba(255,202,95,.95)';sx.textAlign='right';sx.fillText('dB · FIX',w-6*d,9*d)}
+    sx.strokeStyle='#63b3ff';sx.lineWidth=d;sx.beginPath();
+    bins.forEach((v,i)=>{const x=i/(bins.length-1||1)*w,y=h-(Math.max(min,Math.min(r.max,v))-min)/span*h;(i?sx.lineTo(x,y):sx.moveTo(x,y))});sx.stroke();
+    if(redrawOnly)return;
+    wx.drawImage(waterfallCanvas,0,0,w,h-1,0,1,w,h-1);
+    const img=wx.createImageData(w,1);
+    for(let x=0;x<w;x++){const v=bins[Math.min(bins.length-1,Math.floor(x/w*bins.length))];const n=Math.max(0,Math.min(255,Math.round((v-min)/span*255)));const o=x*4;img.data[o]=n;img.data[o+1]=Math.round(n*.72);img.data[o+2]=255-n;img.data[o+3]=255}
+    wx.putImageData(img,0,0);
+  }
+  function cap(c,k,fallback){return c&&c[k]!=null?c[k]:fallback}
+  function setManual(body){$('manualText').value=JSON.stringify({method:'POST',path:'/control',body},null,2)}
+  function controlFields(r){
+    const c=r.capabilities||{},t=r.tuning||{},parts=[];
+    if(c.frequency||c.frequency?.min_hz!=null||t.center_hz!=null)parts.push(['Частота Hz','center_hz',t.center_hz??137900000,'number']);
+    if((c.sample_rates||c.sample_rate_ranges||t.sample_rate!=null))parts.push(['Sample rate','sample_rate',t.sample_rate??2400000,'number']);
+    const gains=Array.isArray(c.gain_controls)?c.gain_controls:[];
+    if(gains.length){for(const g of gains)parts.push([g.label||g.id,g.id,t[g.id]??40,'number'])}
+    else if(t.gain_db!=null)parts.push(['Gain dB','gain_db',t.gain_db,'number']);
+    if(c.ppm||t.ppm!=null)parts.push(['PPM','ppm',t.ppm??0,'number']);
+    if(c.agc||t.agc!=null)parts.push(['AGC','agc',!!t.agc,'bool']);
+    parts.push(['FFT size','fft_size',r.fft?.fft_size||2048,'fft']);
+    parts.push(['FFT FPS','fft_fps',r.fft?.fft_fps||15,'number']);
+    return parts;
+  }
+  function renderReceiver(){
+    const r=current||{};$('deviceMeta').textContent=[r.receiver_name,r.family,r.backend_kind].filter(Boolean).join(' · ');
+    $('stateChip').textContent=r.state||'—';$('stateChip').className='chip '+(r.state==='ONLINE'?'ok':r.state==='ERROR'?'err':'warn');
+    $('ownerChip').textContent='owner: '+(r.owner||'idle');
+    $('controls').innerHTML=controlFields(r).map(([label,key,value,type])=>{
+      const buttons='<button data-apply="'+esc(key)+'">Применить</button><button data-show="'+esc(key)+'" title="Показать эквивалентную команду">&lt;/&gt;</button>';
+      if(type==='bool')return '<div class="control-row"><label>'+esc(label)+'</label><select data-field="'+esc(key)+'"><option value="false"'+(!value?' selected':'')+'>OFF</option><option value="true"'+(value?' selected':'')+'>ON</option></select>'+buttons+'</div>';
+      if(type==='fft')return '<div class="control-row"><label>'+esc(label)+'</label><select data-field="'+esc(key)+'"><option>1024</option><option '+(Number(value)===2048?'selected':'')+'>2048</option><option '+(Number(value)===4096?'selected':'')+'>4096</option></select>'+buttons+'</div>';
+      return '<div class="control-row"><label>'+esc(label)+'</label><input data-field="'+esc(key)+'" type="number" value="'+esc(String(value??''))+'">'+buttons+'</div>';
+    }).join('');
+    const bodyForField=k=>{const el=$('controls').querySelector('[data-field="'+CSS.escape(k)+'"]');let v=el.value;if(v==='true'||v==='false')v=v==='true';else if(el.type==='number'||/^[0-9.+-]+$/.test(v))v=Number(v);return {op:(k.startsWith('fft_')?'settings':'tune'),[k]:v}};
+    $('controls').querySelectorAll('[data-apply]').forEach(btn=>btn.onclick=()=>{const body=bodyForField(btn.dataset.apply);setManual(body);sendControl(body)});
+    $('controls').querySelectorAll('[data-show]').forEach(btn=>btn.onclick=()=>{setManual(bodyForField(btn.dataset.show));document.querySelector('[data-tab="console"]').click()});
+    const st=r.stats||{};$('metrics').innerHTML=[
+      ['IQ/s',Number(st.iq_bytes_per_sec||0).toLocaleString('ru-RU')+' B'],
+      ['Samples/s',Number(st.samples_per_sec||0).toLocaleString('ru-RU')],
+      ['Dropped',String(st.dropped_samples||0)],
+      ['Streaming',r.streaming?'YES':'NO']
+    ].map(x=>'<div class="metric"><span>'+x[0]+'</span><b>'+esc(x[1])+'</b></div>').join('');
+  }
+  async function loadReceivers(){
+    const d=await ACS.api('/api/v1/sdr-lab/receivers');receivers=d.receivers||[];
+    $('receiver').innerHTML=receivers.map(r=>'<option value="'+esc(r.receiver_id)+'">'+esc(r.receiver_name||r.receiver_id)+'</option>').join('');
+    if(current&&receivers.some(r=>r.receiver_id===current.receiver_id))$('receiver').value=current.receiver_id;
+    current=receivers.find(r=>r.receiver_id===$('receiver').value)||receivers[0]||null;
+    if(current)$('receiver').value=current.receiver_id;renderReceiver();await refreshSelected();
+  }
+  async function refreshSelected(){
+    if(!current)return;
+    try{const d=await ACS.api('/api/v1/sdr-lab/'+encodeURIComponent(current.receiver_id)+'/status');current=d.receiver||current;status=d.raw||null;renderReceiver()}catch(e){ACS.toast(ACS.errorText(e),'err')}
+    await Promise.allSettled([refreshDocs(),refreshLog()]);
+  }
+  async function sendControl(body){
+    if(!current)return;const out=await ACS.api('/api/v1/sdr-lab/'+encodeURIComponent(current.receiver_id)+'/control',{method:'POST',body:JSON.stringify(body)});$('manualResult').textContent=JSON.stringify(out,null,2);await refreshSelected();return out
+  }
+  async function spectrumTick(){
+    if(!current)return;
+    try{const d=await ACS.api('/api/v1/sdr-lab/'+encodeURIComponent(current.receiver_id)+'/spectrum',{timeoutMs:4000});drawSpectrum(d)}catch(_){}
+  }
+  function startSpectrum(){loadScale();clearInterval(spectrumTimer);spectrumTick();spectrumTimer=setInterval(spectrumTick,700)}
+  async function refreshDocs(){
+    if(!current)return;try{const d=await ACS.api('/api/v1/sdr-lab/'+encodeURIComponent(current.receiver_id)+'/docs');$('docsRaw').textContent=JSON.stringify(d,null,2);const c=d.capabilities||{};$('docsHuman').innerHTML='<p><b>'+esc(d.receiver?.receiver_name||current.receiver_id)+'</b></p><p>Backend: '+esc(d.receiver?.backend_kind||'—')+'</p><p>Частота: '+esc(JSON.stringify(c.frequency||'—'))+'</p><p>Sample rates: '+esc(JSON.stringify(c.sample_rates||c.sample_rate_ranges||'—'))+'</p><p>Gain: '+esc(JSON.stringify(c.gain_controls||'—'))+'</p><p>Каналы: '+esc(String(c.channels||1))+'</p><p>TX: '+(c.tx?'есть':'нет / RX-only')+'</p>'}catch(e){$('docsRaw').textContent=ACS.errorText(e)}
+  }
+  async function refreshLog(){
+    if(!current)return;try{const d=await ACS.api('/api/v1/sdr-lab/'+encodeURIComponent(current.receiver_id)+'/commands');const rows=(d.commands||[]).slice().reverse();$('commandLog').innerHTML=rows.length?rows.map(x=>'<div class="log-row"><span>'+new Date(x.at_ms).toLocaleTimeString()+'</span><span>'+esc(x.source||'')+'</span><span>'+esc(JSON.stringify(x.request||{}))+'</span><span>'+esc(String(x.status||''))+'</span><span>'+esc(String(x.duration_ms||0))+' ms</span></div>').join(''):'Команд пока нет'}catch(e){$('commandLog').textContent=ACS.errorText(e)}
+  }
+
+  $('receiver').onchange=()=>{current=receivers.find(r=>r.receiver_id===$('receiver').value)||null;renderReceiver();refreshSelected();startSpectrum()};
+  $('refreshBtn').onclick=loadReceivers;
+  $('startBtn').onclick=()=>{setManual({op:'start'});sendControl({op:'start'})};
+  $('stopBtn').onclick=()=>{setManual({op:'stop'});sendControl({op:'stop'})};
+  $('kickBtn').onclick=()=>{setManual({op:'kick'});sendControl({op:'kick'})};
+  $('showCmdBtn').onclick=()=>document.querySelector('[data-tab="console"]').click();
+  $('manualStatus').onclick=()=>{$('manualText').value=JSON.stringify({method:'GET',path:'/status'},null,2)};
+  $('manualSpectrum').onclick=()=>{$('manualText').value=JSON.stringify({method:'GET',path:'/spectrum'},null,2)};
+  $('manualSend').onclick=async()=>{try{const q=JSON.parse($('manualText').value),out=await ACS.api('/api/v1/sdr-lab/'+encodeURIComponent(current.receiver_id)+'/manual',{method:'POST',body:JSON.stringify(q)});$('manualResult').textContent=JSON.stringify(out,null,2);await refreshSelected()}catch(e){$('manualResult').textContent=ACS.errorText(e)}};
+  async function captureIq(){
+    const n=Math.max(64,Math.min(2097152,Number($('captureBytes').value)||4096));
+    const r=await fetch('/api/v1/sdr-lab/'+encodeURIComponent(current.receiver_id)+'/capture?bytes='+n,{credentials:'same-origin',cache:'no-store'});
+    if(!r.ok)throw Error('HTTP '+r.status);
+    return new Uint8Array(await r.arrayBuffer());
+  }
+  $('captureBtn').onclick=async()=>{try{const b=await captureIq();$('captureMeta').textContent=b.length.toLocaleString('ru-RU')+' bytes · CU8 IQ';const show=b.slice(0,4096),lines=[];for(let i=0;i<show.length;i+=16){lines.push(i.toString(16).padStart(8,'0')+'  '+Array.from(show.slice(i,i+16)).map(x=>x.toString(16).padStart(2,'0')).join(' '))}$('hexView').textContent=lines.join('\n')}catch(e){$('hexView').textContent=String(e.message||e)}};
+  $('captureDownload').onclick=async()=>{try{
+    const b=await captureIq(), stamp=new Date().toISOString().replace(/[:.]/g,'-'), base='acs-'+current.receiver_id+'-'+stamp;
+    const meta={schema:'ACS-SDR-LAB-IQ-1',format:'cu8',receiver_id:current.receiver_id,receiver_name:current.receiver_name||current.receiver_id,captured_at:new Date().toISOString(),bytes:b.length,tuning:current.tuning||{},source:'HUB SDR Lab'};
+    for(const [name,blob] of [[base+'.cu8',new Blob([b],{type:'application/octet-stream'})],[base+'.json',new Blob([JSON.stringify(meta,null,2)+'\n'],{type:'application/json'})]]){
+      const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+    }
+    $('captureMeta').textContent=b.length.toLocaleString('ru-RU')+' bytes · CU8 + metadata скачаны';
+  }catch(e){$('hexView').textContent=String(e.message||e)}};
+
+  document.querySelectorAll('.tab').forEach(btn=>btn.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));btn.classList.add('active');$('panel-'+btn.dataset.tab).classList.add('active');if(btn.dataset.tab==='vm')loadVm()});
+
+  function vmEndpoint(vm){const s=vm.ssh||{};return s.endpoint||(s.port?(location.hostname+':'+s.port):null)}
+  async function loadVm(){
+    try{
+      const d=await ACS.api('/api/v1/sdr-lab/vm-nodes');vmNodes=d.nodes||[];
+      $('vmNode').innerHTML=vmNodes.map(n=>'<option value="'+esc(n.id)+'">'+esc(n.name||n.id)+'</option>').join('');
+      if(!vmNodes.length){$('vmRuntime').textContent='Нет доступного HUB';$('vmList').textContent='—';return}
+      await loadVmNode();
+    }catch(e){$('vmRuntime').textContent=ACS.errorText(e)}
+  }
+  async function loadVmNode(){
+    const id=$('vmNode').value||vmNodes[0]?.id;if(!id)return;
+    try{
+      const d=await ACS.api('/api/v1/node-control/nodes/'+encodeURIComponent(id)+'/vms'),rt=d.runtime||{};
+      $('vmRuntime').textContent=(rt.vm_runtime_ready?'KVM/libvirt READY':'VM runtime not ready')+' · '+((rt.vm_capacity?.available?.vcpus??'—'))+' vCPU free · '+((rt.vm_capacity?.available?.memory_mb??'—'))+' MB free';
+      const t=d.templates||rt.vm_templates||[];$('vmTemplate').innerHTML=t.map(x=>'<option value="'+esc(x.name)+'">'+esc(x.name)+'</option>').join('');
+      const vms=d.vms||[];$('vmList').innerHTML=vms.length?vms.map(vm=>'<div class="vm-row"><b>'+esc(vm.name)+'</b> · '+esc(vm.state||'—')+'<div>SSH: <code>'+esc(vmEndpoint(vm)||'порт готовится…')+'</code></div><div>'+esc(String(vm.vcpus||'?'))+' vCPU · '+esc(String(vm.memory_mb||'?'))+' MB · '+esc(String(vm.preset_id||''))+'</div><div class="vm-actions"><button data-vm="'+esc(vm.name)+'" data-action="start">start</button><button data-vm="'+esc(vm.name)+'" data-action="shutdown">shutdown</button><button data-vm="'+esc(vm.name)+'" data-action="reboot">reboot</button><button data-vm="'+esc(vm.name)+'" data-action="stop">stop</button><button data-vm="'+esc(vm.name)+'" data-action="delete">delete</button></div></div>').join(''):'На HUB пока нет ваших VM.';
+      $('vmList').querySelectorAll('[data-action]').forEach(b=>b.onclick=()=>vmAction(id,b.dataset.vm,b.dataset.action));
+    }catch(e){$('vmRuntime').textContent=ACS.errorText(e)}
+  }
+  async function vmAction(node,name,action){try{const body={action};if(action==='delete'){if(!confirm('Удалить VM '+name+'?'))return;body.confirm='delete-vm';body.delete_disk=true}await ACS.api('/api/v1/node-control/nodes/'+encodeURIComponent(node)+'/vms/'+encodeURIComponent(name)+'/action',{method:'POST',body:JSON.stringify(body)});ACS.toast(action+' отправлено');setTimeout(loadVmNode,1500)}catch(e){ACS.toast(ACS.errorText(e),'err')}}
+  $('vmNode').onchange=loadVmNode;$('vmRefresh').onclick=loadVmNode;
+  $('vmCreate').onclick=async()=>{const node=$('vmNode').value;if(!node)return;const body={name:$('vmName').value.trim(),template:$('vmTemplate').value,preset_id:$('vmPreset').value,vcpus:Number($('vmCpu').value),memory_mb:Number($('vmRam').value),disk_gb:Number($('vmDisk').value),data_disk_gb:Number($('vmData').value),ssh_public_key:$('vmKey').value.trim(),autostart:false,justification:'SDR Lab test VM on HUB'};try{const d=await ACS.api('/api/v1/node-control/nodes/'+encodeURIComponent(node)+'/vms',{method:'POST',body:JSON.stringify(body)});$('vmCreateResult').textContent=JSON.stringify(d,null,2);setTimeout(loadVmNode,2500)}catch(e){$('vmCreateResult').textContent=ACS.errorText(e)}};
+
+  await loadReceivers();startSpectrum();
+})().catch(e=>ACS.showPageError('#page',e,{title:'Не удалось открыть SDR Лабораторию',retry:()=>location.reload()}));
+</script>
+</body></html>

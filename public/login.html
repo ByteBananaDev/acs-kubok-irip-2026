@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<title>Вход · ACS</title>
+<link href="/assets/theme.css?v=1.7.12.6-spacevis1-b187" rel="stylesheet"/>
+<link href="/assets/auth19.css?v=1.7.12.6-spacevis1-b187" rel="stylesheet"/>
+</head>
+<body class="auth19 landing-photo login-photo">
+<div class="auth-top"><a class="auth-brand" href="/"><span class="auth-mark"><img alt="" src="/assets/mirea-logo.svg"/></span><span><b>ACS</b><small>GROUND STATION</small></span></a></div>
+<div class="auth-version">ACS · 1.7.12.6 RELEASEFIX1 · B188</div>
+<main class="login-photo-main">
+  <section class="landing-photo-hero login-photo-hero">
+    <div class="landing-photo-kicker">Космоцентр ИРИ · РТУ МИРЭА</div>
+    <h1>Antenna<br/>Control System</h1>
+    <p class="landing-photo-desc">ACS — система управления антенной Космоцентра ИРИ: планирование наблюдений, точное наведение, приём SDR/IQ, хранение данных и вычислительная обработка.</p>
+    <div class="landing-photo-actions login-photo-links">
+      <a class="landing-photo-link" href="/docs">Документация</a>
+      <a class="landing-photo-link" href="/sdk">SDK &amp; API</a>
+    </div>
+  </section>
+  <section class="auth-card login-photo-card">
+    <div class="auth-eyebrow">Космоцентр ИРИ · РТУ МИРЭА</div><h1>Вход в систему</h1>
+    <div class="auth-sub">Авторизуйтесь для доступа к пульту управления ACS.</div>
+    <div class="msg ok" id="registered" style="display:none">Аккаунт создан. Войдите: логин, пароль и код из письма.</div>
+    <div class="msg ok" id="pwdChanged" style="display:none">Пароль изменён. Войдите с новым паролем и кодом из письма.</div>
+    <div class="msg err" id="err" style="display:none"></div>
+    <form id="form">
+      <div class="form-row"><label for="username">Логин</label><input autocomplete="username" autofocus id="username" name="username" required/></div>
+      <div class="form-row"><label for="password">Пароль</label><input autocomplete="current-password" id="password" name="password" required type="password"/></div>
+      <button class="btn" id="submit" type="submit">Войти</button>
+      <div id="registerLink" style="display:none;text-align:center;margin-top:12px;font-size:13px;"><a href="/register">Регистрация</a></div>
+    </form>
+    <form id="form2fa" style="display:none;">
+      <div class="sub" id="twofaHint" style="margin-bottom:14px;">На вашу почту отправлен код. Введите его.</div>
+      <div class="form-row"><label for="code">Код из письма</label><input autocomplete="one-time-code" id="code" inputmode="numeric" maxlength="6" name="code" placeholder="000000" style="letter-spacing:6px;font-size:20px;text-align:center;font-family:ui-monospace,monospace;"/></div>
+      <button class="btn" id="submit2fa" type="submit">Подтвердить</button>
+      <div style="text-align:center;margin-top:10px;"><a href="#" id="backToLogin" style="font-size:12px;color:var(--auth-mute);">← назад</a></div>
+    </form>
+    <div class="auth-foot">radio.rtymirea.ru · v1.7.12.6 RELEASEFIX1 · B188</div>
+  </section>
+</main>
+<script src="/assets/common.js?v=1.7.12.6-spacevis1-b187"></script>
+<script>
+    const form = document.getElementById('form');
+    const errBox = document.getElementById('err');
+    const submit = document.getElementById('submit');
+    function safeNext(){
+      const v = new URLSearchParams(location.search).get('next') || '';
+      if (/^\/camera-sso\/authorize\?state=[A-Za-z0-9_-]{43}$/.test(v)) return v;
+      if (['/studie','/nas','/docs','/docs.html','/sdk','/sdk.html','/api-docs','/api-docs.html','/python-sdk','/python-sdk.html'].includes(v)) return v;
+      if (/^\/wifi-sso\?state=wss-[0-9a-f]{64}$/.test(v)) return v;
+      if (/^\/studie-sso\?req=ssr-[0-9a-f]{64}$/.test(v)) return v;
+      if (/^\/nas-sso\?req=nsr-[0-9a-f]{64}$/.test(v)) return v;
+      // B393: the QR address of an ACS sticker — after sign-in the card of that very thing opens.
+      if (/^\/i\/ACS-[A-Z]{2}-\d{3}$/.test(v)) return v;
+      // URLSearchParams already decoded the outer next once. Accept both
+      // nested decoded and encoded local destinations; normalize back to the
+      // canonical escaped form, never an arbitrary URL.
+      if (v === '/account-setup') return v;
+      if (v.startsWith('/account-setup?')) {
+        try {
+          const nested = new URL(v, location.origin);
+          if (nested.pathname === '/account-setup' &&
+              ['/nas', '/studie'].includes(nested.searchParams.get('next')) &&
+              [...nested.searchParams.keys()].every(k => k === 'next')) {
+            return '/account-setup?next=' + encodeURIComponent(nested.searchParams.get('next'));
+          }
+        } catch (_) {}
+      }
+      return '/dashboard';
+    }
+    // Complete temporary-password setup before accessing NAS and Studie SSO.
+    function destinationAfterLogin(result) {
+      const next = safeNext();
+      if (!result?.user?.mustChangePassword && !result?.user?.isBootstrap) return next;
+      if (next.startsWith('/account-setup')) return next;
+      if (next === '/nas' || next === '/studie') return '/account-setup?next=' + encodeURIComponent(next);
+      return '/account-setup';
+    }
+    function showErr(msg) { errBox.textContent = msg; errBox.style.display = 'block'; }
+    let challengeId = null;
+    const form2fa = document.getElementById('form2fa');
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault(); errBox.style.display = 'none'; submit.disabled = true; submit.textContent = 'Проверка…';
+      try {
+        const body = await ACS.api('/api/login', {method:'POST',body:JSON.stringify({username:document.getElementById('username').value,password:document.getElementById('password').value})});
+        if (body.twofa_required) {
+          challengeId = body.challenge_id; form.style.display = 'none'; form2fa.style.display = 'block';
+          const hint = document.getElementById('twofaHint');
+          if (body.test_mode) hint.textContent = 'Тестовый режим: код показан в логе сервера. Введите его.';
+          else if (body.email_hint) hint.textContent = 'Код отправлен на ' + body.email_hint + '. Введите его.';
+          else hint.textContent = 'Введите код для входа.';
+          document.getElementById('code').focus();
+        } else location.href = destinationAfterLogin(body);
+      } catch (e) {
+        if (e.body && e.body.error === 'invalid_credentials') showErr('Неверный логин или пароль');
+        else if (e.body && e.body.error === 'missing_credentials') showErr('Введите логин и пароль');
+        else if (e.body && e.body.error === 'login_rate_limited') showErr('Слишком много попыток. Повторите позже');
+        else if (e.body && e.body.error === 'twofa_email_not_configured') showErr('Для этой учётной записи не настроен email двухфакторной аутентификации');
+        else if (e.body && e.body.error === 'twofa_mail_delivery_failed') showErr('Не удалось отправить код на почту. Повторите вход через несколько секунд; если ошибка останется — проверьте SMTP в настройках.');
+        else showErr('Ошибка входа. Попробуйте ещё раз');
+      } finally { submit.disabled = false; submit.textContent = 'Войти'; }
+    });
+    form2fa.addEventListener('submit', async (e) => {
+      e.preventDefault(); errBox.style.display = 'none'; const b2 = document.getElementById('submit2fa'); b2.disabled = true; b2.textContent = 'Проверка…';
+      try { const body = await ACS.api('/api/login/verify',{method:'POST',body:JSON.stringify({challenge_id:challengeId,code:document.getElementById('code').value.trim()})}); location.href = destinationAfterLogin(body); }
+      catch (e) { const err=e.body&&e.body.error; if(err==='code_invalid')showErr('Неверный код'+(e.body.attempts_left!=null?' (осталось попыток: '+e.body.attempts_left+')':'')); else if(err==='code_expired')showErr('Код истёк. Войдите заново'); else if(err==='too_many_attempts')showErr('Слишком много попыток. Войдите заново'); else showErr('Ошибка проверки кода'); }
+      finally { b2.disabled=false; b2.textContent='Подтвердить'; }
+    });
+    // STUDIE1 B297: self-registration link (only when it is enabled) and the
+    // "account created" notice with the new login filled in.
+    (function () {
+      const q = new URLSearchParams(location.search);
+      // A registration can outlive an SSO request; resume through /studie,
+      // which starts a fresh SSO flow, rather than retaining its short-lived id.
+      if (q.get('next') === '/studie' || /^\/studie-sso\?req=ssr-[0-9a-f]{64}$/.test(q.get('next') || '')) {
+        document.querySelector('#registerLink a').href = '/register?next=%2Fstudie';
+      }
+      if (q.get('next') === '/nas' || /^\/nas-sso\?req=nsr-[0-9a-f]{64}$/.test(q.get('next') || '')) document.querySelector('#registerLink a').href = '/register?next=%2Fnas';
+      if (q.get('pwd_changed') === '1') document.getElementById('pwdChanged').style.display = 'block';
+      if (q.get('registered') === '1') {
+        document.getElementById('registered').style.display = 'block';
+        const u = q.get('u') || '';
+        if (/^[a-z0-9._-]{3,32}$/.test(u)) { document.getElementById('username').value = u; document.getElementById('password').focus(); }
+      }
+      ACS.api('/api/register/config').then(function () { document.getElementById('registerLink').style.display = 'block'; }).catch(function () {});
+    })();
+    document.getElementById('backToLogin').addEventListener('click',(e)=>{e.preventDefault();form2fa.style.display='none';form.style.display='block';errBox.style.display='none';});
+</script>
+</body>
+</html>
+
+

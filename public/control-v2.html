@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Управление антенной · ACS</title>
+<link rel="stylesheet" href="/assets/theme.css?v=1.8.1.24-lasttest83-otherpages1-b340"><link rel="stylesheet" href="/assets/theme-light.css?v=1.8.1.24-lasttest83-otherpages1-b340"/><script src="/assets/theme-boot.js?v=1.8.1.24-lasttest83-otherpages1-b340"></script><link rel="stylesheet" href="/assets/shell19.css?v=1.8.1.65-lasttest124-plutomgr1-b388"><link rel="stylesheet" href="/assets/control-v2.css?v=1.8.1.65-lasttest124-plutomgr1-b388">
+</head>
+<body class="ux19 cv2-page" data-acs-active="control" data-post-id="post1">
+<header class="top-bar" id="topBar" style="display:none"></header>
+<div class="shell"><aside class="side"><div class="brand-row"><a class="brand" href="/dashboard"><span class="brand-mark"><img alt="" src="/assets/mirea-logo.svg"></span><span><b>ACS</b><small>GROUND STATION</small></span></a></div><nav aria-label="Основная навигация" class="side-nav" id="acsShellNav"></nav><div class="side-foot"><div class="user-card"><span class="user-avatar" id="shellUserAvatar">?</span><span class="user-meta"><span class="user-name" id="shellUserName">—</span><br><span class="user-role" id="shellUserRole">—</span></span></div><div class="side-actions"><button class="side-action" id="shellLogout">Выйти</button></div></div></aside>
+<main class="shell-main cv2" id="main">
+
+<header class="cv2-head">
+  <div class="cv2-title">
+    <div class="cv2-crumb">ОПЕРАТОР / УПРАВЛЕНИЕ <span id="cv2Mode" class="cv2-mode" hidden></span></div>
+    <h1>Управление антенной</h1>
+    <p><a href="/antenna-motion-journal?post=post2" style="color:var(--accent,#79bbff);font-size:13px">Журнал движения и графики AZ/EL</a></p>
+    <div class="cv2-posts" role="tablist" aria-label="Антенный пост">
+      <button type="button" class="cv2-post" role="tab" data-post="post1" aria-selected="true"><b>Антенна 3,5 м</b><small id="post1Sub">РЕМОНТ · недоступна</small></button>
+      <button type="button" class="cv2-post" role="tab" data-post="post2" aria-selected="false"><b>Антенна 2,4 м</b><small id="post2Sub">AZ + УМ</small></button>
+    </div>
+  </div>
+  <div class="cv2-links" aria-label="Связь">
+    <div class="cv2-link" id="linkHub"><i></i><span><b>HUB</b><small>—</small></span></div>
+    <div class="cv2-link" id="linkMover"><i></i><span><b>Mover</b><small>—</small></span></div>
+    <div class="cv2-link" id="linkController"><i></i><span><b>Контроллер</b><small>—</small></span></div>
+  </div>
+  <div class="cv2-stopbox">
+    <button type="button" class="cv2-stop cv2-stop-all" id="stopAll" data-action="stop-all"><b>STOP ВСЕ</b><small id="stopAllSub">вся антенна</small></button>
+  </div>
+</header>
+
+<div id="cv2Banner" class="cv2-banner" role="alert" hidden></div>
+
+<div class="cv2-grid">
+  <div class="cv2-col-main">
+
+    <section class="cv2-card cv2-position" aria-label="Текущее положение">
+      <div class="cv2-card-head"><h2>Текущее положение</h2><span class="cv2-scale" id="scaleLabel">шкала контроллера</span></div>
+      <div class="cv2-axes">
+        <div class="cv2-axis" data-axis="az">
+          <div class="cv2-axis-name">AZ <span>азимут</span></div>
+          <div class="cv2-deg" id="azDeg">—</div>
+          <div class="cv2-dms" id="azDms">—</div>
+          <div class="cv2-limits" id="azLimits" role="status" aria-label="Концевики AZ"><span class="cv2-lim-label">Концевики</span><span class="cv2-lim none">—</span></div>
+          <div class="cv2-axis-meta"><span id="azSpeed">скорость —</span><span id="azTarget"></span></div>
+          <button type="button" class="cv2-stop cv2-stop-axis" data-action="stop-axis" data-axis="az">STOP AZ</button>
+        </div>
+        <div class="cv2-axis" data-axis="el">
+          <div class="cv2-axis-name">УМ <span>угол места</span></div>
+          <div class="cv2-deg" id="elDeg">—</div>
+          <div class="cv2-dms" id="elDms">—</div>
+          <div class="cv2-limits" id="elLimits" role="status" aria-label="Концевики УМ"><span class="cv2-lim-label">Концевики</span><span class="cv2-lim none">—</span></div>
+          <div class="cv2-axis-meta"><span id="elSpeed">скорость —</span><span id="elTarget"></span></div>
+          <div class="cv2-axis-policy" id="elPolicyNote" hidden>УМ · временно отключено политикой поста</div>
+          <button type="button" class="cv2-stop cv2-stop-axis" data-action="stop-axis" data-axis="el">STOP УМ</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="cv2-card cv2-motion" aria-label="Движение">
+      <div class="cv2-card-head">
+        <h2>Движение</h2>
+        <div class="cv2-tabs" role="tablist" aria-label="Режим движения">
+          <button type="button" role="tab" class="cv2-tab" data-tab="target" aria-selected="true">К координатам</button>
+          <button type="button" role="tab" class="cv2-tab" data-tab="manual" aria-selected="false">Ручное</button>
+          <button type="button" role="tab" class="cv2-tab" data-tab="relative" aria-selected="false">На угол</button>
+          <button type="button" role="tab" class="cv2-tab" data-tab="timed" aria-selected="false">По времени</button>
+        </div>
+      </div>
+
+      <div class="cv2-speed">
+        <label for="speedRange">Скорость</label>
+        <input type="range" id="speedRange" min="1" max="100" step="1" value="50">
+        <input type="number" id="speedValue" min="1" max="100" step="1" value="50" aria-label="Скорость, %"><span>%</span>
+        <small class="cv2-hint">Для Антенны 2 запрос 100% означает максимум каждой оси: AZ идёт на полном разрешённом ходе, УМ автоматически ограничивается своим аппаратным потолком.</small>
+      </div>
+
+      <div class="cv2-panel" data-panel="target">
+        <div class="cv2-target-grid">
+          <label class="cv2-field" data-axis="az"><span>AZ, °</span><input type="number" id="targetAz" step="0.001" placeholder="например, 190.000"></label>
+          <label class="cv2-field" data-axis="el"><span>УМ, °</span><input type="number" id="targetEl" step="0.001" placeholder="например, 25.000"></label>
+          <label class="cv2-field"><span>Шкала</span><select id="targetDomain"><option value="controller">контроллера</option><option value="physical">настоящие градусы</option></select></label>
+        </div>
+        <div class="cv2-route" id="azRoute" role="status" aria-live="polite" hidden></div>
+        <div class="cv2-actions">
+          <button type="button" class="cv2-btn primary" id="moveBoth">Навести обе оси</button>
+          <button type="button" class="cv2-btn" id="moveAz">Навести только AZ</button>
+          <button type="button" class="cv2-btn" id="moveEl">Навести только УМ</button>
+        </div>
+      </div>
+
+      <div class="cv2-panel" data-panel="manual" hidden>
+        <div class="cv2-vector-wrap">
+          <div class="cv2-vector-title">2D ручное управление · AZ + УМ одним кадром</div>
+          <div class="cv2-vector-pad" aria-label="Двухосевой ручной пульт">
+            <button type="button" class="cv2-vector" data-az="-1" data-el="1" aria-label="AZ минус, УМ вверх">↖</button>
+            <button type="button" class="cv2-vector" data-az="0" data-el="1" aria-label="УМ вверх">↑</button>
+            <button type="button" class="cv2-vector" data-az="1" data-el="1" aria-label="AZ плюс, УМ вверх">↗</button>
+            <button type="button" class="cv2-vector" data-az="-1" data-el="0" aria-label="AZ минус">←</button>
+            <button type="button" class="cv2-stop cv2-vector-stop" data-action="stop-all" aria-label="STOP">STOP</button>
+            <button type="button" class="cv2-vector" data-az="1" data-el="0" aria-label="AZ плюс">→</button>
+            <button type="button" class="cv2-vector" data-az="-1" data-el="-1" aria-label="AZ минус, УМ вниз">↙</button>
+            <button type="button" class="cv2-vector" data-az="0" data-el="-1" aria-label="УМ вниз">↓</button>
+            <button type="button" class="cv2-vector" data-az="1" data-el="-1" aria-label="AZ плюс, УМ вниз">↘</button>
+          </div>
+        </div>
+
+        <div class="cv2-manual-row" data-axis="az">
+          <span class="cv2-manual-name">AZ</span>
+          <button type="button" class="cv2-hold" data-axis="az" data-dir="-1" aria-label="AZ минус">← AZ</button>
+          <button type="button" class="cv2-stop cv2-stop-axis small" data-action="stop-axis" data-axis="az">STOP AZ</button>
+          <button type="button" class="cv2-hold" data-axis="az" data-dir="1" aria-label="AZ плюс">AZ →</button>
+        </div>
+        <div class="cv2-manual-row" data-axis="el">
+          <span class="cv2-manual-name">УМ</span>
+          <button type="button" class="cv2-hold" data-axis="el" data-dir="-1" aria-label="УМ вниз">↓ УМ</button>
+          <button type="button" class="cv2-stop cv2-stop-axis small" data-action="stop-axis" data-axis="el">STOP УМ</button>
+          <button type="button" class="cv2-hold" data-axis="el" data-dir="1" aria-label="УМ вверх">УМ ↑</button>
+        </div>
+        <p class="cv2-hint">Во время выполняющейся команды элементы управления остаются активными. Новая команда заменяет предыдущую через безопасный STOP. Диагонали 2D-пульта отправляют AZ и УМ одновременно одним vector-кадром.</p>
+      </div>
+
+      <div class="cv2-panel" data-panel="relative" hidden>
+        <div class="cv2-seg" role="radiogroup" aria-label="Ось">
+          <button type="button" class="cv2-segbtn" data-rel-axis="az" aria-pressed="true">AZ</button>
+          <button type="button" class="cv2-segbtn" data-rel-axis="el" aria-pressed="false">УМ</button>
+        </div>
+        <div class="cv2-presets">
+          <button type="button" class="cv2-btn" data-rel="-10">−10°</button><button type="button" class="cv2-btn" data-rel="-5">−5°</button><button type="button" class="cv2-btn" data-rel="-1">−1°</button>
+          <button type="button" class="cv2-btn" data-rel="1">+1°</button><button type="button" class="cv2-btn" data-rel="5">+5°</button><button type="button" class="cv2-btn" data-rel="10">+10°</button>
+        </div>
+        <div class="cv2-actions">
+          <label class="cv2-field inline"><span>Свой угол, °</span><input type="number" id="relCustom" step="0.01" value="2"></label>
+          <button type="button" class="cv2-btn primary" id="relGo">Сдвинуть</button>
+        </div>
+      </div>
+
+      <div class="cv2-panel" data-panel="timed" hidden>
+        <div class="cv2-target-grid">
+          <label class="cv2-field"><span>Ось</span><select id="timedAxis"><option value="az">AZ</option><option value="el">УМ</option></select></label>
+          <label class="cv2-field"><span>Направление</span><select id="timedDir"><option value="1">плюс</option><option value="-1">минус</option></select></label>
+          <label class="cv2-field"><span>Секунды</span><input type="number" id="timedSec" min="0.1" max="180" step="0.1" value="2"></label>
+        </div>
+        <div class="cv2-actions"><button type="button" class="cv2-btn" id="timedGo">Пуск по времени</button></div>
+        <p class="cv2-hint">Диагностический режим: ось идёт заданное время с заданной скоростью.</p>
+      </div>
+
+      <div class="cv2-why" id="motionWhy" aria-live="polite"></div>
+    </section>
+
+    <section class="cv2-card cv2-operation" aria-label="Операция">
+      <div class="cv2-card-head"><h2>Операция</h2><span class="cv2-phase" id="opPhase">НЕТ</span></div>
+      <div class="cv2-op-rows" id="opRows"><p class="cv2-hint">Операций нет.</p></div>
+    </section>
+  </div>
+
+  <aside class="cv2-col-side">
+    <section class="cv2-card cv2-ownership" aria-label="Управление">
+      <div class="cv2-card-head"><h2>Управление</h2><span id="ownerExpires" class="cv2-sub"></span></div>
+      <div class="cv2-owner" id="ownerText">Нет данных</div>
+      <div class="cv2-owner-meta" id="ownerMeta"></div>
+      <div class="cv2-actions">
+        <button type="button" class="cv2-btn primary" id="takeBtn">Взять управление</button>
+        <button type="button" class="cv2-btn warn" id="overrideBtn" hidden>Перехватить управление</button>
+        <button type="button" class="cv2-btn" id="releaseBtn">Освободить управление</button>
+      </div>
+      <p class="cv2-hint">Управление берётся на всю антенну. Если её держит другой оператор, пользователь с правом override увидит кнопку «Перехватить управление». При перехвате сначала отправляется STOP выбранному посту.</p>
+    </section>
+
+    <section class="cv2-card cv2-ready" aria-label="Готовность осей">
+      <div class="cv2-card-head"><h2>Готовность осей</h2></div>
+      <div class="cv2-ready-grid">
+        <div class="cv2-ready-axis" data-axis="az">
+          <h3>AZ</h3><dl id="azReady"></dl>
+          <button type="button" class="cv2-btn warn cv2-fault-reset" data-fault-reset="az" hidden>Сбросить ошибку AZ</button>
+        </div>
+        <div class="cv2-ready-axis" data-axis="el">
+          <h3>УМ</h3><dl id="elReady"></dl>
+          <button type="button" class="cv2-btn warn cv2-fault-reset" data-fault-reset="el" hidden>Сбросить ошибку УМ</button>
+        </div>
+      </div>
+      <div class="cv2-actions">
+        <button type="button" class="cv2-btn warn cv2-fault-reset" data-fault-reset="both" hidden>Сбросить ошибки приводов</button>
+      </div>
+      <p class="cv2-hint">Сброс сначала отправляет STOP, проверяет нулевую скорость, затем посылает штатный CUAC Fault ACK. Safety, концевики и аппаратные блокировки не отключаются.</p>
+    </section>
+
+    <section class="cv2-card cv2-tuning" aria-label="Точная настройка наведения">
+      <div class="cv2-card-head">
+        <h2>Точная настройка</h2>
+        <span class="cv2-sub">closed-loop · инженерная</span>
+      </div>
+      <div class="cv2-seg" role="radiogroup" aria-label="Ось настройки">
+        <button type="button" class="cv2-segbtn" data-tune-axis="az" aria-pressed="true">AZ</button>
+        <button type="button" class="cv2-segbtn" data-tune-axis="el" aria-pressed="false">УМ</button>
+      </div>
+
+      <div class="cv2-tune-grid">
+        <label class="cv2-field"><span>Макс. скорость цели, %</span><input id="tuneMaxSpeed" type="number" min="1" max="100" step="1"></label>
+        <label class="cv2-field"><span>Точная скорость, %</span><input id="tunePrecisionSpeed" type="number" min="1" max="25" step="1"></label>
+        <label class="cv2-field"><span>Разгон, %/с</span><input id="tuneAccel" type="number" min="1" max="500" step="1"></label>
+        <label class="cv2-field"><span>Торможение, %/с</span><input id="tuneDecel" type="number" min="1" max="500" step="1"></label>
+        <label class="cv2-field"><span>Зона точного подхода, °</span><input id="tuneZoneDeg" type="number" min="0" max="10" step="0.1"></label>
+        <label class="cv2-field"><span>Задержка STOP, с</span><input id="tuneStopLatency" type="number" min="0" max="5" step="0.05"></label>
+        <label class="cv2-field"><span>Полное торможение, с</span><input id="tuneRamp" type="number" min="0.1" max="30" step="0.1"></label>
+        <label class="cv2-field"><span>Запас торможения</span><input id="tuneBrakeFactor" type="number" min="1" max="5" step="0.1"></label>
+        <label class="cv2-field"><span>Запас выбега, ″</span><input id="tuneCoast" type="number" min="0" max="3600" step="1"></label>
+        <label class="cv2-field"><span>Допуск цели, ″</span><input id="tuneTolerance" type="number" min="1" max="3600" step="1"></label>
+        <label class="cv2-field"><span>Guard перелёта, °</span><input id="tuneOvershootDeg" type="number" min="0.017" max="5" step="0.05"></label>
+        <label class="cv2-field"><span>Feedback запас, с</span><input id="tuneFeedbackExtra" type="number" min="0.2" max="10" step="0.1"></label>
+        <label class="cv2-field"><span>Settle samples</span><input id="tuneSettle" type="number" min="2" max="20" step="1"></label>
+        <label class="cv2-field"><span>Коррекций</span><input id="tuneCorrections" type="number" min="0" max="8" step="1"></label>
+      </div>
+
+      <details class="cv2-tune-deep">
+        <summary>Глубокая модель оси</summary>
+        <div class="cv2-tune-grid">
+          <label class="cv2-field"><span>arcsec/s на 1%</span><input id="tuneRate" type="number" min="0.1" max="36000" step="0.1"></label>
+          <label class="cv2-field"><span>Шаг энкодера, ″</span><input id="tuneEncoderStep" type="number" min="1" max="3600" step="0.01"></label>
+          <label class="cv2-field"><span>Startup, с</span><input id="tuneStartup" type="number" min="0.1" max="30" step="0.1"></label>
+        </div>
+      </details>
+
+      <div class="cv2-tune-grid">
+        <label class="cv2-field"><span>Жёсткий лимит скорости, °/с</span><input id="tuneMaxDegS" type="number" min="0.05" max="30" step="0.05"></label>
+      </div>
+      <p class="cv2-hint">Это физический программный предел выбранной оси. Для УМ Антенны 2 базовый предел — 3,5°/с. При превышении ACS немедленно отправляет STOP; аппаратный safety-контур остаётся активным.</p>
+
+      <div class="cv2-actions">
+        <button type="button" class="cv2-btn warn" id="tuneSafePreset">Антиперелёт 3°</button>
+        <button type="button" class="cv2-btn primary" id="tuneSave">Сохранить профиль</button>
+      </div>
+      <p class="cv2-hint" id="tuneHint">Изменения применяются только при остановленной антенне и доступны admin/superadmin. Safety/limits не отключаются.</p>
+    </section>
+
+    <section class="cv2-card cv2-travel" aria-label="Ход оси AZ">
+      <div class="cv2-card-head"><h2>Ход оси AZ</h2><span class="cv2-sub" id="travelSource">—</span></div>
+      <div class="cv2-travel-body"><svg id="travelDial" class="cv2-dial" viewBox="-64 -64 128 128" role="img" aria-label="Ход оси AZ: доступные направления и мёртвая зона"></svg><dl id="travelList"></dl></div>
+      <div class="cv2-actions"><button type="button" class="cv2-btn" id="travelReset">Забыть выученные упоры</button></div>
+      <p class="cv2-hint">Упоры запоминаются сами, когда срабатывает концевик. Нижний это край хода или верхний — определяется по направлению движения в момент срабатывания. Маршрут к цели и весь пролёт спутника проверяются по этому ходу с запасом 2° от точки срабатывания.</p>
+    </section>
+
+    <section class="cv2-card cv2-diag" aria-label="Связь">
+      <div class="cv2-card-head"><h2>Связь</h2></div>
+      <dl id="diagList"></dl>
+    </section>
+
+    <section class="cv2-card cv2-log" aria-label="Сообщения">
+      <div class="cv2-card-head"><h2>Сообщения</h2></div>
+      <ol id="logList" class="cv2-loglist"></ol>
+    </section>
+  </aside>
+</div>
+
+<div class="cv2-mobile-stop"><button type="button" class="cv2-stop cv2-stop-all" data-action="stop-all"><b>STOP ВСЕ</b></button></div>
+</main></div>
+<script src="/assets/common.js?v=1.8.1.24-lasttest83-otherpages1-b340"></script><script src="/assets/shell19.js?v=1.8.1.83-lasttest142-fans1-b406"></script><script src="/assets/az-route.js?v=1.8.1.24-lasttest83-otherpages1-b340"></script><script src="/assets/control-v2.js?v=1.8.1.24-lasttest83-otherpages1-b340"></script>
+</body></html>

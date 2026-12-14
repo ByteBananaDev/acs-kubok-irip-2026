@@ -1,0 +1,22 @@
+{
+  "listen_host": "127.0.0.1",
+  "listen_port": 40100,
+  "release_root": "/var/lib/acs-vps/fleet-releases",
+  "state_db": "/var/lib/acs-vps/fleet-update.db",
+  "token_fingerprints": {
+    "example-hub-node": "REPLACE_WITH_SHA256_OF_NODE_TOKEN",
+    "example-worker-node": "REPLACE_WITH_SHA256_OF_NODE_TOKEN",
+    "example-space-compute-node": "REPLACE_WITH_SHA256_OF_SPACE_COMPUTE_TOKEN",
+    "example-space-relay-node": "REPLACE_WITH_SHA256_OF_SPACE_RELAY_TOKEN"
+  },
+  "allowed_components": [
+    "hub",
+    "worker",
+    "mover-fallback",
+    "space-compute",
+    "space-relay"
+  ],
+  "min_free_bytes_for_dataset_sync": 53687091200,
+  "max_load_per_cpu_for_dataset_sync": 0.7,
+  "node_control_root": "/var/lib/acs-vps/node-control"
+}

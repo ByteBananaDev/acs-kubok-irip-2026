@@ -1,0 +1,53 @@
+# ACS Studie - вариант 2: nginx на том же сервере, что и Studie (как в deploy/nginx/acs-vps.conf).
+# Studie слушает только 127.0.0.1:40300. Установить: /etc/nginx/sites-available/acs-studie,
+# зоны - в /etc/nginx/conf.d/00-studie-zones.conf. Домен studie.example.ru заменить на выданный.
+upstream acs_studie_backend { server 127.0.0.1:40300; keepalive 8; }
+
+server {
+  listen 80; listen [::]:80;
+  server_name studie.example.ru;
+  location ^~ /.well-known/acme-challenge/ { root /var/www/letsencrypt; }
+  location / { return 301 https://$host$request_uri; }
+}
+
+server {
+  listen 443 ssl http2; listen [::]:443 ssl http2;
+  server_name studie.example.ru;
+  ssl_certificate /etc/letsencrypt/live/studie.example.ru/fullchain.pem;
+  ssl_certificate_key /etc/letsencrypt/live/studie.example.ru/privkey.pem;
+  ssl_protocols TLSv1.2 TLSv1.3;
+  ssl_session_tickets off;
+  client_max_body_size 1m;
+  # Одновременных запросов с одного адреса (класс за общим NAT университета, HTTP/2:
+  # каждый одновременный запрос - отдельное соединение), docs/LOAD_TEST.md.
+  limit_conn studie_conn 512;
+  add_header Strict-Transport-Security "max-age=31536000" always;
+
+  location = /auth/start {
+    limit_req zone=studie_auth burst=10 nodelay;
+    proxy_pass http://acs_studie_backend;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto https;
+  }
+  # /auth/callback и выход считает Studie (STUDIE_RATE_AUTH_PER_MIN).
+  location /auth/ {
+    proxy_pass http://acs_studie_backend;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto https;
+  }
+  location / {
+    proxy_pass http://acs_studie_backend;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto https;
+    proxy_read_timeout 60s;
+  }
+}

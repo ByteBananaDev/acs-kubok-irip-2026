@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+
+<html lang="ru">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Инвентарь — ACS</title>
+<link href="/assets/theme.css?v=1.8.1.24-lasttest83-otherpages1-b340" rel="stylesheet"/><link rel="stylesheet" href="/assets/theme-light.css?v=1.8.1.24-lasttest83-otherpages1-b340"/><script src="/assets/theme-boot.js?v=1.8.1.24-lasttest83-otherpages1-b340"></script><link href="/assets/shell19.css?v=1.8.1.65-lasttest124-plutomgr1-b388" rel="stylesheet"/>
+<style>
+  .hidden{display:none!important}
+  .inv-tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:14px}
+  .inv-tile{padding:12px 14px;border:1px solid var(--border);border-radius:12px;background:var(--bg-soft);text-align:left;color:var(--text);cursor:pointer;font:inherit}
+  .inv-tile b{display:block;font-size:22px;font-weight:800}
+  .inv-tile span{font-size:12px;color:var(--text-mute)}
+  .inv-tile.active{border-color:#ffd21f;box-shadow:inset 0 0 0 1px #ffd21f}
+  .inv-bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+  .inv-bar input,.inv-bar select{margin:0;min-height:44px}
+  .inv-bar input{flex:1 1 240px}
+  .inv-bar .btn{min-height:44px;display:inline-flex;align-items:center;text-decoration:none}
+  .inv-list{display:flex;flex-direction:column;border:1px solid var(--border);border-radius:12px;overflow:hidden}
+  .inv-row{display:grid;grid-template-columns:132px minmax(0,1fr) auto;gap:12px;align-items:center;padding:11px 14px;border-bottom:1px solid var(--border);color:var(--text);text-decoration:none;min-height:44px}
+  .inv-row:last-child{border-bottom:0}
+  .inv-row:hover{background:var(--bg-soft)}
+  .inv-num{font:800 14px "IBM Plex Mono",ui-monospace,monospace;white-space:nowrap}
+  .inv-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .inv-name small{display:block;color:var(--text-mute);font-size:12px;overflow:hidden;text-overflow:ellipsis}
+  .inv-chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+  .inv-chip{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;border:1px solid var(--border);white-space:nowrap}
+  .inv-chip.ok{border-color:#2f9e5b;color:#2f9e5b}.inv-chip.bad{border-color:#e5484d;color:#e5484d}
+  .inv-chip.warn{border-color:#c98a00;color:#c98a00}.inv-chip.mute{color:var(--text-mute)}
+  .inv-head{display:flex;border-radius:12px;overflow:hidden;margin-bottom:14px;background:#ffd21f;color:#111}
+  .inv-stripe{width:16px;flex:none;background:repeating-linear-gradient(-45deg,#111 0 8px,transparent 8px 16px)}
+  .inv-head-in{padding:16px 18px;display:flex;flex-direction:column;gap:8px;min-width:0}
+  .inv-head .inv-num{font-size:26px}.inv-head h2{margin:0;font-size:19px;color:#111}
+  .inv-head .inv-chip{background:#111;color:#fff;border-color:#111}
+  .inv-head .inv-chip.bad{background:#9b1c1c;border-color:#9b1c1c;color:#fff}.inv-head .inv-chip.ok{background:#14532d;border-color:#14532d;color:#fff}
+  .inv-kv{display:grid;grid-template-columns:150px minmax(0,1fr);gap:8px 14px;font-size:14px}
+  .inv-kv dt{color:var(--text-mute)}.inv-kv dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+  .inv-actions{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+  .inv-actions button{min-height:48px}
+  .inv-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .inv-form label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--text-mute)}
+  .inv-form .wide{grid-column:1/-1}
+  .inv-form input,.inv-form textarea,.inv-form select{margin:0;min-height:44px}
+  .inv-form textarea{min-height:76px;resize:vertical;font:inherit}
+  .inv-form small{font-size:12px}
+  .inv-about{margin:0 0 12px;font-size:15px;line-height:1.5;overflow-wrap:anywhere}
+  .inv-log{display:flex;flex-direction:column}
+  .inv-log div{padding:10px 0;border-top:1px solid var(--border);font-size:14px}
+  .inv-log div:first-child{border-top:0}
+  .inv-log small{display:block;color:var(--text-mute);font-size:12px}
+  .inv-parts{display:flex;gap:6px;flex-wrap:wrap}
+  .inv-delete{margin-top:10px}
+  #deleteHost .btn.inv-danger{border-color:#e5484d!important;color:#ff8a8e!important}
+  #deleteHost .btn.inv-danger-fill{background:#c62f35!important;border-color:#c62f35!important;color:#fff!important}
+  .inv-confirm{border-color:#e5484d}
+  .inv-confirm p{margin:0 0 10px;font-size:14px;line-height:1.5}
+  .inv-back{display:inline-flex;align-items:center;min-height:44px;margin-bottom:6px}
+  @media (max-width:720px){.inv-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.inv-row{grid-template-columns:minmax(0,1fr)}.inv-chips{justify-content:flex-start}.inv-form{grid-template-columns:minmax(0,1fr)}.inv-kv{grid-template-columns:minmax(0,1fr);gap:2px 0}.inv-kv dd{margin-bottom:8px}}
+</style>
+</head>
+<body class="ux19" data-acs-active="inventory">
+<header class="top-bar" id="topBar" style="display:none"></header>
+<div class="shell"><aside class="side"><div class="brand-row"><a class="brand" href="/dashboard"><span class="brand-mark"><img alt="" src="/assets/mirea-logo.svg"/></span><span><b>ACS</b><small>GROUND STATION</small></span></a></div><nav aria-label="Основная навигация" class="side-nav" id="acsShellNav"></nav><div class="side-foot"><div class="user-card"><span class="user-avatar" id="shellUserAvatar">?</span><span class="user-meta"><span class="user-name" id="shellUserName">—</span><br/><span class="user-role" id="shellUserRole">—</span></span></div><div class="side-actions"><button class="side-action" id="shellLogout">Выйти</button></div></div></aside><main class="shell-main"><div class="page-head"><div><div class="crumb">СТАНЦИЯ / ИНВЕНТАРЬ</div><h1>Инвентарь</h1><div class="page-subtitle">Карточки оборудования с наклейками ACS: что это, где стоит, в каком состоянии и что с ним делали.</div></div><div class="head-badges"></div></div><div class="page-content page">
+<div id="msg"></div>
+<section id="listView" class="hidden">
+  <div class="inv-tiles" id="tiles"></div>
+  <div class="inv-bar">
+    <input id="q" type="search" placeholder="Номер, название или серийный номер" aria-label="Поиск по инвентарю" autocomplete="off"/>
+    <select id="cat" aria-label="Категория"></select>
+    <a class="btn hidden" id="addOpen" href="/inventory?add=1">Добавить вещь</a>
+  </div>
+  <div class="inv-list" id="list"></div>
+</section>
+<section id="cardView" class="hidden"></section>
+<section id="addView" class="hidden"></section>
+</div></main></div>
+<script src="/assets/common.js?v=1.8.1.24-lasttest83-otherpages1-b340"></script><script src="/assets/shell19.js?v=1.8.1.83-lasttest142-fans1-b406"></script><script>(function(){let tries=0;function boot(){tries++;if(window.ACS&&window.ACSShell19&&((ACS.getUser&&ACS.getUser())||tries>12)){ACSShell19.render({active:document.body.dataset.acsActive});return;}setTimeout(boot,80)}boot()})();</script>
+<script src="/assets/inventory.js?v=1.8.1.70-lasttest129-inventory3-b393"></script>
+</body>
+</html>

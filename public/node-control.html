@@ -1,0 +1,629 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HUB Control · ACS</title>
+<link rel="stylesheet" href="/assets/theme.css?v=1.8.1.24-lasttest83-otherpages1-b340"><link rel="stylesheet" href="/assets/theme-light.css?v=1.8.1.24-lasttest83-otherpages1-b340"/><script src="/assets/theme-boot.js?v=1.8.1.24-lasttest83-otherpages1-b340"></script>
+<link rel="stylesheet" href="/assets/shell19.css?v=1.8.1.65-lasttest124-plutomgr1-b388">
+<style>
+.nc-grid{display:grid;gap:14px}.nc-card{border:1px solid var(--ux-border);background:var(--ux-panel);border-radius:12px;padding:16px}
+.nc-head{display:flex;justify-content:space-between;gap:12px;align-items:center}.nc-title{font-size:17px;font-weight:800}.muted{color:var(--ux-dim)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}.tab{border:1px solid var(--ux-border);background:var(--ux-panel2);color:var(--ux-text);border-radius:8px;padding:7px 10px;cursor:pointer}.tab.active{outline:2px solid rgba(68,130,210,.35)}
+.pane{display:none}.pane.active{display:block}.svc-grid{display:grid;gap:7px}.svc{display:grid;grid-template-columns:minmax(130px,1fr) 120px auto;gap:8px;align-items:center;border:1px solid var(--ux-border);border-radius:8px;padding:8px}
+.actions{display:flex;gap:6px;flex-wrap:wrap}.btn.small{padding:6px 8px;font-size:11px}.tag{display:inline-block;border:1px solid var(--ux-border);border-radius:999px;padding:3px 7px;font-size:11px}.tag.ok{border-color:#2f8d62}.tag.bad{border-color:#b44}.tag.warn{border-color:#b87a2d}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}.field label{display:block;font-size:10px;text-transform:uppercase;color:var(--ux-dim);margin-bottom:4px}.field input,.field select,.field textarea{width:100%;box-sizing:border-box;background:var(--ux-panel2);border:1px solid var(--ux-border);color:var(--ux-text);border-radius:8px;padding:9px}.field textarea{min-height:76px;resize:vertical}
+.table{width:100%;border-collapse:collapse;font-size:12px}.table th,.table td{text-align:left;border-bottom:1px solid var(--ux-border);padding:7px}.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.note{border-left:3px solid #3977c7;background:rgba(57,119,199,.08);padding:10px 12px;margin:10px 0;font-size:12px}.note.warn{border-left-color:#b87a2d}
+pre.out{white-space:pre-wrap;word-break:break-word;background:var(--ux-panel2);border:1px solid var(--ux-border);border-radius:8px;padding:10px;max-height:340px;overflow:auto}
+.vmreq{border:1px solid var(--ux-border);border-radius:8px;padding:9px;margin:6px 0}.top-actions{display:flex;gap:8px;flex-wrap:wrap}.flow-line{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px;border:1px solid var(--ux-border);border-radius:9px;margin:7px 0}.flow-node{padding:6px 9px;border:1px solid var(--ux-border);border-radius:7px;background:var(--ux-panel2)}.flow-arrow{font-size:18px;color:var(--ux-dim)}
+@media(max-width:800px){.svc{grid-template-columns:1fr}.table{display:block;overflow:auto}}
+</style>
+</head>
+<body class="ux19" data-acs-active="nodecontrol">
+<div class="shell">
+<aside class="side">
+  <div class="brand-row"><a class="brand" href="/dashboard"><span class="brand-mark"><img alt="" src="/assets/mirea-logo.svg"></span><span><b>ACS</b><small>GROUND STATION</small></span></a></div>
+  <nav class="side-nav" id="acsShellNav"></nav>
+  <div class="side-foot"><div class="user-card"><span class="user-avatar" id="shellUserAvatar">?</span><span class="user-meta"><span class="user-name" id="shellUserName">—</span><br><span class="user-role" id="shellUserRole">—</span></span></div><div class="side-actions"><button class="side-action" id="shellLogout">Выйти</button></div></div>
+</aside>
+<main class="shell-main">
+  <div class="page-head">
+    <div><div class="crumb">SYSTEM / HUB CONTROL</div><h1>HUB Control</h1><div class="page-subtitle">Полное управление HUB с VPS: состояние, процессы, маршруты данных, сервисы, диски, файлы, вычисления и VM.</div></div>
+    <div class="head-badges"><span class="status-chip" id="proto">protocol: —</span><span class="status-chip" id="nodesCount">nodes: —</span></div>
+  </div>
+  <div class="page-content">
+    <div class="top-actions"><button class="btn" id="refresh">Обновить</button></div>
+    <div class="note warn">Скрипты запускаются через sandbox Worker. Первая VM в стандартных лимитах создаётся без ручного согласования; дополнительная VM или повышенные CPU/RAM/диски требуют обоснования и решения супер-администратора. Произвольный shell отключён.</div>
+    <section class="nc-card" style="margin-bottom:14px">
+      <div class="nc-head"><div><div class="nc-title">Сервер для VM</div><div class="muted">TARGETSELECT1 · выберите VPS или конкретный HUB</div></div></div>
+      <div class="form-grid" style="margin-top:10px">
+        <div class="field"><label>Target server</label><select id="vmTargetSelect"><option value="">Загрузка узлов…</option></select></div>
+        <div class="field"><label>Состояние</label><div class="flow-node" id="vmTargetState">—</div></div>
+      </div>
+      <div class="actions" style="margin-top:10px"><button class="btn" id="vmTargetOpen">Открыть VM выбранного сервера</button></div>
+    </section>
+    <div id="nodes" class="nc-grid"><div class="nc-card muted">Загрузка…</div></div>
+  </div>
+</main>
+</div>
+<script src="/assets/common.js?v=1.8.1.24-lasttest83-otherpages1-b340"></script>
+<script src="/assets/shell19.js?v=1.8.1.83-lasttest142-fans1-b406"></script>
+<script>
+(async()=>{
+  const me=await ACS.loadCurrentUser(); if(!me)return;
+  ACSShell19.render({active:'nodecontrol'});
+  if(!ACS.hasPermission('hub.view')&&!ACS.atLeast('admin')){ACS.showPageError('#nodes',new Error('Нет права hub.view'),{title:'Нет доступа к HUB Control'});return;}
+  const esc=v=>ACS.escapeHtml(String(v??''));
+  const can=p=>!!ACS.hasPermission?.(p);
+  const isSuperadmin=()=>!!ACS.atLeast?.('superadmin');
+  if(isSuperadmin())document.querySelector('.top-actions').insertAdjacentHTML('beforeend','<a class="btn" href="/security-ai/">Камеры RD450X</a>');
+  const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+  const outByNode=new Map();
+  const activeTabByNode=new Map();
+  const nodeById=new Map();
+
+  function chip(state){
+    const s=String(state||'unknown');
+    return '<span class="tag '+((s==='active'||s==='running'||s==='done')?'ok':(s==='failed'||s==='error')?'bad':'')+'">'+esc(s)+'</span>';
+  }
+  function vmStorageForm(n){
+    const x=n.runtime?.vm_storage||{};
+    const roots=x.roots||{
+      system_root:n.runtime?.vm_root||'/var/lib/acs-hub/vm',
+      data_root:n.runtime?.vm_data_root||'/data/acs-hub/vm-data',
+      workspace_root:n.runtime?.vm_workspace_root||'/data/acs-hub/vm-workspaces',
+    };
+    const mounts=x.mounts||{};
+    const mountText=k=>{
+      const m=mounts[k]||{};
+      return [m.source,m.target,m.fstype].filter(Boolean).join(' · ')||'—';
+    };
+    return '<div class="note" style="margin-top:14px"><b>VM Storage · VMSTORAGE1</b><br>Сейчас можно тестировать на основном диске. Для отдельного M.2 укажите mount point, например <code>/mnt/acs-vm</code>. Миграция разрешена только при остановленных VM; старые каталоги автоматически не удаляются.</div>'+
+      '<div class="form-grid">'+
+      '<div class="field"><label>System root</label><div class="flow-node mono">'+esc(roots.system_root||'—')+'</div><div class="muted">'+esc(mountText('system_root'))+'</div></div>'+
+      '<div class="field"><label>Data root</label><div class="flow-node mono">'+esc(roots.data_root||'—')+'</div><div class="muted">'+esc(mountText('data_root'))+'</div></div>'+
+      '<div class="field"><label>Workspace root</label><div class="flow-node mono">'+esc(roots.workspace_root||'—')+'</div><div class="muted">'+esc(mountText('workspace_root'))+'</div></div>'+
+      '<div class="field"><label>VM running</label><div class="flow-node">'+esc((x.running_domains||[]).join(', ')||'нет')+'</div></div>'+
+      '</div>'+
+      (isSuperadmin()&&can('hub.storage.manage')?
+        '<div class="form-grid" style="margin-top:12px"><div class="field"><label>Новый base root</label><input data-vm-storage-base value="/mnt/acs-vm" placeholder="/mnt/acs-vm"></div><div class="field"><label>Отдельный mount обязателен</label><select data-vm-storage-separate><option value="yes" selected>Да</option><option value="no">Нет (только тест)</option></select></div></div>'+
+        '<div class="actions" style="margin-top:10px"><button class="btn" data-vm-storage-migrate="'+esc(n.id)+'">Проверить, скопировать и переключить VM Storage</button></div><pre class="out" data-vm-storage-out>—</pre>'
+      :'');
+  }
+
+  function storageForm(n){
+    const c=n.storage?.current||{};
+    const d=n.desired?.storage_policy||{};
+    const v=(k,def='')=>d[k]??c[k]??def;
+    return '<div class="form-grid">'+
+      field('hot_root','Hot / запись',v('hot_root'))+
+      field('dataset_root','Datasets',v('dataset_root'))+
+      field('research_result_root','Research results',v('research_result_root'))+
+      '<div class="field"><label>Sync policy</label><select data-st="sync_policy">'+['manual','immediate','daily','weekly'].map(x=>'<option '+(v('sync_policy','daily')===x?'selected':'')+'>'+x+'</option>').join('')+'</select></div>'+
+      field('retention_after_verified_sync_hours','Retention после verified, ч',v('retention_after_verified_sync_hours',48),'number')+
+      field('min_free_gb','Min free, GB',v('min_free_gb',20),'number')+
+      field('sync_pressure_free_gb','Sync pressure, GB',v('sync_pressure_free_gb',40),'number')+
+      '</div><div class="actions" style="margin-top:10px">'+
+      (can('hub.storage.manage')?'<button class="btn" data-storage-save="'+esc(n.id)+'">Сохранить storage policy</button>':'')+
+      (can('hub.sync.manage')?'<button class="btn secondary" data-sync-now="'+esc(n.id)+'">Выгрузить сейчас</button>':'')+
+      '</div>'+mounts(n)+vmStorageForm(n);
+  }
+  function dataFlowPane(n){
+    const r=n.data_flow||{}, d=n.desired?.data_flow_policy||{};
+    const datasetTarget=d.dataset_target??r.dataset_target??'vps';
+    const researchTarget=d.research_target??r.research_target??'vps';
+    const syncPolicy=d.sync_policy??r.sync_policy??n.storage?.current?.sync_policy??'daily';
+    const retention=d.retention_after_verified_sync_hours??r.retention_after_verified_sync_hours??n.storage?.current?.retention_after_verified_sync_hours??48;
+    const datasetStates=Object.entries(r.dataset_states||{}).map(([k,v])=>'<tr><td>'+esc(k)+'</td><td>'+esc(v.count||0)+'</td><td>'+fmtBytes(v.bytes||0)+'</td></tr>').join('');
+    return '<div class="flow-line"><span class="flow-node">RX</span><span class="flow-arrow">→</span><span class="flow-node">'+esc(n.storage?.current?.hot_root||'hot')+'</span><span class="flow-arrow">→ pack →</span><span class="flow-node">'+esc(n.storage?.current?.dataset_root||'datasets')+'</span><span class="flow-arrow">→</span><span class="flow-node">'+esc(datasetTarget==='vps'?'VPS':'LOCAL ONLY')+'</span></div>'+
+      '<div class="flow-line"><span class="flow-node">Research</span><span class="flow-arrow">→</span><span class="flow-node">'+esc(n.storage?.current?.research_result_root||'research results')+'</span><span class="flow-arrow">→</span><span class="flow-node">'+esc(researchTarget==='vps'?'VPS':'LOCAL ONLY')+'</span></div>'+
+      '<div class="form-grid" style="margin-top:12px">'+
+      '<div class="field"><label>Datasets destination</label><select data-flow="dataset_target"><option value="vps" '+(datasetTarget==='vps'?'selected':'')+'>VPS</option><option value="local" '+(datasetTarget==='local'?'selected':'')+'>Local only</option></select></div>'+
+      '<div class="field"><label>Research destination</label><select data-flow="research_target"><option value="vps" '+(researchTarget==='vps'?'selected':'')+'>VPS</option><option value="local" '+(researchTarget==='local'?'selected':'')+'>Local only</option></select></div>'+
+      '<div class="field"><label>Sync policy</label><select data-flow="sync_policy">'+['manual','immediate','daily','weekly'].map(x=>'<option '+(syncPolicy===x?'selected':'')+'>'+x+'</option>').join('')+'</select></div>'+
+      '<div class="field"><label>Retention after VPS verify, h</label><input data-flow="retention_after_verified_sync_hours" type="number" min="0" value="'+esc(retention)+'"></div>'+
+      '</div>'+
+      '<div class="actions" style="margin-top:10px">'+
+      (can('hub.dataflow.manage')?'<button class="btn" data-flow-save="'+esc(n.id)+'">Сохранить маршрут данных</button>':'')+
+      (can('hub.sync.manage')?'<button class="btn secondary" data-sync-now="'+esc(n.id)+'">Выгрузить сейчас</button>':'')+
+      '</div>'+
+      '<h3 style="margin-top:14px">Dataset queue</h3><table class="table"><thead><tr><th>State</th><th>Count</th><th>Bytes</th></tr></thead><tbody>'+datasetStates+'</tbody></table>'+
+      '<div class="muted" style="margin-top:8px">Research pending: '+esc(r.research?.pending_jobs||0)+' · synced: '+esc(r.research?.synced_jobs||0)+' · target VPS: '+esc(r.vps_url||'—')+'</div>';
+  }
+  function processesPane(n){
+    const rows=Object.entries(n.processes||{}).map(([alias,p])=>{
+      const actions=can('hub.control')?'<div class="actions">'+['start','stop','restart'].map(a=>'<button class="btn small secondary" data-svc-node="'+esc(n.id)+'" data-svc="'+esc(alias)+'" data-act="'+a+'">'+a+'</button>').join('')+'</div>':'';
+      return '<tr><td><b>'+esc(alias)+'</b><div class="muted mono">'+esc(p.unit||'')+'</div></td><td>'+chip(p.active_state||'unknown')+'</td><td>'+esc(p.pid||0)+'</td><td>'+fmtBytes(p.memory_bytes||0)+'</td><td>'+esc(((Number(p.cpu_nsec||0))/1e9).toFixed(1))+' s</td><td>'+esc(p.restarts||0)+'</td><td>'+esc(p.exit_status??'—')+'</td><td>'+actions+'</td></tr>';
+    }).join('');
+    const launcher=can('compute.sandbox.run')
+      ? '<h3 style="margin-top:18px">Запустить вычислительный процесс на HUB</h3>'+
+        '<div class="form-grid">'+
+        '<div class="field"><label>Процесс / скрипт</label><select data-process-script><option value="">Загрузка…</option></select></div>'+
+        '<div class="field"><label>CPU cores</label><input data-process-cpu type="number" min="1" value="1"></div>'+
+        '<div class="field"><label>Memory MB</label><input data-process-mem type="number" min="128" value="512"></div>'+
+        '<div class="field"><label>Timeout sec</label><input data-process-timeout type="number" min="1" value="300"></div>'+
+        '</div><div class="actions" style="margin-top:10px"><button class="btn" data-process-run="'+esc(n.id)+'">Запустить процесс</button><button class="btn secondary" data-process-refresh="'+esc(n.id)+'">Обновить jobs</button></div>'
+      : '<div class="note" style="margin-top:14px">Для запуска вычислительных процессов нужно право <code>compute.sandbox.run</code>.</div>';
+    return '<h3>Системные процессы ACS</h3><table class="table"><thead><tr><th>Process</th><th>State</th><th>PID</th><th>Memory</th><th>CPU</th><th>Restarts</th><th>Exit</th><th></th></tr></thead><tbody>'+rows+'</tbody></table>'+
+      launcher+
+      '<h3 style="margin-top:18px">Запуски на HUB Worker</h3><div data-process-jobs class="muted">Загрузка…</div>';
+  }
+
+  function field(key,label,value,type='text'){
+    return '<div class="field"><label>'+esc(label)+'</label><input data-st="'+esc(key)+'" type="'+type+'" value="'+esc(value)+'"></div>';
+  }
+  function mounts(n){
+    const rows=(n.storage?.mounts||[]).map(m=>'<tr><td class="mono">'+esc(m.name||'')+'</td><td>'+esc(m.mountpoint||'')+'</td><td>'+esc(m.fstype||'')+'</td><td>'+fmtBytes(m.free_bytes)+'</td><td>'+esc(m.model||'')+'</td></tr>').join('');
+    return '<h3 style="margin-top:14px">Диски и mount points</h3><table class="table"><thead><tr><th>Device</th><th>Mount</th><th>FS</th><th>Free</th><th>Model</th></tr></thead><tbody>'+rows+'</tbody></table>';
+  }
+  function fmtBytes(x){
+    const n=Number(x); if(!Number.isFinite(n))return '—';
+    const u=['B','KB','MB','GB','TB']; let i=0,v=n; while(v>=1024&&i<u.length-1){v/=1024;i++}
+    return v.toFixed(i<2?0:1)+' '+u[i];
+  }
+  function overviewPane(n){
+    const r=n.resources||{},disk=r.disk||{},flow=n.data_flow||{},ops=n.operation_summary||{},wg=n.network?.wireguard||{};
+    const services=Object.entries(n.services||{});
+    const running=services.filter(([,s])=>['active','running'].includes(String(s?.active_state||''))).length;
+    const failed=services.filter(([,s])=>String(s?.active_state||'')==='failed').length;
+    const df=flow.dataset_states||{};let qCount=0,qBytes=0;
+    Object.values(df).forEach(v=>{qCount+=Number(v?.count||0);qBytes+=Number(v?.bytes||0)});
+    const caps=new Set(Array.isArray(n.capabilities)?n.capabilities:[]);
+    const cards=[
+      ['Node',n.online?'ONLINE':'OFFLINE'],
+      ['HUB transport',n.kind==='hub'?(n.online_sources?.hub_ws?'WS ONLINE':'WS OFFLINE'):'LOCAL'],
+      ['Node Control',n.kind==='hub'?(n.control_online?'REPORT ONLINE':(n.online_sources?.hub_ws?'REPORT STALE':'OFFLINE')):'LOCAL'],
+      ['Worker runtime',caps.has('compute.worker.runtime.v1')?(n.services?.worker?.active_state||'INSTALLED'):'NOT INSTALLED'],
+      ['VM runtime',n.runtime?.vm_runtime_ready?'READY':'NOT INSTALLED'],
+      ['Virtual machines',String((n.vms||[]).length)],
+      ['HUB version',n.components?.hub?.version||'—'],
+      ['Services',running+'/'+services.length+(failed?' · failed '+failed:'')],
+      ['Apply',n.apply_status||'—'],
+      ['CPU',String(r.cpu_logical||'—')+' cores'],
+      ['RAM',r.memory_total_mb?((Number(r.memory_total_mb)/1024).toFixed(1)+' GB'):'—'],
+      ['DATA free',disk.free_bytes!=null?fmtBytes(disk.free_bytes):'—'],
+      ['Dataset queue',qCount+' · '+fmtBytes(qBytes)],
+      ['Datasets route',String(flow.dataset_target||'vps').toUpperCase()],
+      ['Research route',String(flow.research_target||'vps').toUpperCase()],
+      ['WireGuard',wg.configured?(wg.ok?'OK':'FAULT'):'NOT CONFIGURED'],
+      ['WG route',wg.route_device?String(wg.route_device)+' → '+String(wg.vps_host||'VPS'):'—'],
+      ['WG handshake',wg.handshake_age_sec==null?'—':String(wg.handshake_age_sec)+' sec'],
+      ['Operations','queued '+Number(ops.queued||0)+' · failed '+Number(ops.failed||0)],
+      ['Last report',n.report_age_sec==null?'—':String(n.report_age_sec)+' sec ago'],
+    ];
+    const quick=[];
+    if(n.kind==='hub'&&can('hub.control'))quick.push('<button class="btn secondary" data-svc-node="'+esc(n.id)+'" data-svc="hub" data-act="restart">Restart HUB Core</button>');
+    if(n.kind==='hub'&&can('hub.sync.manage'))quick.push('<button class="btn secondary" data-sync-now="'+esc(n.id)+'">Sync now</button>');
+    return '<div class="form-grid">'+cards.map(([k,v])=>'<div class="field"><label>'+esc(k)+'</label><div class="flow-node">'+esc(v)+'</div></div>').join('')+'</div>'+
+      (n.kind==='hub'&&n.online_sources?.hub_ws&&!n.control_online?'<div class="note warn" style="margin-top:12px"><b>HUB подключён по WebSocket.</b> Node Control report отсутствует или устарел; инвентарь и операции могут быть недоступны до восстановления node-agent.</div>':'')+
+      (n.apply_error&&n.apply_error!=='node_control_report_missing'?'<div class="note warn">Apply error: '+esc(n.apply_error)+'</div>':'')+
+      '<div class="actions" style="margin-top:12px">'+quick.join('')+'</div>';
+  }
+
+  function renderNode(n){
+    const vmRows=(n.vms||[]).map(v=>'<tr><td>'+esc(v.name)+'</td><td>'+esc(v.state)+'</td><td class="mono">'+esc(v.metadata?.template||v.template||'')+'</td><td>'+vmButtons(n.id,v.name)+'</td></tr>').join('');
+    if(n.kind==='vps'){
+      return '<section class="nc-card" data-node="'+esc(n.id)+'">'+
+        '<div class="nc-head"><div><div class="nc-title">VPS local</div><div class="muted mono">'+esc(n.id)+' · локальный KVM host</div></div><div>'+chip(n.online?'active':'offline')+'</div></div>'+
+        '<div class="tabs">'+[{id:'overview',label:'Обзор'},{id:'vm',label:'VM'}].map((t,i)=>'<button class="tab '+(i===0?'active':'')+'" data-tab="'+t.id+'">'+t.label+'</button>').join('')+'</div>'+
+        '<div class="pane active" data-pane="overview">'+overviewPane(n)+'</div>'+
+        '<div class="pane" data-pane="vm">'+vmPane(n,vmRows)+'</div>'+
+        '</section>';
+    }
+    const services=Object.entries(n.services||{}).map(([alias,s])=>{
+      const state=s?.active_state||'unknown';
+      const buttons=can('hub.control')?'<div class="actions">'+['start','stop','restart'].map(a=>'<button class="btn small secondary" data-svc-node="'+esc(n.id)+'" data-svc="'+esc(alias)+'" data-act="'+a+'">'+a+'</button>').join('')+'</div>':'';
+      return '<div class="svc"><div><b>'+esc(alias)+'</b><div class="muted mono">'+esc(s?.unit||'')+'</div></div><div>'+chip(state)+'</div>'+buttons+'</div>';
+    }).join('');
+    const profiles=['unmanaged','core','edge-research','worker-test','full-lab'].map(p=>'<option '+((n.desired?.profile||'unmanaged')===p?'selected':'')+'>'+p+'</option>').join('');
+    return '<section class="nc-card" data-node="'+esc(n.id)+'">'+
+      '<div class="nc-head"><div><div class="nc-title">'+esc(n.hostname||n.id)+'</div><div class="muted mono">'+esc(n.id)+' · '+esc(n.components?.hub?.version||'—')+' · '+esc(n.protocol||'—')+'</div></div><div>'+chip(n.online?'active':'offline')+'</div></div>'+
+      '<div class="tabs">'+[{id:'overview',label:'Обзор'},{id:'services',label:'Сервисы'},{id:'processes',label:'Процессы'},{id:'data-flow',label:'Данные'},{id:'network',label:'Сеть/WG'},{id:'storage',label:'Диски'},{id:'files',label:'Файлы'},{id:'scripts',label:'Скрипты'},{id:'vm',label:'VM'},{id:'operations',label:'Операции'}].map((t,i)=>'<button class="tab '+(i===0?'active':'')+'" data-tab="'+t.id+'">'+t.label+'</button>').join('')+'</div>'+
+      '<div class="pane active" data-pane="overview">'+overviewPane(n)+'</div>'+
+      '<div class="pane" data-pane="services"><div class="actions"><select data-profile style="min-width:180px">'+profiles+'</select>'+(can('hub.control')?'<button class="btn" data-profile-apply="'+esc(n.id)+'">Применить профиль</button><button class="btn secondary" data-probe="'+esc(n.id)+'">Probe</button>':'')+'</div><div class="svc-grid" style="margin-top:10px">'+services+'</div></div>'+
+      '<div class="pane" data-pane="processes">'+processesPane(n)+'</div>'+
+      '<div class="pane" data-pane="data-flow">'+dataFlowPane(n)+'</div>'+
+      '<div class="pane" data-pane="network">'+networkPane(n)+'</div>'+
+      '<div class="pane" data-pane="storage">'+storageForm(n)+'</div>'+
+      '<div class="pane" data-pane="files">'+filesPane(n)+'</div>'+
+      '<div class="pane" data-pane="scripts">'+scriptsPane(n)+'</div>'+
+      '<div class="pane" data-pane="vm">'+vmPane(n,vmRows)+'</div>'+
+      '<div class="pane" data-pane="operations">'+operationsPane(n)+'</div>'+
+      '</section>';
+  }
+  function networkPane(n){
+    const wg=n.network?.wireguard||{};
+    const errors=(wg.errors||[]).map(x=>'<li>'+esc(x)+'</li>').join('');
+    const warnings=(wg.warnings||[]).map(x=>'<li>'+esc(x)+'</li>').join('');
+    const rows=[
+      ['Required',wg.required?'YES':'NO'],
+      ['Interface',wg.interface||'—'],
+      ['Interface up',wg.interface_up?'YES':'NO'],
+      ['Route device',wg.route_device||'—'],
+      ['Route via WG',wg.route_via_interface?'YES':'NO'],
+      ['VPS',wg.vps_host?(wg.vps_host+':'+(wg.vps_port||'')):'—'],
+      ['TCP',wg.tcp_ok?'OK':'FAIL'],
+      ['Handshake age',wg.handshake_age_sec==null?'—':wg.handshake_age_sec+' sec'],
+      ['Handshake',wg.handshake_available===false?'OPTIONAL / N/A':(wg.handshake_ok?'OK':'STALE/FAIL')],
+      ['Overall',wg.ok?'OK':'FAIL'],
+    ];
+    return '<div class="form-grid">'+rows.map(([k,v])=>'<div class="field"><label>'+esc(k)+'</label><div class="flow-node">'+esc(v)+'</div></div>').join('')+'</div>'+
+      (errors?'<div class="note warn" style="margin-top:12px"><b>WireGuard errors</b><ul>'+errors+'</ul></div>':'')+
+      (warnings?'<div class="note" style="margin-top:12px"><b>WireGuard diagnostics</b><ul>'+warnings+'</ul></div>':'')+
+      (!errors&&!warnings?'<div class="note" style="margin-top:12px">WG transport healthy.</div>':'');
+  }
+
+  function filesPane(n){
+    return '<div class="form-grid"><div class="field"><label>Path</label><input data-file-path value="'+esc(n.storage?.current?.dataset_root||'/data/acs-hub/datasets')+'"></div><div class="field"><label>Operation</label><select data-file-op><option value="list">list</option><option value="mkdir">mkdir</option><option value="move">move</option><option value="copy">copy</option><option value="delete">delete</option></select></div><div class="field"><label>Destination (move/copy)</label><input data-file-dst></div></div><div class="actions" style="margin-top:10px"><button class="btn" data-file-run="'+esc(n.id)+'">Выполнить</button></div><pre class="out" data-file-out>—</pre>';
+  }
+  function scriptsPane(n){
+    return '<div class="form-grid"><div class="field"><label>Script ID</label><input data-script-id type="number" min="1"></div><div class="field"><label>CPU cores</label><input data-script-cpu type="number" value="1" min="1"></div><div class="field"><label>Memory MB</label><input data-script-mem type="number" value="512" min="128"></div><div class="field"><label>Timeout sec</label><input data-script-timeout type="number" value="300" min="1"></div></div><div class="actions" style="margin-top:10px"><button class="btn" data-script-run="'+esc(n.id)+'">Запустить на HUB Worker</button></div><pre class="out" data-script-out>—</pre>';
+  }
+  function vmPane(n,rows){
+    const runtime=n.runtime||{};
+    const cap=runtime.vm_capacity||{};
+    const host=cap.host||{},reserve=cap.reserved_for_acs||{},limit=cap.vm_limit||{},used=cap.running_allocated||{},avail=cap.available||{};
+    const store=runtime.template_store||{};
+    const media=Array.isArray(runtime.install_media)?runtime.install_media:[];
+    const mediaReady=media.filter(x=>x.available);
+    const capacity='<div class="note" style="margin-bottom:12px"><b>Ресурсы VM · VMFIX1</b><br>'+
+      'Хост: '+esc(host.vcpus??'—')+' vCPU / '+esc(host.memory_mb??'—')+' MB RAM'+
+      (host.memory_available_mb!=null?' (физически доступно '+esc(host.memory_available_mb)+' MB)':'')+' · '+
+      'резерв ACS: '+esc(reserve.vcpus??4)+' vCPU / '+esc(reserve.memory_mb??4096)+' MB · '+
+      'лимит VM: '+esc(limit.vcpus??'—')+' vCPU / '+esc(limit.memory_mb??'—')+' MB · '+
+      'запущено: '+esc(used.vcpus??0)+' vCPU / '+esc(used.memory_mb??0)+' MB · '+
+      '<b>свободно для новых VM: '+esc(avail.vcpus??'—')+' vCPU / '+esc(avail.memory_mb??'—')+' MB</b><br>'+
+      'VM root: <code>'+esc(runtime.vm_root||'—')+'</code><br>'+
+      'образы ОС: <code>'+esc(store.path||runtime.vm_template_root||'—')+'</code> · '+esc(store.canonical?'canonical VPS store':(store.role||'cache'))+
+      ' · pinned: '+esc(Array.isArray(store.pinned)?store.pinned.length:0)+
+      ' · ISO: <code>'+esc(runtime.vm_iso_root||'—')+'</code> · media ready: '+esc(mediaReady.length)+'/'+esc(media.length)+
+      ' · reserve config: ACS_VM_RESERVE_VCPUS / ACS_VM_RESERVE_MEMORY_MB'+
+      (cap.overcommitted?' <span class="tag bad">OVERCOMMITTED</span>':'')+'</div>';
+    const presets=Array.isArray(runtime.presets)?runtime.presets:[];
+    const templates=Array.isArray(runtime.vm_templates)?runtime.vm_templates:[];
+    const preferred=presets.find(x=>x.id==='server')||presets.find(x=>x.id!=='custom')||presets[0]||{id:'server',label:'Сервер',template:'ubuntu-24.04-server',vcpus:2,memory_mb:2048,disk_gb:20,data_disk_gb:40};
+    const presetOptions=presets.map(p=>'<option value="'+esc(p.id)+'" '+(p.id===preferred.id?'selected':'')+'>'+esc(p.label||p.id)+'</option>').join('');
+    const templateOptions=templates.map(t=>'<option value="'+esc(t.name)+'" '+(t.name===preferred.template?'selected':'')+'>'+esc(t.name)+'</option>').join('');
+    const ready=runtime.vm_create_ready===true && templates.length>0;
+    const mediaText=media.map(x=>(x.available?'✓ ':'✗ ')+esc(x.label||x.filename)).join(' · ');
+    const readiness='<div class="note '+(ready?'':'warn')+'"><b>VM Runtime: '+(ready?'READY':'NOT READY')+'</b> · templates: '+templates.length+
+      (ready?' · создание идёт через проверяемый runtime и approval policy.':' · сначала установите VM runtime/template на HUB.')+
+      (media.length?'<br><b>Windows media:</b> '+mediaText:'')+'</div>';
+    const templateActions=(store.role==='cache'&&isSuperadmin()&&can('hub.storage.manage'))?
+      '<div class="actions" style="margin:8px 0 12px"><button class="btn secondary" data-vm-templates-prune="'+esc(n.id)+'">Очистить лишние образы (pinned ОС сохраняются)</button></div>':'';
+    const form='<div class="form-grid">'+
+      '<div class="field"><label>Имя VM</label><input data-vm-name placeholder="test-server"></div>'+
+      '<div class="field"><label>Профиль</label><select data-vm-preset>'+presetOptions+'</select></div>'+
+      '<div class="field"><label>ОС / template</label><select data-vm-template>'+templateOptions+'</select></div>'+
+      '<div class="field"><label>vCPU</label><input data-vm-vcpus type="number" value="'+esc(Math.min(Number(preferred.vcpus??2),Number(avail.vcpus??preferred.vcpus??2)))+'" min="1" max="'+esc(avail.vcpus??64)+'"></div>'+
+      '<div class="field"><label>RAM MB</label><input data-vm-memory type="number" value="'+esc(Math.min(Number(preferred.memory_mb??2048),Number(avail.memory_mb??preferred.memory_mb??2048)))+'" min="512" max="'+esc(avail.memory_mb??262144)+'"></div>'+
+      '<div class="field"><label>SYSTEM disk GB</label><input data-vm-disk type="number" value="'+esc(preferred.disk_gb??20)+'" min="4"></div>'+
+      '<div class="field"><label>DATA disk GB</label><input data-vm-data-disk type="number" value="'+esc(preferred.data_disk_gb??40)+'" min="8"></div>'+
+      '<div class="field"><label>Автозапуск</label><select data-vm-autostart><option value="no" selected>Нет</option><option value="yes">Да</option></select></div>'+
+      '</div>'+
+      '<div data-vm-custom style="display:none;margin-top:10px"><div class="form-grid"><div class="field"><label>Графическая оболочка</label><select data-vm-desktop></select></div></div><div class="field" style="margin-top:8px"><label>Компоненты</label><div class="actions" data-vm-components></div></div></div>'+
+      '<div class="field" style="margin-top:10px"><label>Обоснование (нужно для 2-й VM или повышенных ресурсов)</label><textarea data-vm-justification placeholder="Опишите, зачем нужны дополнительные ресурсы"></textarea></div>';
+    return capacity+readiness+templateActions+form+
+      (can('hub.vm.request')?'<div class="actions" style="margin-top:10px"><button class="btn" data-vm-request="'+esc(n.id)+'" '+(ready?'':'disabled')+'>Создать VM</button></div>':'')+
+      '<table class="table" style="margin-top:12px"><thead><tr><th>VM</th><th>State</th><th>Template</th><th></th></tr></thead><tbody>'+rows+'</tbody></table>'+
+      '<div data-vm-requests style="margin-top:12px"></div>';
+  }
+  function vmButtons(id,name){
+    if(!can('hub.vm.request'))return '';
+    return '<div class="actions">'+['start','shutdown','reboot','stop'].map(a=>'<button class="btn small secondary" data-vm-action="'+esc(id)+'" data-vm-name="'+esc(name)+'" data-act="'+a+'">'+a+'</button>').join('')+'<button class="btn small danger" data-vm-action="'+esc(id)+'" data-vm-name="'+esc(name)+'" data-act="delete">delete</button></div>';
+  }
+  function operationsPane(n){
+    return '<div class="actions"><button class="btn secondary" data-ops-refresh="'+esc(n.id)+'">Обновить операции</button></div><pre class="out" data-ops-out>'+esc(JSON.stringify(n.operation_summary||{},null,2))+'</pre>';
+  }
+
+  async function load(){
+    const root=document.querySelector('#nodes');
+    try{
+      const [nr,vr,local]=await Promise.all([
+        ACS.api('/api/v1/node-control/nodes'),
+        ACS.api('/api/v1/node-control/vm-requests').catch(()=>({requests:[]})),
+        ACS.api('/api/v1/node-control/nodes/vps-local/vms').catch(()=>null),
+      ]);
+      document.querySelector('#proto').textContent='protocol: '+String(nr.protocol||'—');
+      const nodes=(nr.nodes||[]).map(n=>{
+        if(String(n.id)!=='vps-local'||!local)return n;
+        return {...n,online:local.online!==false,runtime:local.runtime||n.runtime||{},vms:local.vms||[],vm_operations:local.operations||[]};
+      });
+      document.querySelector('#nodesCount').textContent='nodes: '+String(nodes.length);
+      nodeById.clear(); nodes.forEach(n=>nodeById.set(String(n.id),n));
+      root.innerHTML=nodes.map(renderNode).join('')||'<div class="nc-card muted">Нет узлов</div>';
+      populateVmTargets(nodes);
+      wire(vr.requests||[]);
+    }catch(e){root.innerHTML='<div class="nc-card">Ошибка: '+esc(ACS.errorText(e))+'</div>'}
+  }
+
+  function nodeCard(el){return el.closest('[data-node]')}
+  function vmTargetLabel(n){
+    const type=n.kind==='hub'?'HUB':'VPS local';
+    const name=n.kind==='hub'?(n.hostname||n.id):'VPS local';
+    const version=n.kind==='hub'?(n.components?.hub?.version||'—'):(n.components?.vps?.version||'—');
+    const state=n.online?'ONLINE':'OFFLINE';
+    const ready=n.runtime?.vm_create_ready?'VM READY':'VM NOT READY';
+    return type+' · '+name+' · '+version+' · '+state+' · '+ready;
+  }
+  function populateVmTargets(nodes){
+    const sel=document.querySelector('#vmTargetSelect');
+    const previous=sel.value||localStorage.getItem('acs.vm.target')||'';
+    const targets=(nodes||[]).filter(n=>n.kind==='vps'||n.kind==='hub');
+    sel.innerHTML=targets.length?targets.map(n=>'<option value="'+esc(n.id)+'">'+esc(vmTargetLabel(n))+'</option>').join(''):'<option value="">Нет VM host</option>';
+    if(previous&&targets.some(n=>String(n.id)===previous))sel.value=previous;
+    else if(targets.some(n=>n.kind==='hub'))sel.value=String(targets.find(n=>n.kind==='hub').id);
+    else if(targets.length)sel.value=String(targets[0].id);
+    updateVmTargetState();
+  }
+  function updateVmTargetState(){
+    const sel=document.querySelector('#vmTargetSelect');
+    const n=nodeById.get(String(sel.value||''));
+    const state=document.querySelector('#vmTargetState');
+    if(!n){state.textContent='Нет выбранного узла';return}
+    const cap=n.runtime?.vm_capacity||{};
+    state.textContent=(n.online?'ONLINE':'OFFLINE')+' · '+(n.runtime?.vm_create_ready?'VM READY':'VM NOT READY')+
+      (cap.available?(' · свободно '+String(cap.available.vcpus??'—')+' vCPU / '+String(cap.available.memory_mb??'—')+' MB'):'');
+    localStorage.setItem('acs.vm.target',String(n.id));
+  }
+  function openVmTarget(){
+    const id=String(document.querySelector('#vmTargetSelect')?.value||'');
+    if(!id){ACS.toast?.('Нет выбранного VM host','err');return}
+    const card=[...document.querySelectorAll('[data-node]')].find(x=>String(x.dataset.node)===id);
+    if(!card){ACS.toast?.('Узел не найден в Node Control','err');return}
+    const tab=card.querySelector('[data-tab="vm"]');
+    if(tab)tab.click();
+    card.scrollIntoView({behavior:'smooth',block:'start'});
+  }
+  document.querySelector('#vmTargetSelect').onchange=updateVmTargetState;
+  document.querySelector('#vmTargetOpen').onclick=openVmTarget;
+
+  function wire(vmRequests){
+    document.querySelectorAll('[data-node]').forEach(card=>{
+      const id=card.dataset.node;
+      const remembered=activeTabByNode.get(id)||'overview';
+      card.querySelectorAll('[data-tab]').forEach(btn=>{
+        const active=btn.dataset.tab===remembered;
+        btn.classList.toggle('active',active);
+        btn.onclick=()=>{
+          activeTabByNode.set(id,btn.dataset.tab);
+          card.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===btn));
+          card.querySelectorAll('[data-pane]').forEach(x=>x.classList.toggle('active',x.dataset.pane===btn.dataset.tab));
+        };
+      });
+      card.querySelectorAll('[data-pane]').forEach(x=>x.classList.toggle('active',x.dataset.pane===remembered));
+      const holder=card.querySelector('[data-vm-requests]');
+      if(holder){
+        holder.innerHTML=vmRequests.filter(x=>x.node_id===id).map(r=>'<div class="vmreq"><b>'+esc(r.request?.name||r.id)+'</b> · '+esc(r.status)+' · '+esc(r.requested_by||'')+(r.status==='pending'&&can('hub.vm.approve')?'<div class="actions" style="margin-top:6px"><button class="btn small" data-approve="'+esc(r.id)+'">approve</button><button class="btn small secondary" data-reject="'+esc(r.id)+'">reject</button></div>':'')+'</div>').join('')||'<div class="muted">Нет VM-запросов.</div>';
+      }
+      loadProcessControl(card,id).catch(()=>{});
+      const preset=card.querySelector('[data-vm-preset]');
+      const template=card.querySelector('[data-vm-template]');
+      if(preset){
+        preset.onchange=()=>vmPresetChanged(card,id);
+        vmPresetChanged(card,id,true);
+      }
+      if(template)template.onchange=()=>vmTemplateChanged(card,id);
+    });
+
+    document.querySelectorAll('[data-profile-apply]').forEach(b=>b.onclick=async()=>{
+      const c=nodeCard(b),profile=c.querySelector('[data-profile]').value;b.disabled=true;
+      try{await ACS.api('/api/v1/node-control/nodes/'+encodeURIComponent(b.dataset.profileApply)+'/profile',{method:'POST',body:JSON.stringify({profile})});ACS.toast?.('Профиль сохранён','ok');await load()}catch(e){ACS.toast?.(ACS.errorText(e),'err')}finally{b.disabled=false}
+    });
+    document.querySelectorAll('[data-probe]').forEach(b=>b.onclick=async()=>{try{await ACS.api('/api/v1/node-control/nodes/'+encodeURIComponent(b.dataset.probe)+'/probe',{method:'POST',body:'{}'});ACS.toast?.('Probe отправлен','ok')}catch(e){ACS.toast?.(ACS.errorText(e),'err')}});
+    document.querySelectorAll('[data-svc-node]').forEach(b=>b.onclick=async()=>{
+      if(!confirm(b.dataset.act+' '+b.dataset.svc+'?'))return;
+      try{const r=await ACS.api('/api/v1/node-control/nodes/'+encodeURIComponent(b.dataset.svcNode)+'/services/'+encodeURIComponent(b.dataset.svc),{method:'POST',body:JSON.stringify({action:b.dataset.act})});ACS.toast?.('Операция '+r.operation?.id+' создана','ok');await pollOp(b.dataset.svcNode,r.operation?.id)}catch(e){ACS.toast?.(ACS.errorText(e),'err')}
+    });
+    document.querySelectorAll('[data-flow-save]').forEach(b=>b.onclick=async()=>{
+      const card=nodeCard(b),body={};
+      card.querySelectorAll('[data-flow]').forEach(x=>{let v=x.value;if(x.type==='number')v=Number(v);body[x.dataset.flow]=v});
+      try{await ACS.api('/api/v1/node-control/nodes/'+encodeURIComponent(b.dataset.flowSave)+'/data-flow',{method:'PUT',body:JSON.stringify(body)});ACS.toast?.('Маршрут данных сохранён','ok');await load()}catch(e){ACS.toast?.(ACS.errorText(e),'err')}
+    });
+    document.querySelectorAll('[data-vm-storage-migrate]').forEach(b=>b.onclick=async()=>{
+      const card=nodeCard(b),id=b.dataset.vmStorageMigrate;
+      const base=card.querySelector('[data-vm-storage-base]')?.value.trim();
+      const requireSeparate=card.querySelector('[data-vm-storage-separate]')?.value!=='no';
+      const out=card.querySelector('[data-vm-storage-out]');
+      if(!base){ACS.toast?.('Укажите base root','err');return}
+      const typed=prompt('Для миграции всех VM storage в '+base+' введите: MIGRATE');
+      if(typed!=='MIGRATE')return;
+      b.disabled=true; if(out)out.textContent='queued…';
+      try{
+        const r=await ACS.api('/api/v1/node-control/nodes/'+encodeURIComponent(id)+'/vm-storage/migrate',{
+          method:'POST',
+          body:JSON.stringify({base_root:base,require_separate_mount:requireSeparate,confirm:'migrate-vm-storage'})
+        });
+        if(out)out.textContent=JSON.stringify(r,null,2);
+        ACS.toast?.('VM Storage migration queued: '+r.operation?.id,'ok');
+        const op=await pollOp(id,r.operation?.id,3600000);
+        if(out)out.textContent=JSON.stringify(op,null,2);
+        if(op?.status==='done')ACS.toast?.('VM Storage переключён. Старые каталоги сохранены.','ok');
+        else if(op)ACS.toast?.('VM Storage: '+op.status,'err');
+        await load();
+      }catch(e){if(out)out.textContent=ACS.errorText(e);ACS.toast?.(ACS.errorText(e),'err')}
+      finally{b.disabled=false}
+    });
+
+    document.querySelectorAll('[data-vm-templates-prune]').forEach(b=>b.onclick=async()=>{
+      const id=b.dataset.vmTemplatesPrune;
+      const typed=prompt('Будут удалены только неиспользуемые QCOW2 из HUB cache. Введите: PRUNE');
+      if(typed!=='PRUNE')return;
+      b.disabled=true;
+      try{
+        const r=await ACS.api('/api/v1/node-control/nodes/'+encodeURIComponent(id)+'/vm-templates/prune',{
+          method:'POST',body:JSON.stringify({confirm:'prune-unreferenced-templates'})
+        });
+        ACS.toast?.('Очистка template cache queued: '+r.operation?.id,'ok');
+        const op=await pollOp(id,r.operation?.id,600000);
+        if(op?.status==='done')ACS.toast?.('Лишние образы HUB удалены','ok');
+        else if(op)ACS.toast?.('Template cleanup: '+op.status,'err');
+        await load();
+      }catch(e){ACS.toast?.(ACS.errorText(e),'err')}
+      finally{b.disabled=false}
+    });
+
+    document.querySelectorAll('[data-storage-save]').forEach(b=>b.onclick=async()=>{
+      const c=nodeCard(b),body={}; c.querySelectorAll('[data-st]').forEach(x=>{let v=x.value;if(x.type==='number')v=Number(v);body[x.dataset.st]=v});
+      try{await ACS.api('/api/v1/node-control/nodes/'+encodeURIComponent(b.dataset.storageSave)+'/storage',{method:'PUT',body:JSON.stringify(body)});ACS.toast?.('Storage policy сохранён','ok');await load()}catch(e){ACS.toast?.(ACS.errorText(e),'err')}
+    });
+    document.querySelectorAll('[data-sync-now]').forEach(b=>b.onclick=async()=>{try{const r=await ACS.api('/api/v1/node-control/nodes/'+encodeURIComponent(b.dataset.syncNow)+'/sync-now',{method:'POST',body:'{}'});ACS.toast?.('Sync queued: '+r.operation?.id,'ok')}catch(e){ACS.toast?.(ACS.errorText(e),'err')}});
+    document.querySelectorAll('[data-file-run]').forEach(b=>b.onclick=()=>fileRun(b));
+    document.querySelectorAll('[data-script-run]').forEach(b=>b.onclick=()=>scriptRun(b));
+    document.querySelectorAll('[data-vm-request]').forEach(b=>b.onclick=()=>vmRequest(b));
+    document.querySelectorAll('[data-vm-action]').forEach(b=>b.onclick=()=>vmAction(b));
+    document.querySelectorAll('[data-approve]').forEach(b=>b.onclick=()=>vmDecision(b,true));
+    document.querySelectorAll('[data-reject]').forEach(b=>b.onclick=()=>vmDecision(b,false));
+    document.querySelectorAll('[data-ops-refresh]').forEach(b=>b.onclick=()=>opsRefresh(b));
+    document.querySelectorAll('[data-process-run]').forEach(b=>b.onclick=()=>processRun(b));
+    document.querySelectorAll('[data-process-refresh]').forEach(b=>b.onclick=()=>loadProcessControl(nodeCard(b),b.dataset.processRefresh));
+  }
+
+  async function loadProcessControl(card,id){
+    if(!card)return;
+    const holder=card.querySelector('[data-process-jobs]');
+    try{
+      const r=await ACS.api('/api/v1/node-control/nodes/'+encodeURIComponent(id)+'/processes?limit=40');
+      const sel=card.querySelector('[data-process-script]');
+      if(sel){
+        const current=sel.value;
+        sel.innerHTML=(r.catalog||[]).map(s=>'<option value="'+esc(s.id)+'">'+esc('#'+s.id+' · '+s.name+' · '+s.language)+'</option>').join('')||'<option value="">Нет доступных процессов</option>';
+        if(current&&[...sel.options].some(o=>o.value===current))sel.value=current;
+      }
+      if(holder){
+        const jobs=r.jobs||[];
+        holder.innerHTML=jobs.length?'<table class="table"><thead><tr><th>Run</th><th>Process</th><th>Status</th><th>CPU</th><th>RAM</th><th>Started</th><th>Exit</th></tr></thead><tbody>'+jobs.map(j=>'<tr><td class="mono">#'+esc(j.id)+'</td><td>'+esc(j.script_name||('script '+j.script_id))+'</td><td>'+chip(j.status)+'</td><td>'+esc(j.cpu_cores||0)+'</td><td>'+esc(j.memory_mb||0)+' MB</td><td>'+esc(j.started_at?new Date(Number(j.started_at)*1000).toLocaleString('ru-RU'):'—')+'</td><td>'+esc(j.exit_code??'—')+'</td></tr>').join('')+'</tbody></table>':'<div class="muted">Запусков на этом HUB пока нет.</div>';
+      }
+    }catch(e){if(holder)holder.textContent='Ошибка: '+ACS.errorText(e)}
+  }
+  async function processRun(b){
+    const card=nodeCard(b),id=b.dataset.processRun,scriptId=Number(card.querySelector('[data-process-script]')?.value||0);
+    if(!scriptId){ACS.toast?.('Выберите процесс','err');return}
+    const resources={
+      cpu_cores:Number(card.querySelector('[data-process-cpu]').value),
+      memory_mb:Number(card.querySelector('[data-process-mem]').value),
+      timeout_sec:Number(card.querySelector('[data-process-timeout]').value),
+      gpu_count:0,
+    };
+    b.disabled=true;
+    try{
+      const r=await ACS.api('/api/v1/node-control/nodes/'+encodeURIComponent(id)+'/processes/run',{method:'POST',body:JSON.stringify({script_id:scriptId,resources})});
+      ACS.toast?.('Процесс запущен: run #'+r.run_id,'ok');
+      await loadProcessControl(card,id);
+    }catch(e){ACS.toast?.(ACS.errorText(e),'err')}finally{b.disabled=false}
+  }
+
+  async function pollOp(node,id,timeout=120000){
+    if(!id)return null; const end=Date.now()+timeout;
+    while(Date.now()<end){
+      const r=await ACS.api('/api/v1/node-control/nodes/'+encodeURIComponent(node)+'/operations/'+encodeURIComponent(id));
+      if(['done','failed','rejected','cancelled'].includes(r.operation?.status))return r.operation;
+      await sleep(1000);
+    }
+    return null;
+  }
+  async function fileRun(b){
+    const c=nodeCard(b),id=b.dataset.fileRun,op=c.querySelector('[data-file-op]').value,path=c.querySelector('[data-file-path]').value,dst=c.querySelector('[data-file-dst]').value;
+    const body=op==='move'||op==='copy'?{src:path,dst}:op==='delete'?{path,recursive:true,confirm:'delete'}:{path};
+    const out=c.querySelector('[data-file-out]');out.textContent='queued…';
+    try{const r=await ACS.api('/api/v1/node-control/nodes/'+encodeURIComponent(id)+'/files/'+op,{method:'POST',body:JSON.stringify(body)});const x=await pollOp(id,r.operation.id);out.textContent=JSON.stringify(x,null,2)}catch(e){out.textContent=ACS.errorText(e)}
+  }
+  async function scriptRun(b){
+    const c=nodeCard(b),id=b.dataset.scriptRun,script=Number(c.querySelector('[data-script-id]').value),out=c.querySelector('[data-script-out]');
+    const resources={cpu_cores:Number(c.querySelector('[data-script-cpu]').value),memory_mb:Number(c.querySelector('[data-script-mem]').value),timeout_sec:Number(c.querySelector('[data-script-timeout]').value),gpu_count:0};
+    try{const r=await ACS.api('/api/v1/node-control/nodes/'+encodeURIComponent(id)+'/scripts/'+script+'/run',{method:'POST',body:JSON.stringify({resources})});out.textContent=JSON.stringify(r,null,2)}catch(e){out.textContent=ACS.errorText(e)}
+  }
+  function vmTemplateChanged(card,id){
+    const preset=card.querySelector('[data-vm-preset]')?.value||'server';
+    if(preset==='custom')renderVmCustom(card,nodeById.get(String(id)));
+  }
+  function renderVmCustom(card,n){
+    const custom=card.querySelector('[data-vm-custom]');
+    if(!custom)return;
+    const template=card.querySelector('[data-vm-template]')?.value||'';
+    const spec=n?.runtime?.customization?.[template];
+    const desktop=card.querySelector('[data-vm-desktop]');
+    const components=card.querySelector('[data-vm-components]');
+    if(!spec){
+      desktop.innerHTML='<option value="none">Без графики</option>';
+      components.innerHTML='<span class="muted">Для этого template нет custom-профиля.</span>';
+      return;
+    }
+    desktop.innerHTML=(spec.desktops||[]).map(x=>'<option value="'+esc(x.id)+'">'+esc(x.label||x.id)+'</option>').join('');
+    components.innerHTML=(spec.components||[]).map(x=>'<label class="tag"><input type="checkbox" data-vm-component value="'+esc(x.id)+'"> '+esc(x.label||x.id)+'</label>').join('');
+  }
+  function vmPresetChanged(card,id,initial=false){
+    const n=nodeById.get(String(id));
+    const presetId=card.querySelector('[data-vm-preset]')?.value||'server';
+    const presets=Array.isArray(n?.runtime?.presets)?n.runtime.presets:[];
+    const preset=presets.find(x=>x.id===presetId);
+    const custom=card.querySelector('[data-vm-custom]');
+    if(custom)custom.style.display=presetId==='custom'?'block':'none';
+    if(preset && presetId!=='custom'){
+      const template=card.querySelector('[data-vm-template]');
+      if(template && preset.template && [...template.options].some(o=>o.value===preset.template))template.value=preset.template;
+      const set=(sel,val)=>{const x=card.querySelector(sel);if(x&&val!=null)x.value=String(val)};
+      set('[data-vm-vcpus]',preset.vcpus);
+      set('[data-vm-memory]',preset.memory_mb);
+      set('[data-vm-disk]',preset.disk_gb);
+      set('[data-vm-data-disk]',preset.data_disk_gb);
+    }
+    if(presetId==='custom')renderVmCustom(card,n);
+  }
+  async function vmRequest(b){
+    const c=nodeCard(b),id=b.dataset.vmRequest;
+    const presetId=c.querySelector('[data-vm-preset]')?.value||'server';
+    const body={
+      name:c.querySelector('[data-vm-name]')?.value.trim(),
+      mode:presetId==='custom'?'custom':'preset',
+      preset_id:presetId,
+      template:c.querySelector('[data-vm-template]')?.value||'',
+      vcpus:Number(c.querySelector('[data-vm-vcpus]')?.value||0),
+      memory_mb:Number(c.querySelector('[data-vm-memory]')?.value||0),
+      disk_gb:Number(c.querySelector('[data-vm-disk]')?.value||0),
+      data_disk_gb:Number(c.querySelector('[data-vm-data-disk]')?.value||0),
+      autostart:c.querySelector('[data-vm-autostart]')?.value==='yes',
+      justification:c.querySelector('[data-vm-justification]')?.value.trim()||'',
+    };
+    if(presetId==='custom'){
+      body.desktop=c.querySelector('[data-vm-desktop]')?.value||'none';
+      body.components=[...c.querySelectorAll('[data-vm-component]:checked')].map(x=>x.value);
+    }
+    if(!body.name){ACS.toast?.('Укажите имя VM','err');return}
+    if(!body.template){ACS.toast?.('На HUB нет доступного VM template','err');return}
+    b.disabled=true;
+    try{
+      const r=await ACS.api('/api/v1/node-control/nodes/'+encodeURIComponent(id)+'/vms',{method:'POST',body:JSON.stringify(body)});
+      if(r.approval_required){
+        ACS.toast?.('Заявка создана и отправлена супер-администратору','ok');
+      }else{
+        ACS.toast?.('VM creation queued: '+String(r.operation?.id||r.request?.operation_id||'ok'),'ok');
+      }
+      await load();
+    }catch(e){ACS.toast?.(ACS.errorText(e),'err')}finally{b.disabled=false}
+  }
+  async function vmDecision(b,approve){
+    try{await ACS.api('/api/v1/node-control/vm-requests/'+encodeURIComponent(b.dataset[approve?'approve':'reject'])+'/'+(approve?'approve':'reject'),{method:'POST',body:approve?'{}':JSON.stringify({reason:'rejected from web'})});await load()}catch(e){ACS.toast?.(ACS.errorText(e),'err')}
+  }
+  async function vmAction(b){
+    const id=b.dataset.vmAction,name=b.dataset.vmName,action=b.dataset.act;if(!confirm(action+' VM '+name+'?'))return;
+    const body={action};if(action==='delete'){body.confirm='delete-vm';body.delete_disk=true}
+    try{const r=await ACS.api('/api/v1/node-control/nodes/'+encodeURIComponent(id)+'/vms/'+encodeURIComponent(name)+'/action',{method:'POST',body:JSON.stringify(body)});ACS.toast?.('VM operation '+r.operation?.id,'ok')}catch(e){ACS.toast?.(ACS.errorText(e),'err')}
+  }
+  async function opsRefresh(b){
+    const c=nodeCard(b),out=c.querySelector('[data-ops-out]');
+    try{const r=await ACS.api('/api/v1/node-control/nodes/'+encodeURIComponent(b.dataset.opsRefresh)+'/operations?limit=50');out.textContent=JSON.stringify(r.operations,null,2)}catch(e){out.textContent=ACS.errorText(e)}
+  }
+
+  document.querySelector('#refresh').onclick=load;
+  await load();
+  setInterval(()=>{
+    const a=document.activeElement;
+    const editing=!!(a&&a.closest&&a.closest('#nodes')&&['INPUT','SELECT','TEXTAREA'].includes(a.tagName));
+    if(!editing && document.visibilityState!=='hidden') load();
+  },10000);
+})().catch(e=>ACS.showPageError('#nodes',e,{title:'HUB Control'}));
+</script>
+</body>
+</html>

@@ -1,0 +1,47 @@
+{
+  "generated_by": "tools/sync_acs_styles.js",
+  "acs": {
+    "acs/theme.css": {
+      "source": "public/assets/theme.css",
+      "sha256": "5af59baf3ec6ac8cf99b22247d091f819ae4fe95f8cdb0ebdb0da3b686fa5f25"
+    },
+    "acs/theme-light.css": {
+      "source": "public/assets/theme-light.css",
+      "sha256": "703cd3d6098180d4e0a6ebf5b9f0ef63d1c73b0663a6105d53150bb9cd795214"
+    },
+    "acs/shell19.css": {
+      "source": "public/assets/shell19.css",
+      "sha256": "c41331231aec83f3e9ae838ec614609837741070c0384a2d0e1e09c04bf79f7b"
+    },
+    "acs/auth19.css": {
+      "source": "public/assets/auth19.css",
+      "sha256": "dc0108a67d9d14e5efbd75ec6801cfdf4166fba1ee087a83f5c6a47ea6dcda6b"
+    },
+    "acs/theme-boot.js": {
+      "source": "public/assets/theme-boot.js",
+      "sha256": "a240ebe8b9535f794c500d567a9b96afcd260b83fa17537427aa1837a1aeba57"
+    },
+    "acs/branding/mirea-campus.jpg": {
+      "source": "branding-default/mirea-campus.jpg",
+      "sha256": "8bcb132f916c1da84d017400df1e9bd25c0587f692aedc36040c4c850a9970ce"
+    },
+    "mirea-logo.svg": {
+      "source": "public/assets/mirea-logo.svg",
+      "sha256": "93670154656c0dbdbc7464dfa96c870e65b221bed6a5ace909025a19b3316aec"
+    }
+  },
+  "vendor": {
+    "vendor/temml/temml.css": {
+      "source": "node_modules/temml/dist/Temml-Local.css",
+      "sha256": "544f4e3fee4c36f4568e4f145fa626dc9573c5f4c96c523aadcc433c3989a239"
+    },
+    "vendor/temml/Temml.woff2": {
+      "source": "node_modules/temml/dist/Temml.woff2",
+      "sha256": "fc70501355ae6d38ff0b80f825af153557d5f2f474198d6b9b7dd2d3a291a0cc"
+    },
+    "vendor/temml/LICENSE": {
+      "source": "node_modules/temml/LICENSE",
+      "sha256": "12b4e5592a12baaf50637881f2cb9d66667b26b8d51a73cd8f0d6bcefe176ab6"
+    }
+  }
+}

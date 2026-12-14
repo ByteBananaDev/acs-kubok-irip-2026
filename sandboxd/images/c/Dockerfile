@@ -1,0 +1,3 @@
+FROM gcc:14
+WORKDIR /workspace
+USER 65534:65534

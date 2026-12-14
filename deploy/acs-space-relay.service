@@ -1,0 +1,24 @@
+[Unit]
+Description=ACS Space relay
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=acs-space
+Group=acs-space
+EnvironmentFile=/etc/acs-space/relay.env
+WorkingDirectory=/opt/acs-space-relay/current
+ExecStart=/opt/acs-space-node24/bin/node start.js
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=20
+KillSignal=SIGTERM
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/acs-space-relay
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,19 @@
+[Unit]
+Description=ACS VPS Fleet Update Service
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=acs-vps
+Group=acs-vps
+ExecStart=/usr/bin/python3 /opt/acs-vps/fleet-update/fleet_service.py --config /etc/acs-vps/fleet.json
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/acs-vps
+
+[Install]
+WantedBy=multi-user.target

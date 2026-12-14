@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<title>Compute workers · ACS</title>
+<link href="/assets/theme.css?v=1.8.1.24-lasttest83-otherpages1-b340" rel="stylesheet"/><link rel="stylesheet" href="/assets/theme-light.css?v=1.8.1.24-lasttest83-otherpages1-b340"/><script src="/assets/theme-boot.js?v=1.8.1.24-lasttest83-otherpages1-b340"></script>
+<link href="/assets/shell19.css?v=1.8.1.65-lasttest124-plutomgr1-b388" rel="stylesheet"/>
+<style>
+  .worker-toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+  .worker-toolbar .spacer{flex:1}
+  .worker-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px}
+  .worker-card{background:var(--ux-panel);border:1px solid var(--ux-border);border-radius:14px;padding:16px;box-shadow:var(--ux-shadow)}
+  .worker-head{display:flex;gap:10px;align-items:flex-start}.worker-title{min-width:0;flex:1}.worker-title b{display:block;font-size:15px;color:var(--ux-text)}
+  .worker-id{margin-top:3px;font:11px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ux-dim);overflow-wrap:anywhere}
+  .worker-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+  .worker-meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
+  .worker-metric{background:var(--ux-panel2);border:1px solid var(--ux-border);border-radius:9px;padding:9px 10px}.worker-metric span{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--ux-dim)}.worker-metric b{display:block;margin-top:3px;font-size:13px;color:var(--ux-text)}
+  .worker-token{margin-top:14px}.token-box{white-space:pre-wrap;word-break:break-all;padding:12px;border:1px solid var(--ux-border);border-radius:9px;background:#07111f;color:#cfe4ff;font:12px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace}
+  .empty-state{padding:28px;border:1px dashed var(--ux-border);border-radius:14px;text-align:center;color:var(--ux-soft);background:var(--ux-panel)}
+  @media(max-width:700px){.worker-grid{grid-template-columns:1fr}.worker-meta{grid-template-columns:1fr}.worker-head{display:block}.worker-actions{justify-content:flex-start;margin-top:10px}}
+</style>
+</head>
+<body class="ux19" data-acs-active="workers">
+<div class="shell">
+<aside class="side"><div class="brand-row"><a class="brand" href="/dashboard"><span class="brand-mark"><img alt="" src="/assets/mirea-logo.svg"/></span><span><b>ACS</b><small>GROUND STATION</small></span></a></div><nav aria-label="Основная навигация" class="side-nav" id="acsShellNav"></nav><div class="side-foot"><div class="user-card"><span class="user-avatar" id="shellUserAvatar">?</span><span class="user-meta"><span class="user-name" id="shellUserName">—</span><br/><span class="user-role" id="shellUserRole">—</span></span></div><div class="side-actions"><button class="side-action" id="shellLogout">Выйти</button></div></div></aside>
+<main class="shell-main">
+<div class="page-head"><div><div class="crumb">ВЫЧИСЛЕНИЯ / WORKERS</div><h1>Compute workers</h1><div class="page-subtitle">Удалённые CPU/GPU узлы. Worker сам подключается к VPS исходящим HTTPS-соединением.</div></div><div class="head-badges"></div></div>
+<div class="page-content page">
+  <div class="worker-toolbar"><div><span class="status-chip" id="workersSummary">workers: —</span></div><div class="spacer"></div><button class="btn" id="add">+ Добавить worker</button></div>
+  <div id="msg"></div><div class="worker-grid" id="list"></div>
+  <section class="card worker-token" id="tokenCard" style="display:none"><h2>Одноразовый токен</h2><p class="page-subtitle">Скопируйте его сейчас. VPS хранит только хэш токена; повторно посмотреть исходное значение нельзя.</p><div class="token-box" id="token"></div><div style="margin-top:10px"><button class="btn secondary" id="copy">Копировать</button></div></section>
+</div>
+</main></div>
+<script src="/assets/common.js?v=1.8.1.24-lasttest83-otherpages1-b340"></script>
+<script src="/assets/shell19.js?v=1.8.1.83-lasttest142-fans1-b406"></script>
+<script>
+(async()=>{
+  const $=s=>document.querySelector(s), esc=s=>ACS.escapeHtml(String(s??''));
+  const me=await ACS.loadCurrentUser(); if(!me)return; ACSShell19.render({active:'workers'});
+  if(!ACS.hasPermission('compute.workers.manage')){document.querySelector('.page-content').innerHTML='<div class="msg err">Нет права <code>compute.workers.manage</code>.</div>';return;}
+  function status(v){return `<span class="status-chip ${v?'ok':'muted'}">${v?'ONLINE':'OFFLINE'}</span>`}
+  async function load(){
+    try{
+      const r=await ACS.api('/api/v1/compute-workers'); const rows=r.workers||[]; const online=rows.filter(w=>w.online).length;
+      $('#workersSummary').textContent=`workers: ${online}/${rows.length} online`;
+      $('#list').innerHTML=rows.length?rows.map(w=>{const res=w.state?.resources||{},g=res.gpu||{},cache=w.state?.cache||{};return `<article class="worker-card"><div class="worker-head"><div class="worker-title"><b>${esc(w.name)}</b><div class="worker-id">${esc(w.id)}</div></div><div>${status(w.online)}</div><div class="worker-actions"><button class="btn secondary" data-toggle="${esc(w.id)}" data-enabled="${!!w.enabled}">${w.enabled?'Отключить':'Включить'}</button><button class="btn secondary" data-rot="${esc(w.id)}">Новый токен</button></div></div><div class="worker-meta"><div class="worker-metric"><span>Хост</span><b>${esc(w.state?.hostname||'—')}</b></div><div class="worker-metric"><span>Версия</span><b>${esc(w.state?.version||'—')}</b></div><div class="worker-metric"><span>GPU</span><b>${Number(g.count||0)} · ${esc(g.name||'—')}</b></div><div class="worker-metric"><span>Cache</span><b>${Math.round((cache.used_bytes||0)/1073741824*10)/10} / ${Math.round((cache.max_bytes||0)/1073741824*10)/10} GB</b></div><div class="worker-metric"><span>Последний heartbeat</span><b>${w.last_seen_at?new Date(w.last_seen_at*1000).toLocaleString('ru-RU'):'никогда'}</b></div><div class="worker-metric"><span>Состояние</span><b>${w.enabled?'разрешён':'отключён'}</b></div></div></article>`}).join(''):'<div class="empty-state">Workers ещё не зарегистрированы.</div>';
+      document.querySelectorAll('[data-toggle]').forEach(b=>b.onclick=async()=>{await ACS.api('/api/v1/compute-workers/'+encodeURIComponent(b.dataset.toggle),{method:'PATCH',body:JSON.stringify({enabled:b.dataset.enabled!=='true'})});load()});
+      document.querySelectorAll('[data-rot]').forEach(b=>b.onclick=async()=>showToken(await ACS.api('/api/v1/compute-workers/'+encodeURIComponent(b.dataset.rot)+'/rotate-token',{method:'POST',body:'{}'})));
+    }catch(e){$('#msg').innerHTML='<div class="msg err">'+esc(ACS.errorText(e))+'</div>'}
+  }
+  function showToken(x){$('#tokenCard').style.display='block';$('#token').textContent='ACS_WORKER_ID='+x.worker.id+'\nACS_WORKER_TOKEN='+x.token;$('#tokenCard').scrollIntoView({behavior:'smooth',block:'nearest'})}
+  $('#copy').onclick=async()=>{await navigator.clipboard.writeText($('#token').textContent);ACS.toast('Токен скопирован','ok')};
+  $('#add').onclick=async()=>{const name=prompt('Название worker','Local GPU Server');if(!name)return;showToken(await ACS.api('/api/v1/compute-workers',{method:'POST',body:JSON.stringify({name})}));load()};
+  load();
+})();
+</script>
+</body></html>

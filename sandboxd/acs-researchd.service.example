@@ -1,0 +1,23 @@
+[Unit]
+Description=ACS Research Docker Processor daemon
+After=docker.service network-online.target
+Requires=docker.service
+
+[Service]
+Type=simple
+EnvironmentFile=/etc/acs/acs.env
+WorkingDirectory=/opt/acs/current
+ExecStart=/usr/bin/python3 /opt/acs/current/sandboxd/acs_researchd.py
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/acs/workspaces/research-processors
+# Recording/dataset roots are read-only to the daemon itself; containers receive
+# only validated selected bind mounts from these roots.
+ReadOnlyPaths=/var/lib/acs/recordings /var/lib/acs/datasets
+
+[Install]
+WantedBy=multi-user.target

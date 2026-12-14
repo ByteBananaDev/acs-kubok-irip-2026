@@ -1,0 +1,13 @@
+[Unit]
+Description=ACS unified ingress firewall
+After=network-online.target
+Wants=network-online.target
+Before=acs-fleet-space-ingress.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/lib/acs/acs-fleet-space-ingress-firewall.sh
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

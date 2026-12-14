@@ -1,0 +1,4 @@
+#!/usr/bin/env node
+'use strict';
+const fs=require('node:fs');const path=require('node:path');
+const [sourceArg,targetArg]=process.argv.slice(2);if(!sourceArg||!targetArg){console.error('usage: node tools/migrate_data_dir.js <old-data-dir> <new-data-dir>');process.exit(2);}const source=path.resolve(sourceArg),target=path.resolve(targetArg);if(source===target)throw new Error('source and target are the same');if(!fs.existsSync(source))throw new Error('source does not exist');fs.mkdirSync(target,{recursive:true,mode:0o750});if(fs.readdirSync(target).length)throw new Error('target must be empty');fs.cpSync(source,target,{recursive:true,preserveTimestamps:true,errorOnExist:true});try{fs.chmodSync(target,0o750);}catch(_){}console.log(JSON.stringify({ok:true,source,target,files:fs.readdirSync(target).length},null,2));
