@@ -47,6 +47,15 @@ const API_READ_ALLOW = [
 
 // Кубок ИРИП: a student may retune a receiver (route keeps sdr.tune); start/stop/settings stay closed.
 const API_WRITE_PATTERNS = [/^\/api\/v1\/sdr\/[a-z0-9_]{1,32}\/tune$/];
+const TUNE_RE = /^\/api\/v1\/sdr\/([a-z0-9_]{1,32})\/tune$/;
+
+// ACS_STUDENT_RECEIVERS=hackrf,rtl1 keeps students off receivers that record Meteor passes.
+// Unset = every receiver (the route still checks sdr.tune).
+function studentReceiverAllowed(path) {
+  const rx = TUNE_RE.exec(path)?.[1];
+  const list = String(process.env.ACS_STUDENT_RECEIVERS || '').split(',').map(s => s.trim()).filter(Boolean);
+  return !rx || !list.length || list.includes(rx);
+}
 
 // Exact paths. tracking/plan is a POST but only computes a pass preview.
 const API_WRITE_ALLOW = new Set([
@@ -84,7 +93,8 @@ function decide(method, rawPath) {
       return API_READ_ALLOW.some(prefix => under(p, prefix)) ? null : 'student_section_closed';
     }
     const w = p.replace(/\/$/, '');
-    return API_WRITE_ALLOW.has(w) || API_WRITE_PATTERNS.some(re => re.test(w)) ? null : 'student_read_only';
+    if (!API_WRITE_ALLOW.has(w) && !API_WRITE_PATTERNS.some(re => re.test(w))) return 'student_read_only';
+    return studentReceiverAllowed(w) ? null : 'receiver_not_for_students';
   }
   if (FRONTEND_DENY.some(prefix => under(p, prefix))) return 'student_section_closed';
   return null;

@@ -12,17 +12,21 @@ const db = require('../src/db');
 const { permissionsForPreset } = require('../src/auth/permissions');
 const roles = require('../src/auth/roles');
 
+// All three sit at student rank, so studentAccess keeps them to its allow-list and they never get
+// antenna, recording or start/stop. They differ only in what they see.
 const ACCOUNTS = [
-  ['kubok_student', 'student', 'Тестовый студент'],
-  ['kubok_operator', 'operator', 'Тестовый оператор'],
+  ['kubok_student', 'student', 'Тестовый студент', permissionsForPreset('student')],
+  ['kubok_teacher', 'custom', 'Тестовый преподаватель', permissionsForPreset('student')],
+  ['kubok_operator', 'custom', 'Тестовый оператор',
+    [...new Set([...permissionsForPreset('viewer'), 'hub.view', 'sdr.archive.view'])]],
 ];
 
 const now = Math.floor(Date.now() / 1000);
 const out = [];
-for (const [username, preset, fullName] of ACCOUNTS) {
+for (const [username, preset, fullName, perms] of ACCOUNTS) {
   const password = crypto.randomBytes(12).toString('base64url');
   const { hash, salt } = hashPassword(password);
-  const level = roles.levelForPreset(preset);
+  const level = roles.LEVELS.student;
   db.transaction(() => {
     const row = db.prepare('SELECT id FROM users WHERE username = ?').get(username);
     let id = row?.id;
@@ -36,7 +40,7 @@ for (const [username, preset, fullName] of ACCOUNTS) {
     }
     db.prepare('DELETE FROM user_permissions WHERE user_id = ?').run(id);
     const ins = db.prepare('INSERT INTO user_permissions (user_id, permission, granted_at) VALUES (?,?,?)');
-    for (const p of permissionsForPreset(preset)) ins.run(id, p, now);
+    for (const p of perms) ins.run(id, p, now);
     db.prepare('DELETE FROM sessions WHERE user_id = ?').run(id);
   })();
   out.push(`${username}\t${preset}\t${password}`);

@@ -7,6 +7,7 @@ const crypto = require('node:crypto');
 const db = require('../db');
 const { hashPassword } = require('../db/migrate');
 const roles = require('../auth/roles');
+const { isDemo } = require('../auth/demoAccounts');
 const { cameraAccessBlocked } = roles;
 const {
   createSession, destroySession, destroyUserSessions,
@@ -37,12 +38,9 @@ const sha256 = (s) => crypto.createHash('sha256').update(s).digest('hex');
 // change + e-mail binding. After that it becomes a normal 2FA-protected account.
 function isBootstrapAdmin(user) { return !!user.is_bootstrap; }
 
-// Кубок ИРИП: judges sign in with test accounts whose e-mail they do not own.
-// ACS_DEMO_NO2FA=login1,login2 skips the code only for accounts at operator rank or below.
-// shortcut: env allow-list, remove the variable after the competition.
+// Кубок ИРИП: judges sign in with test accounts without e-mail; only at operator rank or below, never with users.manage.
 function isDemoNo2FA(user) {
-  const list = String(process.env.ACS_DEMO_NO2FA || '').split(',').map(s => s.trim()).filter(Boolean);
-  return list.includes(user.username) && roles.levelOfUser(user) <= roles.LEVELS.operator
+  return isDemo(user) && roles.levelOfUser(user) <= roles.LEVELS.operator
     && !loadUserPermissions(user.id).includes('users.manage');
 }
 

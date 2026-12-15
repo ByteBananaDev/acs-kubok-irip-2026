@@ -32,3 +32,12 @@ test('other users are hidden, own records and non-name fields stay', () => {
   assert.equal(out.user.username, 'kubok_student');
   assert.equal(out.events[0].message, 'Пользователь: скрыто');
 });
+
+test('ACS_STUDENT_RECEIVERS keeps students on the listed receivers', () => {
+  process.env.ACS_STUDENT_RECEIVERS = 'hackrf';
+  try {
+    assert.equal(decide('POST', '/api/v1/sdr/hackrf/tune'), null);
+    assert.equal(decide('POST', '/api/v1/sdr/pluto/tune'), 'receiver_not_for_students');
+  } finally { delete process.env.ACS_STUDENT_RECEIVERS; }
+  assert.equal(decide('POST', '/api/v1/sdr/pluto/tune'), null);
+});

@@ -5,17 +5,14 @@
 'use strict';
 
 const { isStudent } = require('./studentAccess');
+const { isDemo } = require('./demoAccounts');
 
 const NAME_KEYS = new Set(['username', 'full_name', 'email', 'owner_name', 'owner_username',
   'uploaded_by_name', 'updater_username', 'author']);
 const HIDDEN = 'скрыто';
 
-function demoLogins() {
-  return String(process.env.ACS_DEMO_NO2FA || '').split(',').map(s => s.trim()).filter(Boolean);
-}
-
 function applies(user) {
-  return !!user && (isStudent(user) || demoLogins().includes(user.username));
+  return !!user && (isStudent(user) || isDemo(user));
 }
 
 function scrub(value, self) {
