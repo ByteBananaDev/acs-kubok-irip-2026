@@ -41,3 +41,17 @@ test('ACS_STUDENT_RECEIVERS keeps students on the listed receivers', () => {
   } finally { delete process.env.ACS_STUDENT_RECEIVERS; }
   assert.equal(decide('POST', '/api/v1/sdr/pluto/tune'), null);
 });
+
+test('demo accounts only look; hidden sections are closed even by link', () => {
+  const { demoDecision, hiddenSections } = require('../../src/auth/demoAccounts');
+  assert.equal(demoDecision('GET', '/api/v1/missions'), null);
+  assert.equal(demoDecision('POST', '/api/v1/control/move'), 'demo_read_only');
+  assert.equal(demoDecision('DELETE', '/api/users/3'), 'demo_section_closed');
+  assert.equal(demoDecision('GET', '/cameras.html'), 'demo_section_closed');
+  assert.equal(demoDecision('GET', '/api/v1/wifi/clients'), 'demo_section_closed');
+  assert.equal(demoDecision('POST', '/api/v1/sdr/hackrf/tune'), null);
+  assert.equal(demoDecision('POST', '/api/logout'), null);
+  assert.ok(hiddenSections().includes('cameras'));
+  process.env.ACS_HIDE_SECTIONS = '-';
+  try { assert.deepEqual(hiddenSections(), []); } finally { delete process.env.ACS_HIDE_SECTIONS; }
+});

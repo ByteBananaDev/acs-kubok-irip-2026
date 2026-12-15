@@ -111,4 +111,4 @@ function guard(req, res, next) {
     .send('Этот раздел недоступен для учётной записи студента.');
 }
 
-module.exports = { guard, decide, isStudent, API_READ_ALLOW, API_WRITE_ALLOW, FRONTEND_DENY };
+module.exports = { guard, decide, isStudent, API_READ_ALLOW, API_WRITE_ALLOW, FRONTEND_DENY, studentReceiverAllowed };

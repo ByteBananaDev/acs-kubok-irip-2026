@@ -7,7 +7,7 @@ const crypto = require('node:crypto');
 const db = require('../db');
 const { hashPassword } = require('../db/migrate');
 const roles = require('../auth/roles');
-const { isDemo } = require('../auth/demoAccounts');
+const { isDemo, hiddenSections } = require('../auth/demoAccounts');
 const { cameraAccessBlocked } = roles;
 const {
   createSession, destroySession, destroyUserSessions,
@@ -38,10 +38,10 @@ const sha256 = (s) => crypto.createHash('sha256').update(s).digest('hex');
 // change + e-mail binding. After that it becomes a normal 2FA-protected account.
 function isBootstrapAdmin(user) { return !!user.is_bootstrap; }
 
-// Кубок ИРИП: judges sign in with test accounts without e-mail; only at operator rank or below, never with users.manage.
+// Кубок ИРИП: judges sign in with test accounts without e-mail, up to admin, never superadmin.
+// demoAccounts.guard keeps these accounts read-only, so a high rank only lets them look.
 function isDemoNo2FA(user) {
-  return isDemo(user) && roles.levelOfUser(user) <= roles.LEVELS.operator
-    && !loadUserPermissions(user.id).includes('users.manage');
+  return isDemo(user) && roles.levelOfUser(user) <= roles.LEVELS.admin;
 }
 
 function needs2FA(user) {
@@ -218,7 +218,7 @@ router.post('/logout', (req, res) => {
 
 router.get('/me', (req, res) => {
   if (!req.user) return res.status(401).json({ error: 'unauthenticated' });
-  res.json({ user: { ...req.user, camera_access_blocked: cameraAccessBlocked(req.user) } });
+  res.json({ user: { ...req.user, camera_access_blocked: cameraAccessBlocked(req.user), nav_hidden: hiddenSections(), demo: isDemo(req.user) } });
 });
 
 router.post('/change-password', requireAuth, express.json(), (req, res) => {

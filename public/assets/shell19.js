@@ -113,14 +113,16 @@
       {key:'meteor-ai',label:'ИИ Meteor',href:'/meteor-ai',show:()=>ACS.atLeast('admin')}
     ]}
   ];
-  function visibleItems(){return groups.flatMap(g=>g.items.filter(i=>{try{return i.show()}catch(_){return false}}));}
+  // Кубок ИРИП: sections in nav_hidden stay out of the menu (they still open by direct link).
+  function navAllowed(i){const h=(ACS.getUser?.()||{}).nav_hidden;return !Array.isArray(h)||!h.includes(i.key);}
+  function visibleItems(){return groups.flatMap(g=>g.items.filter(i=>{try{return navAllowed(i)&&i.show()}catch(_){return false}}));}
   function render(opts={}){
     // B277: the theme is the user's choice (theme-boot.js / ACS.applyTheme).
     const active=opts.active||document.body.dataset.acsActive||'';
     const nav=document.getElementById('acsShellNav');
     if(nav){
       nav.innerHTML=groups.map(g=>{
-        const items=g.items.filter(i=>{try{return i.show()}catch(_){return false}});
+        const items=g.items.filter(i=>{try{return navAllowed(i)&&i.show()}catch(_){return false}});
         if(!items.length)return '';
         return '<div class="nav-group"><div class="nav-group-title">'+g.title+'</div><div class="nav-group-items">'+items.map(i=>'<a class="nav-item '+(i.key===active?'active':'')+'" href="'+i.href+'" data-command-label="'+i.label+'"><span class="nav-icon">'+(SVG[i.key]||SVG.settings)+'</span><span class="nav-label">'+i.label+'</span></a>').join('')+'</div></div>';
       }).join('');
@@ -343,7 +345,7 @@
       {key:'meteor',label:'Meteor',href:'/space/meteor',icon:'space',show:()=>ACS.hasPermission('sdr.archive.view')},
       {key:'spectrum',label:'SDR',href:'/sdr-analyzer',icon:'spectrum',show:()=>ACS.hasPermission('sdr.archive.view')},
       {key:'missions',label:'Миссии',href:'/missions',icon:'missions',show:()=>ACS.hasPermission('mission.read')}
-    ].filter(i=>{try{return i.show();}catch(_){return false;}}).slice(0,4);
+    ].filter(i=>{try{return navAllowed(i)&&i.show();}catch(_){return false;}}).slice(0,4);
     const nav=document.createElement('nav');nav.id='acsTabbar';nav.className='acs-tabbar';nav.setAttribute('aria-label','Быстрые разделы');
     const here=location.pathname;
     nav.innerHTML=pick.map(i=>{const on=i.key===active||here===i.href||(i.key==='control'&&here==='/control');return '<a href="'+i.href+'" class="acs-tab'+(on?' active':'')+'"'+(on?' aria-current="page"':'')+'><span class="acs-tab-icon" aria-hidden="true">'+(SVG[i.icon]||SVG.dashboard||'')+'</span><span>'+i.label+'</span></a>';}).join('')+

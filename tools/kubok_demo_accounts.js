@@ -12,21 +12,26 @@ const db = require('../src/db');
 const { permissionsForPreset } = require('../src/auth/permissions');
 const roles = require('../src/auth/roles');
 
-// All three sit at student rank, so studentAccess keeps them to its allow-list and they never get
-// antenna, recording or start/stop. They differ only in what they see.
+// One account per role, student up to admin (superadmin is never a demo account).
+// demoAccounts.guard keeps them read-only: they see each role's screens but change nothing
+// except retuning a receiver allowed in ACS_STUDENT_RECEIVERS.
 const ACCOUNTS = [
-  ['kubok_student', 'student', 'Тестовый студент', permissionsForPreset('student')],
-  ['kubok_teacher', 'custom', 'Тестовый преподаватель', permissionsForPreset('student')],
-  ['kubok_operator', 'custom', 'Тестовый оператор',
-    [...new Set([...permissionsForPreset('viewer'), 'hub.view', 'sdr.archive.view'])]],
+  ['kubok_student', 'student', 'Тестовый студент'],
+  ['kubok_teacher', 'student', 'Тестовый преподаватель'],
+  ['kubok_viewer', 'viewer', 'Тестовый наблюдатель'],
+  ['kubok_operator', 'operator', 'Тестовый оператор'],
+  ['kubok_engineer', 'engineer', 'Тестовый инженер'],
+  ['kubok_manager', 'manager', 'Тестовый менеджер'],
+  ['kubok_admin', 'admin', 'Тестовый администратор'],
 ];
 
 const now = Math.floor(Date.now() / 1000);
 const out = [];
-for (const [username, preset, fullName, perms] of ACCOUNTS) {
+for (const [username, preset, fullName] of ACCOUNTS) {
+  const perms = permissionsForPreset(preset);
   const password = crypto.randomBytes(12).toString('base64url');
   const { hash, salt } = hashPassword(password);
-  const level = roles.LEVELS.student;
+  const level = roles.levelForPreset(preset);
   db.transaction(() => {
     const row = db.prepare('SELECT id FROM users WHERE username = ?').get(username);
     let id = row?.id;
