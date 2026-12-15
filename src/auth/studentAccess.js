@@ -24,6 +24,7 @@ const API_READ_ALLOW = [
   '/api/register',
   '/api/v1/maintenance',
   '/api/v1/notices',
+  '/api/v1/station-summary',
   '/api/v1/email-feedback',
   '/api/v1/antenna',
   '/api/v2/control',        // antenna state on the control/observe pages (router requires antenna.read)

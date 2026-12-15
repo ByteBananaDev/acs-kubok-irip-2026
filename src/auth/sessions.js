@@ -96,9 +96,14 @@ function lookupSession(token, {stored = false} = {}) {
 }
 
 function loadUserPermissions(userId) {
-  return db.prepare('SELECT permission FROM user_permissions WHERE user_id = ?')
+  const perms = db.prepare('SELECT permission FROM user_permissions WHERE user_id = ?')
     .all(userId)
     .map(r => r.permission);
+  // Кубок ИРИП: demo accounts lose every motion right here, so HTTP, WebSocket and Space all refuse it.
+  const demo = require('./demoAccounts');
+  if (!demo.demoLogins().length) return perms;
+  const u = db.prepare('SELECT username FROM users WHERE id = ?').get(userId);
+  return demo.isDemo(u) ? perms.filter(p => !demo.DEMO_NO_MOTION.has(p)) : perms;
 }
 
 function normalizedSameSite() {

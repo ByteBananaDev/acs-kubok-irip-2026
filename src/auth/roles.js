@@ -69,7 +69,8 @@ function isAtLeast(userOrLevel, roleOrLevel) {
 // users below the manager level - gets no camera menu, page or API.
 const CAMERA_MIN_LEVEL = LEVELS.manager;
 function cameraAccessBlocked(user) {
-  return !!user && levelOfUser(user) < CAMERA_MIN_LEVEL;
+  // Кубок ИРИП: demo accounts of any role see the antenna cameras (only those: routes/cameras.js).
+  return !!user && levelOfUser(user) < CAMERA_MIN_LEVEL && !require('./demoAccounts').isDemo(user);
 }
 
 // Strictly senior: actor outranks target. Equal rank does NOT outrank (so one

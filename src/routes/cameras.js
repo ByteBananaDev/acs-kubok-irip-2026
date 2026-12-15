@@ -6,6 +6,7 @@
 const express = require('express');
 const db = require('../db');
 const { requirePermission } = require('../auth/sessions');
+const roles = require('../auth/roles');
 const audit = require('../util/actions');
 const hubConn = require('../services/hubConnections');
 const cameraTunnel = require('../services/cameraTunnel');
@@ -13,7 +14,6 @@ const cameraPtz = require('../services/cameraPtz');
 const q = require('../services/queue');
 const captures = require('../services/captures');
 const { onCommandEnqueued } = require('../ws/hub');
-const studentAccess = require('../auth/studentAccess');
 
 const router = express.Router();
 router.use(express.json({ limit: '512kb' }));
@@ -27,15 +27,15 @@ function canEditCameras(user) {
   return !!user && Array.isArray(user.permissions) && user.permissions.includes('users.manage');
 }
 
-// Self-registered students do not see the cameras inside rooms (people work
-// there). Channel ids, comma-separated; ACS_STUDENT_HIDDEN_CAMERA_CHANNELS=
-// (empty) shows every channel.
+// Cameras inside rooms and on the stairs (people are there) are for the superadmin only (16.12; was:
+// students only). Everyone else sees the cameras on the antennas. Channel ids, comma-separated;
+// ACS_STUDENT_HIDDEN_CAMERA_CHANNELS= (empty) shows every channel.
 function studentHiddenChannels() {
   const raw = process.env.ACS_STUDENT_HIDDEN_CAMERA_CHANNELS;
   return new Set(String(raw === undefined ? '9,10,11' : raw).split(',').map(x => Number(x.trim())).filter(Number.isInteger));
 }
 function channelsFor(user) {
-  if (!studentAccess.isStudent(user)) return NVR_CHANNELS;
+  if (roles.levelOfUser(user) >= roles.LEVELS.superadmin) return NVR_CHANNELS;
   const hidden = studentHiddenChannels();
   return NVR_CHANNELS.filter(c => !hidden.has(c.id));
 }
@@ -218,6 +218,8 @@ router.post('/nvr/:channel/ptz', requirePermission('camera.ptz'), async (req, re
 
 router.get('/', requirePermission('antenna.read'), (req, res) => {
   const full = canEditCameras(req.user);
+  // Hand-added cameras may look anywhere: superadmin only (16.12).
+  if (roles.levelOfUser(req.user) < roles.LEVELS.superadmin) return res.json({ cameras: [], all_stream_url: '/cameras?view=all' });
   const cams = loadCameras().map(publicCamera).map(c => {
     if (full) return c;
     const { url, ...rest } = c;
@@ -263,6 +265,7 @@ router.delete('/:id', requirePermission('users.manage'), (req, res) => {
 });
 
 router.get('/:id/stream', requirePermission('antenna.read'), (req, res) => {
+  if (roles.levelOfUser(req.user) < roles.LEVELS.superadmin) return res.status(403).json({ error: 'forbidden', reason: 'camera_superadmin_only' });
   const id = String(req.params.id || '');
   const c = loadCameras().find(x => x.id === id);
   if (!c) return res.status(404).json({ error: 'camera_not_found' });

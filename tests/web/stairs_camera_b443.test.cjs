@@ -18,12 +18,12 @@ const get = (port, p) => new Promise((ok, no) => http.get({ port, path: p }, (r)
   app.use('/api/cameras', cameras);
   const srv = app.listen(0); const port = srv.address().port;
   try {
-    user = { id: 1, level: roles.LEVELS.viewer, preset: 'viewer', permissions: ['antenna.read'] };
+    user = { id: 1, level: roles.LEVELS.superadmin, preset: 'superadmin', permissions: ['antenna.read'] };   // 16.12: rooms and stairs — superadmin only
     const all = (await get(port, '/api/cameras/nvr')).json;
     const stairs = all.channels.find((c) => c.label === 'Лестница');
     assert.deepEqual(stairs, { id: 11, label: 'Лестница', ptz: false, nvr_channel: 9 });
     assert.equal(all.channel_count, 11);
-    user = { id: 2, level: 0, preset: 'student', permissions: ['antenna.read'] };
+    user = { id: 2, level: roles.LEVELS.admin, preset: 'admin', permissions: ['antenna.read'] };
     const st = (await get(port, '/api/cameras/nvr')).json;
     assert.deepEqual(st.channels.map((c) => c.id), [1, 2, 3, 4, 5, 6, 7, 8]);
     assert.equal((await get(port, '/api/cameras/nvr/11/stream')).json.reason, 'camera_hidden_for_student');

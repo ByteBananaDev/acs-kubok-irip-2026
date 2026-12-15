@@ -34,15 +34,23 @@ const SECTIONS = {
 
 function hiddenSections() {
   const raw = process.env.ACS_HIDE_SECTIONS;
-  if (raw === undefined) return Object.keys(SECTIONS);
+  if (raw === undefined) return Object.keys(SECTIONS).filter(k => k !== 'cameras');   // 16.12: antenna cameras are shown
   return raw.split(',').map(s => s.trim()).filter(k => SECTIONS[k]);
 }
 
 const under = (p, prefix) => p === prefix || p.startsWith(prefix + '/') || p.startsWith(prefix + '.html');
 
-// Sections only a superadmin may open (menu and by link): cameras and Wi-Fi people tracking.
+// Sections only a superadmin may open (menu and by link): star camera, camera archive and Wi-Fi people tracking.
+// The cameras page is open (16.12), but everyone below superadmin sees only the cameras on the antennas (routes/cameras.js).
 // ACS_SUPERADMIN_SECTIONS overrides the list; '-' turns it off.
-const SUPERADMIN_DEFAULT = ['cameras', 'nightcam', 'security-archive', 'wifi'];
+const SUPERADMIN_DEFAULT = ['nightcam', 'security-archive', 'wifi'];
+
+// Owner's decision 16.12: demo accounts never move anything — no antenna, tracking, scanning, mission, schedule,
+// drive settings or PTZ command, whatever their role. sessions.loadUserPermissions drops these for them.
+const DEMO_NO_MOTION = new Set(['antenna.move.queue', 'antenna.move.immediate', 'antenna.stop', 'antenna.park',
+  'antenna.emergency', 'antenna.emergency.reset', 'tracking.start', 'tracking.stop', 'scanning.start', 'scanning.stop',
+  'mission.write', 'mission.run', 'mission.manage', 'scheduling.write', 'config.pid', 'config.limits', 'config.calibration',
+  'camera.ptz']);
 
 function superadminSections() {
   const raw = process.env.ACS_SUPERADMIN_SECTIONS;
@@ -135,4 +143,4 @@ function demoContact() {
   return String(process.env.ACS_DEMO_CONTACT || 'команде ACS').trim();
 }
 
-module.exports = { mapDownloadClosed, demoLogins, isDemo, isSeniorDemo, demoContact, hiddenSections, superadminSections, navHiddenFor, isSuperadmin, demoDecision, guard, SECTIONS };
+module.exports = { DEMO_NO_MOTION, mapDownloadClosed, demoLogins, isDemo, isSeniorDemo, demoContact, hiddenSections, superadminSections, navHiddenFor, isSuperadmin, demoDecision, guard, SECTIONS };

@@ -45,7 +45,7 @@
 <section class="dashboard-mission-card" aria-label="Текущая операция">
 <div><div class="dashboard-mission-kicker">ТЕКУЩАЯ ОПЕРАЦИЯ</div><div class="dashboard-mission-title" id="dashMissionTitle">Нет активного трекинга</div><div class="dashboard-mission-meta" id="dashMissionMeta">Ожидание данных операционного контекста…</div></div>
 <div class="dashboard-mission-next"><div class="dashboard-mission-kicker">СЛЕДУЮЩАЯ ЗАДАЧА</div><b id="dashNextTitle">—</b><div class="dashboard-mission-meta" id="dashNextMeta">—</div></div>
-<div class="dashboard-mission-actions"><a href="/map-installer" title="Установщик карты ACS Space для вашей системы (Windows, Linux, macOS): ставит и обновляет карту по ключу («Ключи Unreal»)">Установить карту ↓</a><a href="#" id="dashMapKeys" style="display:none" title="Карта с ключами на год (только суперадминистратор): ставится на любое число ПК; архив — секрет">Карта с ключами (на год) ↓</a><a href="/missions">Миссии</a><a href="/observe">Наблюдения</a><a href="/schedule">Расписание</a></div>
+<div class="dashboard-mission-actions"><a href="/map-installer" id="dashMapInstall" style="display:none" title="Установщик карты ACS Space для вашей системы (Windows, Linux, macOS): ставит и обновляет карту по ключу («Ключи Unreal»)">Установить карту ↓</a><a href="#" id="dashMapKeys" style="display:none" title="Карта с ключами на год (только суперадминистратор): ставится на любое число ПК; архив — секрет">Карта с ключами (на год) ↓</a><a href="/missions">Миссии</a><a href="/observe">Наблюдения</a><a href="/schedule">Расписание</a></div>
 </section>
 <section class="hub-control-strip" id="hubControlStrip" aria-label="Управление HUB">
   <div class="hub-control-head">
@@ -56,6 +56,8 @@
   <div class="hub-services" id="hubControlServices"></div>
   <div class="hub-control-error" id="hubControlError"></div>
 </section>
+<section class="card" id="dashRole" style="display:none"><h2>Ваша роль: <span id="dashRoleTitle"></span></h2><p class="muted" id="dashRoleDesc"></p><div id="dashRoleRights"></div><p class="muted">Станция настоящая: вращать антенны и камеры с этой учётки нельзя. Все права — в «Персонализации».</p></section>
+<section class="card" id="dashStation"><h2>Состояние станции</h2><div id="dashStationList" class="muted">Загрузка…</div></section>
 <div class="notice-stack">
 <div class="msg warn" id="welcomeMsg" style="display:none"></div>
 <div class="msg err" id="limitBanner" style="display:none"></div>
@@ -71,7 +73,7 @@
 <div class="azel-box"><span class="azel-delta" id="elDelta">Δ —</span><div class="label">Угол места</div><div class="value" id="elCurrent">—</div><div class="target" id="elTarget">target: —</div></div>
 </div>
 </section>
-<section class="card">
+<section class="card" id="dashMotion">
 <h2>Команды движения</h2>
 <div class="control-box" id="controlBar" style="display:none">
 <div id="controlWho"></div>
@@ -277,6 +279,27 @@
   let freshnessTimer = null;
   let hubControlTimer = null;
 
+  async function loadStationSummary() {
+    const box = $('#dashStationList');
+    let s;
+    try { s = await ACS.api('/api/v1/station-summary', { timeoutMs: 8000 }); } catch (_) { box.textContent = 'Нет связи с сервером ACS.'; return; }
+    const rows = [['Сервер ACS', true, 'версия ' + s.version]];
+    for (const d of s.devices || []) rows.push([d.name, d.online, (d.online ? 'на связи' : 'нет связи') + (d.state ? ' · ' + d.state : '')]);
+    if (s.receivers) {
+      const on = s.receivers.filter(r => r.online).length;
+      rows.push(['Приёмники SDR', on > 0, on + ' из ' + s.receivers.length + ' на связи']);
+    } else rows.push(['Приёмники SDR', null, 'нет данных']);
+    box.textContent = '';
+    for (const [name, ok, text] of rows) {
+      const p = document.createElement('p'), b = document.createElement('b'), mark = document.createElement('span');
+      mark.textContent = ok === true ? '● ' : ok === false ? '○ ' : '– ';
+      mark.style.color = ok === true ? 'var(--green, #2f9e6a)' : ok === false ? 'var(--red, #d9534f)' : '';
+      b.textContent = name + ': ';
+      p.append(mark, b, document.createTextNode(text));
+      box.append(p);
+    }
+  }
+
   (async () => {
     const u = await ACS.loadCurrentUser();
     if (!u) return;
@@ -286,7 +309,22 @@
       return;
     }
     ACSShell19.render({ active: 'dashboard' });
-    if (ACS.hasPermission('hub.view') || ACS.atLeast('admin')) {
+    // Кубок ИРИП: what this user can do and a short status of every system; demo accounts lose what they cannot use.
+    if (ACS.atLeast('superadmin')) $('#dashMapInstall').style.display = '';
+    if (u.demo) {
+      for (const id of ['#dashMotion', '#btnClearQueue', '#hubControlStrip']) { const el = $(id); if (el) el.style.display = 'none'; }
+      $('#dashRoleTitle').textContent = u.role_title || '';
+      $('#dashRoleDesc').textContent = u.role_desc || '';
+      for (const g of u.rights || []) {
+        const row = document.createElement('p'), head = document.createElement('b');
+        head.textContent = g.group + ': ';
+        row.append(head, document.createTextNode(g.items.join(' · ')));
+        $('#dashRoleRights').append(row);
+      }
+      $('#dashRole').style.display = '';
+    }
+    loadStationSummary(); setInterval(loadStationSummary, 15000);
+    if (!u.demo && (ACS.hasPermission('hub.view') || ACS.atLeast('admin'))) {
       await loadHubControl();
       hubControlTimer = setInterval(loadHubControl, 5000);
       const hr=$('#hubControlRefresh'); if(hr)hr.onclick=loadHubControl;

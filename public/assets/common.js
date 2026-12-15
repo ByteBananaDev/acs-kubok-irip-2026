@@ -4,7 +4,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '1.8.4.11';
+  const VERSION = '1.8.4.12';
   const CLIENT_BUILD = '1.8.4.2-lasttest171-perfan1-b435';
   const DEFAULT_TIMEOUT_MS = 15000;
 
@@ -539,8 +539,7 @@
     return !!currentUser && Array.isArray(currentUser.permissions) && currentUser.permissions.includes(key);
   }
   function canViewCameras() {
-    // Кубок ИРИП: demo accounts never see station cameras (working equipment).
-    return hasPermission('antenna.read') && currentUser.camera_access_blocked !== true && currentUser.demo !== true;
+    return hasPermission('antenna.read') && currentUser.camera_access_blocked !== true;
   }
   function auditResultLabel(result) {
     switch (result) {
