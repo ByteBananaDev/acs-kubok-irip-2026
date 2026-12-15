@@ -5,7 +5,7 @@ const fs = require('node:fs'), os = require('node:os'), path = require('node:pat
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'acs-stairs-'));
 Object.assign(process.env, { ACS_DATA_DIR: tmp, ACS_DB_PATH: path.join(tmp, 'acs.db'), ACS_BACKUP_DIR: path.join(tmp, 'bk'),
   ACS_LOG_DIR: path.join(tmp, 'logs'), NODE_ENV: 'test', ACS_ENV: 'testing', ACS_PRODUCTION: '0' });
-delete process.env.ACS_STUDENT_HIDDEN_CAMERA_CHANNELS;
+delete process.env.ACS_CAMERA_CHANNELS;
 require('../../src/db/migrate').applySchema();
 const express = require('express');
 const cameras = require('../../src/routes/cameras');
@@ -25,8 +25,9 @@ const get = (port, p) => new Promise((ok, no) => http.get({ port, path: p }, (r)
     assert.equal(all.channel_count, 11);
     user = { id: 2, level: roles.LEVELS.admin, preset: 'admin', permissions: ['antenna.read'] };
     const st = (await get(port, '/api/cameras/nvr')).json;
-    assert.deepEqual(st.channels.map((c) => c.id), [1, 2, 3, 4, 5, 6, 7, 8]);
-    assert.equal((await get(port, '/api/cameras/nvr/11/stream')).json.reason, 'camera_hidden_for_student');
+    assert.deepEqual(st.channels.map((c) => c.id), [3, 7]);   // 16.12: only ТНА 3.5Г (С) and ТНА 2.4П
+    assert.equal((await get(port, '/api/cameras/nvr/8/stream')).json.reason, 'camera_hidden');
+    assert.equal((await get(port, '/api/cameras/nvr/11/stream')).json.reason, 'camera_hidden');
     const src = fs.readFileSync(path.join(__dirname, '../../src/routes/cameras.js'), 'utf8');
     const slot = new RegExp(/\/\^\(\?:\[1-4\]\|mini\|popout-([^)]+)\)\$\//.exec(src)[1]);
     assert.ok(slot.test('11') && slot.test('10') && !slot.test('0'), 'the 11th camera opens in its own window');

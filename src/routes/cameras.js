@@ -27,17 +27,16 @@ function canEditCameras(user) {
   return !!user && Array.isArray(user.permissions) && user.permissions.includes('users.manage');
 }
 
-// Cameras inside rooms and on the stairs (people are there) are for the superadmin only (16.12; was:
-// students only). Everyone else sees the cameras on the antennas. Channel ids, comma-separated;
-// ACS_STUDENT_HIDDEN_CAMERA_CHANNELS= (empty) shows every channel.
-function studentHiddenChannels() {
-  const raw = process.env.ACS_STUDENT_HIDDEN_CAMERA_CHANNELS;
-  return new Set(String(raw === undefined ? '9,10,11' : raw).split(',').map(x => Number(x.trim())).filter(Number.isInteger));
+// Owner 16.12: everyone below superadmin sees only the cameras on the two drives, ТНА 3.5Г (С) without PTZ and ТНА 2.4П.
+// ACS_CAMERA_CHANNELS lists the channel ids they see (comma-separated); the superadmin sees every channel.
+function visibleChannels() {
+  const raw = process.env.ACS_CAMERA_CHANNELS;
+  return new Set(String(raw === undefined ? '3,7' : raw).split(',').map(x => Number(x.trim())).filter(Number.isInteger));
 }
 function channelsFor(user) {
   if (roles.levelOfUser(user) >= roles.LEVELS.superadmin) return NVR_CHANNELS;
-  const hidden = studentHiddenChannels();
-  return NVR_CHANNELS.filter(c => !hidden.has(c.id));
+  const visible = visibleChannels();
+  return NVR_CHANNELS.filter(c => visible.has(c.id));
 }
 const CAMERAS_KEY = 'cameras.list';
 
@@ -161,7 +160,7 @@ router.get('/nvr/:channel/stream', requirePermission('antenna.read'), (req, res)
   if (!Number.isInteger(channel) || channel < 1 || channel > NVR_CHANNEL_COUNT) {
     return res.status(400).json({ error: 'nvr_channel_invalid', min: 1, max: NVR_CHANNEL_COUNT });
   }
-  if (!channelsFor(req.user).some(c => c.id === channel)) return res.status(403).json({ error: 'forbidden', reason: 'camera_hidden_for_student' });
+  if (!channelsFor(req.user).some(c => c.id === channel)) return res.status(403).json({ error: 'forbidden', reason: 'camera_hidden' });
   const hubId = pickHubId(req);
   if (!hubId) return res.status(400).json({ error: 'no_single_hub' });
   const profile = String(req.query.profile || 'sub').toLowerCase() === 'main' ? 'main' : 'sub';
