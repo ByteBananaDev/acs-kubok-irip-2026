@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+
+<html lang="ru">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Активность учёток — ACS</title>
+<link href="/assets/theme.css?v=1.8.1.24-lasttest83-otherpages1-b340" rel="stylesheet"/><link rel="stylesheet" href="/assets/theme-light.css?v=1.8.1.24-lasttest83-otherpages1-b340"/><script src="/assets/theme-boot.js?v=1.8.1.24-lasttest83-otherpages1-b340"></script><link href="/assets/shell19.css?v=1.8.1.65-lasttest124-plutomgr1-b388" rel="stylesheet"/>
+<style>
+  .filters { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:14px; }
+  .filters input { height:32px; padding:0 10px; border:1px solid var(--border); border-radius:8px; background:var(--surface-2); color:inherit; font:inherit; }
+  table.act { width:100%; border-collapse:collapse; font-size:13px; }
+  table.act th, table.act td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--border); vertical-align:top; }
+  table.act td.mono { font-family:ui-monospace,monospace; font-size:12px; word-break:break-all; }
+  .bad { color:#e5484d; font-weight:700; }
+  .hint { font-size:12px; color:var(--text-mute); margin:4px 0 14px; }
+</style>
+</head>
+<body class="ux19" data-acs-active="account-activity">
+<header class="top-bar" id="topBar" style="display:none"></header>
+<div class="shell"><aside class="side"><div class="brand-row"><a class="brand" href="/dashboard"><span class="brand-mark"><img alt="" src="/assets/mirea-logo.svg"/></span><span><b>ACS</b><small>GROUND STATION</small></span></a></div><nav aria-label="Основная навигация" class="side-nav" id="acsShellNav"></nav><div class="side-foot"><div class="user-card"><span class="user-avatar" id="shellUserAvatar">?</span><span class="user-meta"><span class="user-name" id="shellUserName">—</span><br/><span class="user-role" id="shellUserRole">—</span></span></div><div class="side-actions"><button class="side-action" id="shellLogout">Выйти</button></div></div></aside><main class="shell-main"><div class="page-head"><div><div class="crumb">АДМИНИСТРИРОВАНИЕ / АКТИВНОСТЬ</div><h1>Активность учёток</h1><div class="page-subtitle">Входы, выходы, открытые страницы и все изменения. Для демо-учёток — ещё и каждое чтение API.</div></div><div class="head-badges"></div></div><div class="page-content">
+<div class="filters"><label>День <input type="date" id="fDate"></label><label>Учётка <input type="text" id="fUser" placeholder="все" list="usersSeen"></label><datalist id="usersSeen"></datalist><button class="btn" id="btnLoad">Показать</button><a class="btn" id="btnCsv" download>Скачать CSV</a></div>
+<div class="hint" id="summary"></div>
+<div id="list"></div>
+</div></main></div>
+<script src="/assets/common.js?v=1.8.1.24-lasttest83-otherpages1-b340"></script><script src="/assets/shell19.js?v=1.8.1.83-lasttest142-fans1-b406"></script><script>(function bootShell(){if(window.ACS&&ACS.getUser&&ACS.getUser()){ACSShell19.render({active:document.body.dataset.acsActive});return;}setTimeout(bootShell,80);})();</script>
+<script src="/assets/account-activity.js"></script>
+</body>
+</html>

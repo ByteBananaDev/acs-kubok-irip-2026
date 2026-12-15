@@ -83,6 +83,7 @@
       {key:'devices',label:'Устройства',href:'/devices',show:()=>ACS.atLeast('admin')&&ACS.hasPermission('devices.manage')},
       {key:'nodecontrol',label:'HUB Control',href:'/node-control',show:()=>ACS.atLeast('admin')&&(ACS.hasPermission('hub.view')||ACS.atLeast('superadmin'))},
       {key:'wifi',label:'Wi‑Fi',href:'/wifi',show:()=>ACS.atLeast('admin')&&(ACS.hasPermission('wifi.view')||ACS.atLeast('superadmin'))},
+      {key:'account-activity',label:'Активность учёток',href:'/account-activity',show:()=>ACS.atLeast('superadmin')},
       {key:'logs',label:'Журнал',href:'/logs',show:()=>ACS.atLeast('admin')&&ACS.hasPermission('logs.view')},
       {key:'health',label:'Состояние системы',href:'/admin-health',show:()=>ACS.hasPermission('system.health.view')},
       {key:'antenna-admin',label:'Диагностика антенн',href:'/antenna-admin',show:()=>ACS.atLeast('admin')},

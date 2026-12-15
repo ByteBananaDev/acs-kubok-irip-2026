@@ -12,7 +12,7 @@ const SECTIONS = {
   cameras: ['/cameras', '/api/cameras'],
   nightcam: ['/nightcam'],
   'security-archive': ['/security-archive', '/camera-sso'],
-  wifi: ['/wifi', '/wifi-sso', '/api/v1/wifi'],
+  wifi: ['/wifi', '/api/v1/wifi'],   // /wifi-sso stays open: ordinary users sign in to Wi-Fi through it
   nodecontrol: ['/node-control', '/api/v1/node-control'],
   devices: ['/devices', '/api/devices'],
   fans: ['/fans', '/api/v1/fans'],
@@ -38,6 +38,30 @@ function hiddenSections() {
   return raw.split(',').map(s => s.trim()).filter(k => SECTIONS[k]);
 }
 
+const under = (p, prefix) => p === prefix || p.startsWith(prefix + '/') || p.startsWith(prefix + '.html');
+
+// Sections only a superadmin may open (menu and by link): cameras and Wi-Fi people tracking.
+// ACS_SUPERADMIN_SECTIONS overrides the list; '-' turns it off.
+const SUPERADMIN_DEFAULT = ['cameras', 'nightcam', 'security-archive', 'wifi'];
+
+function superadminSections() {
+  const raw = process.env.ACS_SUPERADMIN_SECTIONS;
+  if (raw === undefined) return SUPERADMIN_DEFAULT;
+  return raw.split(',').map(s => s.trim()).filter(k => SECTIONS[k]);
+}
+
+const isSuperadmin = (user) => !!user && roles.levelOfUser(user) >= roles.LEVELS.superadmin;
+
+function inSections(keys, p) {
+  return keys.some(k => SECTIONS[k].some(prefix => under(p, prefix)));
+}
+
+// What this user's menu leaves out: hidden sections, except the superadmin-only ones for a superadmin.
+function navHiddenFor(user) {
+  const own = isSuperadmin(user) ? new Set(superadminSections()) : new Set();
+  return [...new Set([...hiddenSections(), ...superadminSections()])].filter(k => !own.has(k));
+}
+
 function demoLogins() {
   return String(process.env.ACS_DEMO_NO2FA || '').split(',').map(s => s.trim()).filter(Boolean);
 }
@@ -46,7 +70,6 @@ function isDemo(user) {
   return !!user && demoLogins().includes(user.username);
 }
 
-const under = (p, prefix) => p === prefix || p.startsWith(prefix + '/') || p.startsWith(prefix + '.html');
 
 // Junior demo accounts (below operator) may look at everything not hidden, but change nothing except
 // retuning an allowed receiver. Senior ones (operator and up) work on the real equipment; the page
@@ -59,7 +82,7 @@ function isSeniorDemo(user) {
 
 function demoDecision(method, path, senior = false) {
   const p = String(path || '/').replace(/\/+$/, '') || '/';
-  if (hiddenSections().some(k => SECTIONS[k].some(prefix => under(p, prefix)))) return 'demo_section_closed';
+  if (inSections(hiddenSections(), p)) return 'demo_section_closed';
   if (senior || ['GET', 'HEAD', 'OPTIONS'].includes(String(method).toUpperCase())) return null;
   if (!DEMO_WRITE_ALLOW.some(re => re.test(p))) return 'demo_read_only';
   return studentReceiverAllowed(p) ? null : 'receiver_not_for_students';
@@ -74,7 +97,16 @@ h1{font-size:20px;margin:0 0 12px}p{color:#9fb0c6;margin:0 0 20px}a{color:#f5c54
 <body><main><h1>Раздел недоступен</h1><p>${CLOSED_TEXT} Демо-учётка может только смотреть.</p>
 <a href="/dashboard">Вернуться на главную</a></main></body></html>`;
 
+const SUPERADMIN_PAGE = CLOSED_PAGE.replace('Демо-учётка может только смотреть.', 'Раздел открыт только суперадминистратору.');
+
 function guard(req, res, next) {
+  if (req.user && !isSuperadmin(req.user)) {
+    const p = String(req.path || '/').replace(/\/+$/, '') || '/';
+    if (inSections(superadminSections(), p)) {
+      if (p.startsWith('/api')) return res.status(403).json({ error: 'superadmin_required', message: CLOSED_TEXT });
+      return res.status(403).type('text/html; charset=utf-8').send(SUPERADMIN_PAGE);
+    }
+  }
   if (!isDemo(req.user)) return next();
   const reason = demoDecision(req.method, req.path, isSeniorDemo(req.user));
   if (!reason) return next();
@@ -86,4 +118,4 @@ function demoContact() {
   return String(process.env.ACS_DEMO_CONTACT || 'команде ACS').trim();
 }
 
-module.exports = { demoLogins, isDemo, isSeniorDemo, demoContact, hiddenSections, demoDecision, guard, SECTIONS };
+module.exports = { demoLogins, isDemo, isSeniorDemo, demoContact, hiddenSections, superadminSections, navHiddenFor, isSuperadmin, demoDecision, guard, SECTIONS };

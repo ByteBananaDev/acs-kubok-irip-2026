@@ -126,6 +126,7 @@ app.use((req, res, next) => {
   next();
 });
 app.use(attachUser);
+app.use(require('./src/services/accountActivity').middleware); // detailed account activity (superadmin: /account-activity)
 app.use(require('./src/auth/demoAccounts').guard);  // Кубок ИРИП: demo accounts only look, hidden sections closed
 app.use('/camera-sso', require('./src/routes/securityAiSso').createRouter());
 app.use('/internal/security-ai', require('./src/routes/securityAi').createAuthorizer());
@@ -448,6 +449,13 @@ function requireSuperadminFrontend(req, res, next) {
   next();
 }
 app.use(['/space-upload', '/space-upload.html', '/admin/space-upload'], requireSuperadminFrontend);
+app.use(['/account-activity', '/account-activity.html', '/assets/account-activity.js'], requireSuperadminFrontend);
+app.get('/api/v1/account-activity', requireAuth, (req, res) => {
+  if (!require('./src/auth/roles').isAtLeast(req.user, 'superadmin')) return res.status(403).json({ error: 'superadmin_required' });
+  const q = req.query || {};
+  res.json({ entries: require('./src/services/accountActivity').read({
+    date: String(q.date || '') || undefined, user: String(q.user || ''), limit: q.limit }) });
+});
 // B389: NVR archive section. Media and API live on RD450X behind /security-ai/
 // (edge proxy + /internal/security-ai/authorize); this guards the page itself.
 app.use(['/security-archive', '/security-archive.html', '/assets/security-archive.js'], requireSuperadminFrontend);
