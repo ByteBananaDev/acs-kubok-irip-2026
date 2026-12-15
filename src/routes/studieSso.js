@@ -3,6 +3,8 @@
 // The module logic is in src/auth/studieSso.js.
 
 'use strict';
+const { isDemo } = require('../auth/demoAccounts');
+const { LEVELS } = require('../auth/roles');
 
 const express = require('express');
 const db = require('../db');
@@ -98,8 +100,12 @@ api.post('/token', express.json({ limit: '4kb' }), (req, res) => {
       verifier: b.code_verifier,
       remoteAddress: req.socket?.remoteAddress,
       secret: sso.clientSecretFromRequest(req),
-    }, (id) => db.prepare(`SELECT id, username, full_name, preset, level, enabled, must_change_password, is_bootstrap
-                           FROM users WHERE id = ?`).get(id));
+    }, (id) => {
+      const u = db.prepare(`SELECT id, username, full_name, preset, level, enabled, must_change_password, is_bootstrap
+                            FROM users WHERE id = ?`).get(id);
+      // Кубок ИРИП: a demo account enters Studie as a student, so it never sees the teacher panel with real students.
+      return u && isDemo(u) ? { ...u, level: Math.min(Number(u.level) || 0, LEVELS.student) } : u;
+    });
     audit.record({ userId: identity.sub, action: 'studie_sso.token', ip: sso.normIp(req.socket?.remoteAddress) });
     return res.json({ ok: true, user: identity });
   } catch (e) {

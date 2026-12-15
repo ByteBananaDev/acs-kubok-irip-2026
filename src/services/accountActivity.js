@@ -29,7 +29,11 @@ function prune() {
 function write(entry) {
   prune();
   const line = JSON.stringify({ t: new Date().toISOString(), ...entry }) + '\n';
-  fs.mkdir(dir(), { recursive: true }, () => fs.appendFile(path.join(dir(), `${day()}.jsonl`), line, () => {}));
+  // Sync on purpose: async appends can land out of order; one short line per request is cheap.
+  try {
+    fs.mkdirSync(dir(), { recursive: true });
+    fs.appendFileSync(path.join(dir(), `${day()}.jsonl`), line);
+  } catch (_) { /* logging must never break a request */ }
 }
 
 const AUTH_EVENTS = { '/api/login': 'login', '/api/login/verify': 'login_code', '/api/logout': 'logout' };

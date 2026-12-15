@@ -1,4 +1,4 @@
-/* Copied from ACS public/assets/shell19.css (sha256 c41331231aec83f3e9ae838ec614609837741070c0384a2d0e1e09c04bf79f7b). Do not edit here: change the ACS file and run "npm run sync-acs-styles" in components/studie. */
+/* Copied from ACS public/assets/shell19.css (sha256 539a91e25b68a2aa8e1b37ebce5326fe3e79100e66c4d3c8ef88327088b6e308). Do not edit here: change the ACS file and run "npm run sync-acs-styles" in components/studie. */
 :root{
   --ux-bg:#07111f;--ux-side:#0b1728;--ux-panel:#0f1d31;--ux-panel-2:#0b1728;
   --ux-border:#243753;--ux-border-strong:#37506f;--ux-blue:#4da3ff;--ux-blue-2:#6cb6ff;
@@ -280,3 +280,77 @@ body[data-acs-active="workers"] .worker-card{box-shadow:0 14px 34px rgba(0,0,0,.
   .acs-mini-camera-foot span{display:none}
   .acs-mini-camera-foot select{max-width:100%;width:100%}
 }
+
+/* B375 MOBILEFIX1: the status strip wraps instead of sliding under sticky
+   focus/alert buttons, and page content never runs past the right edge. */
+@media(max-width:900px){
+  .mission-bar{overflow:visible;flex-wrap:wrap}
+  .mission-nodes{display:grid;min-width:0;flex:1 1 100%;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .mission-node{width:auto}
+  .mission-focus-btn,.mission-alert-btn{position:static;flex:1 1 0;min-height:44px;width:auto}
+}
+@media(max-width:760px){
+  .shell-main{overflow-x:hidden}
+  .shell-main .row{flex-wrap:wrap}
+  .shell-main .row>*{max-width:100%;min-width:0}
+  .shell-main select,.shell-main input:not([type=checkbox]):not([type=radio]),.shell-main textarea{max-width:100%;min-width:0!important}
+  .shell-main pre,.shell-main .status{white-space:pre-wrap;overflow-wrap:anywhere}
+  .shell-main table{display:block;overflow-x:auto;max-width:100%}
+  .shell-main .card,.shell-main .panel{min-width:0;max-width:100%;box-sizing:border-box}
+  .shell-main .page-head,.shell-main header{flex-wrap:wrap}
+}
+@media(max-width:760px){
+  .page-header,.page-head,.meteor-head-actions,.history-actions{flex-wrap:wrap;min-width:0}
+  .meteor-head-actions,.history-actions{width:100%;gap:8px}
+  .meteor-head-actions>*,.history-actions>*{flex:1 1 auto}
+}
+
+/* B377 MOBILE2: a real phone layout.
+   - the ten status tiles collapse into one "Станция: …" line (tap to expand);
+   - a bottom tab bar with the main sections and the menu;
+   - tighter page head, 44 px tap targets. Desktop is unchanged. */
+.mission-summary,.acs-tabbar{display:none}
+@media(max-width:760px){
+  .mission-bar{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;margin:6px 0 14px}
+  .mission-summary{display:flex;align-items:center;gap:10px;min-width:0;min-height:48px;padding:6px 12px;border:1px solid var(--ux-border);border-radius:11px;background:#0b1728;color:var(--ux-text);text-align:left;cursor:pointer;font:inherit}
+  .mission-summary .mission-dot{flex:0 0 auto}
+  .mission-summary-text{display:flex;flex-direction:column;min-width:0;flex:1}
+  .mission-summary-text b{font:700 9px "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.09em;color:var(--ux-dim);text-transform:uppercase}
+  .mission-summary-text small{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mission-summary.bad{border-color:rgba(255,107,107,.55)}.mission-summary.bad small{color:#ffc1c1}
+  .mission-summary.warn{border-color:rgba(255,196,77,.45)}.mission-summary.warn small{color:#ffe4a6}
+  .mission-summary.ok small{color:#caffdf}
+  .mission-summary-chev{color:var(--ux-mute);transition:transform .15s}
+  .mission-bar.expanded .mission-summary-chev{transform:rotate(180deg)}
+  .mission-bar .mission-nodes{grid-column:1/-1;order:5}
+  .mission-bar:not(.expanded) .mission-nodes{display:none!important}
+  .mission-focus-btn,.mission-alert-btn{min-height:48px;min-width:58px;padding:0 8px;flex:none}
+  .mission-focus-btn small,.mission-alert-btn small{font-size:8px}
+  .shell-main{padding:12px 14px calc(84px + env(safe-area-inset-bottom,0px))!important}
+  .page-head h1{font-size:24px;line-height:1.15}
+  .page-head .crumb{font-size:10px}
+  .page-subtitle{font-size:13.5px;line-height:1.4}
+  .shell-main .btn,.shell-main button:not(.mission-summary):not(.perm-all){min-height:44px}
+  body.has-tabbar .shell-mobile-toggle{display:none}
+  .acs-tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:90;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));background:rgba(7,15,27,.96);border-top:1px solid var(--ux-border);backdrop-filter:blur(8px)}
+  .acs-tab{flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:52px;min-width:0;border:0;border-radius:10px;background:none;color:var(--ux-mute);font:600 11px "IBM Plex Sans",Inter,sans-serif;text-decoration:none;cursor:pointer}
+  .acs-tab.active{color:var(--ux-text);background:rgba(76,141,255,.14)}
+  .acs-tab-icon svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .acs-mini-camera{bottom:calc(76px + env(safe-area-inset-bottom,0px))!important}
+  body.shell-mobile-open .acs-tabbar{display:none}
+  /* page modals (z 100) and drawers sit above the tab bar; hide it while one is open */
+  body:has(.modal-bg.show) .acs-tabbar,body:has(dialog[open]) .acs-tabbar{display:none}
+}
+html[data-theme="light"] .mission-summary{background:#fff;color:#0f2545}
+html[data-theme="light"] .acs-tabbar{background:rgba(247,249,251,.97)}
+html[data-theme="light"] .acs-tab{color:#516178}
+html[data-theme="light"] .acs-tab.active{color:#002b70;background:rgba(0,103,214,.1)}
+/* B377: ten status tiles fill whole rows (10 or 5+5) instead of leaving lit empty cells. */
+@media(min-width:1451px){.mission-nodes{grid-template-columns:repeat(10,minmax(92px,1fr))}}
+@media(min-width:901px) and (max-width:1450px){.mission-nodes{grid-template-columns:repeat(5,minmax(96px,1fr))}}
+/* B385: range sliders. The generic "body.ux19 input" rule gave every slider a
+   44 px box with padding, border and a field background, so sliders stuck out of
+   their rows (and the thumb never reached the ends). Sliders are not text fields. */
+body.ux19 input[type=range],body.auth19 input[type=range],html[data-theme] body input[type=range],input[type=range]{min-height:0!important;height:22px!important;padding:0!important;border:0!important;border-radius:0;background:transparent!important;box-shadow:none!important;margin:0;max-width:100%;min-width:0;box-sizing:border-box;accent-color:var(--ux-blue,#4da3ff);vertical-align:middle;cursor:pointer}
+input[type=range]:focus{outline:none;box-shadow:none!important}
+input[type=range]:focus-visible{outline:2px solid var(--ux-blue,#4da3ff);outline-offset:2px;border-radius:4px}
