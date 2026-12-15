@@ -92,3 +92,16 @@ test('«Моя роль и права»: each role sees its own title and a diff
   assert.ok(!r('student').rights.some(g => g.group === 'Администрирование'));
   assert.equal(myRights({ preset: 'x', permissions: [] }).role_title, 'Особая');
 });
+
+test('menu: the team sees every section again, demo accounts do not see service ones', () => {
+  const { navHiddenFor } = require('../../src/auth/demoAccounts');
+  process.env.ACS_DEMO_NO2FA = 'kubok_admin';
+  try {
+    const team = navHiddenFor({ username: 'ivan', preset: 'admin', level: 30 });
+    assert.ok(!team.includes('users') && !team.includes('logs') && !team.includes('fans'));
+    assert.ok(team.includes('security-archive') && team.includes('wifi'));   // still superadmin only
+    const demo = navHiddenFor({ username: 'kubok_admin', preset: 'admin', level: 30 });
+    assert.ok(demo.includes('users') && demo.includes('logs') && !demo.includes('cameras'));
+    assert.deepEqual(navHiddenFor({ username: 'root', preset: 'superadmin', level: 40 }), []);
+  } finally { delete process.env.ACS_DEMO_NO2FA; }
+});

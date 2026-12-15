@@ -6,8 +6,8 @@
 const { studentReceiverAllowed } = require('./studentAccess');
 const roles = require('./roles');
 
-// Sections hidden from the menu for everyone (still open by direct link) and closed for demo
-// accounts even by link. ACS_HIDE_SECTIONS overrides the list; ACS_HIDE_SECTIONS=- hides nothing.
+// Sections hidden from demo accounts' menu and closed for them even by link (16.12: the team's menu shows them again);
+// ACS_HIDE_SECTIONS overrides the list; ACS_HIDE_SECTIONS=- hides nothing.
 const SECTIONS = {
   cameras: ['/cameras', '/api/cameras'],
   nightcam: ['/nightcam'],
@@ -65,9 +65,10 @@ function inSections(keys, p) {
 }
 
 // What this user's menu leaves out: hidden sections, except the superadmin-only ones for a superadmin.
+// Owner 16.12: the team's menu is back as it was; only demo accounts lose the service sections.
 function navHiddenFor(user) {
   const own = isSuperadmin(user) ? new Set(superadminSections()) : new Set();
-  return [...new Set([...hiddenSections(), ...superadminSections()])].filter(k => !own.has(k));
+  return [...new Set([...(isDemo(user) ? hiddenSections() : []), ...superadminSections()])].filter(k => !own.has(k));
 }
 
 function demoLogins() {
