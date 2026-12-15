@@ -105,7 +105,7 @@ function guard(req, res, next) {
   const reason = decide(req.method, req.path);
   if (!reason) return next();
   if (norm(req.path).startsWith('/api')) {
-    return res.status(403).json({ error: 'forbidden', reason, rank: 'student' });
+    return res.status(403).json({ error: reason === 'receiver_not_for_students' ? reason : 'forbidden', reason, rank: 'student' });
   }
   return res.status(403).type('text/plain; charset=utf-8')
     .send('Этот раздел недоступен для учётной записи студента.');

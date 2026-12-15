@@ -126,6 +126,7 @@ app.use((req, res, next) => {
   next();
 });
 app.use(attachUser);
+app.use(require('./src/auth/demoAccounts').guard);  // Кубок ИРИП: demo accounts only look, hidden sections closed
 app.use('/camera-sso', require('./src/routes/securityAiSso').createRouter());
 app.use('/internal/security-ai', require('./src/routes/securityAi').createAuthorizer());
 // Machine-authenticated HUB routes must be mounted before attachApiKey.
@@ -151,7 +152,6 @@ app.use(sessionCsrfGuard);
 // STUDIE1 B297: self-registered students are read-only and see only the
 // sections allow-listed in src/auth/studentAccess.js.
 app.use(require('./src/auth/studentAccess').guard);
-app.use(require('./src/auth/demoAccounts').guard);  // Кубок ИРИП: demo accounts only look, hidden sections closed
 app.use(require('./src/auth/redactPeople').middleware); // Кубок ИРИП: no real names for students and demo accounts
 app.use('/api/v1/update-control', require('./src/routes/updateControlPublic'));
 // Remote compute workers connect outbound to these machine-authenticated routes.

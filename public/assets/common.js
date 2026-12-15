@@ -159,6 +159,9 @@
       request_timeout: 'Сервер не ответил вовремя',
       network_error: 'Нет связи с VPS',
       forbidden: 'Недостаточно прав для просмотра этого раздела',
+      demo_section_closed: 'Недоступно: это рабочее оборудование станции, его нельзя трогать',
+      demo_read_only: 'Недоступно: это рабочее оборудование станции, его нельзя трогать. Демо-учётка только смотрит',
+      receiver_not_for_students: 'Этот приёмник занят работой станции, его нельзя трогать. Выберите учебный приёмник',
       unauthenticated: 'Сеанс завершён. Выполните вход снова',
       not_found: 'Запрошенный API не найден. Возможно, сервер и веб-интерфейс разных версий',
       no_hub_available: 'HUB ещё не зарегистрирован или отключён',
@@ -499,7 +502,8 @@
     return !!currentUser && Array.isArray(currentUser.permissions) && currentUser.permissions.includes(key);
   }
   function canViewCameras() {
-    return hasPermission('antenna.read') && currentUser.camera_access_blocked !== true;
+    // Кубок ИРИП: demo accounts never see station cameras (working equipment).
+    return hasPermission('antenna.read') && currentUser.camera_access_blocked !== true && currentUser.demo !== true;
   }
   function auditResultLabel(result) {
     switch (result) {

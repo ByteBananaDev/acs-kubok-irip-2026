@@ -58,12 +58,21 @@ function demoDecision(method, path) {
   return studentReceiverAllowed(p) ? null : 'receiver_not_for_students';
 }
 
+const CLOSED_TEXT = 'Недоступно: это рабочее оборудование станции, его нельзя трогать.';
+const CLOSED_PAGE = `<!doctype html><html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Недоступно — ACS</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;font:16px/1.5 system-ui,sans-serif;
+background:#0f1724;color:#e6edf6}main{max-width:460px;padding:32px;text-align:center}
+h1{font-size:20px;margin:0 0 12px}p{color:#9fb0c6;margin:0 0 20px}a{color:#f5c542}</style></head>
+<body><main><h1>Раздел недоступен</h1><p>${CLOSED_TEXT} Демо-учётка может только смотреть.</p>
+<a href="/dashboard">Вернуться на главную</a></main></body></html>`;
+
 function guard(req, res, next) {
   if (!isDemo(req.user)) return next();
   const reason = demoDecision(req.method, req.path);
   if (!reason) return next();
-  if (req.path.startsWith('/api')) return res.status(403).json({ error: 'forbidden', reason });
-  return res.status(403).type('text/plain; charset=utf-8').send('Раздел недоступен демо-учётке');
+  if (req.path.startsWith('/api')) return res.status(403).json({ error: reason, message: CLOSED_TEXT });
+  return res.status(403).type('text/html; charset=utf-8').send(CLOSED_PAGE);
 }
 
 module.exports = { demoLogins, isDemo, hiddenSections, demoDecision, guard, SECTIONS };
