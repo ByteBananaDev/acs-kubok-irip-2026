@@ -4,6 +4,7 @@
 'use strict';
 
 const { studentReceiverAllowed } = require('./studentAccess');
+const roles = require('./roles');
 
 // Sections hidden from the menu for everyone (still open by direct link) and closed for demo
 // accounts even by link. ACS_HIDE_SECTIONS overrides the list; ACS_HIDE_SECTIONS=- hides nothing.
@@ -47,13 +48,19 @@ function isDemo(user) {
 
 const under = (p, prefix) => p === prefix || p.startsWith(prefix + '/') || p.startsWith(prefix + '.html');
 
-// Demo accounts may look at everything not hidden, but change nothing except retuning an allowed receiver.
+// Junior demo accounts (below operator) may look at everything not hidden, but change nothing except
+// retuning an allowed receiver. Senior ones (operator and up) work on the real equipment; the page
+// warns them first (common.js). Hidden sections stay closed for every demo account.
 const DEMO_WRITE_ALLOW = [/^\/api\/v1\/sdr\/[a-z0-9_]{1,32}\/tune$/, /^\/api\/logout$/];
 
-function demoDecision(method, path) {
+function isSeniorDemo(user) {
+  return isDemo(user) && roles.levelOfUser(user) >= roles.LEVELS.operator;
+}
+
+function demoDecision(method, path, senior = false) {
   const p = String(path || '/').replace(/\/+$/, '') || '/';
   if (hiddenSections().some(k => SECTIONS[k].some(prefix => under(p, prefix)))) return 'demo_section_closed';
-  if (['GET', 'HEAD', 'OPTIONS'].includes(String(method).toUpperCase())) return null;
+  if (senior || ['GET', 'HEAD', 'OPTIONS'].includes(String(method).toUpperCase())) return null;
   if (!DEMO_WRITE_ALLOW.some(re => re.test(p))) return 'demo_read_only';
   return studentReceiverAllowed(p) ? null : 'receiver_not_for_students';
 }
@@ -69,10 +76,14 @@ h1{font-size:20px;margin:0 0 12px}p{color:#9fb0c6;margin:0 0 20px}a{color:#f5c54
 
 function guard(req, res, next) {
   if (!isDemo(req.user)) return next();
-  const reason = demoDecision(req.method, req.path);
+  const reason = demoDecision(req.method, req.path, isSeniorDemo(req.user));
   if (!reason) return next();
   if (req.path.startsWith('/api')) return res.status(403).json({ error: reason, message: CLOSED_TEXT });
   return res.status(403).type('text/html; charset=utf-8').send(CLOSED_PAGE);
 }
 
-module.exports = { demoLogins, isDemo, hiddenSections, demoDecision, guard, SECTIONS };
+function demoContact() {
+  return String(process.env.ACS_DEMO_CONTACT || 'команде ACS').trim();
+}
+
+module.exports = { demoLogins, isDemo, isSeniorDemo, demoContact, hiddenSections, demoDecision, guard, SECTIONS };

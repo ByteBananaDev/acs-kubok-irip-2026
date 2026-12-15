@@ -7,7 +7,7 @@ const crypto = require('node:crypto');
 const db = require('../db');
 const { hashPassword } = require('../db/migrate');
 const roles = require('../auth/roles');
-const { isDemo, hiddenSections } = require('../auth/demoAccounts');
+const { isDemo, isSeniorDemo, demoContact, hiddenSections } = require('../auth/demoAccounts');
 const { cameraAccessBlocked } = roles;
 const {
   createSession, destroySession, destroyUserSessions,
@@ -218,7 +218,8 @@ router.post('/logout', (req, res) => {
 
 router.get('/me', (req, res) => {
   if (!req.user) return res.status(401).json({ error: 'unauthenticated' });
-  res.json({ user: { ...req.user, camera_access_blocked: cameraAccessBlocked(req.user), nav_hidden: hiddenSections(), demo: isDemo(req.user) } });
+  res.json({ user: { ...req.user, camera_access_blocked: cameraAccessBlocked(req.user), nav_hidden: hiddenSections(), demo: isDemo(req.user), demo_senior: isSeniorDemo(req.user),
+    demo_contact: isDemo(req.user) ? demoContact() : undefined } });
 });
 
 router.post('/change-password', requireAuth, express.json(), (req, res) => {

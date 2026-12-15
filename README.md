@@ -32,7 +32,7 @@ ACS_DATA_DIR=./data node tools/kubok_demo_accounts.js
 | `kubok_operator` | оператор | 5 |
 | `kubok_viewer`, `kubok_engineer`, `kubok_manager`, `kubok_admin` | наблюдатель, инженер, менеджер, администратор | экраны остальных ролей |
 
-Демо-учётки только смотрят: изменить они могут лишь частоту приёмника из `ACS_STUDENT_RECEIVERS`. Суперадминистратора среди них нет. Перед `npm start` задайте:
+Суперадминистратора среди демо-учёток нет. Студент, преподаватель и наблюдатель только смотрят: изменить они могут лишь частоту приёмника из `ACS_STUDENT_RECEIVERS`. Оператор и старше работают с реальным оборудованием: на каждой странице у них предупреждение, а в начале сеанса — подтверждение «Понимаю, продолжить». Контакт для вопросов задаётся `ACS_DEMO_CONTACT`. Перед `npm start` задайте:
 
 ```bash
 ACS_DEMO_NO2FA=kubok_student,kubok_teacher,kubok_viewer,kubok_operator,kubok_engineer,kubok_manager,kubok_admin

@@ -51,6 +51,9 @@ test('demo accounts only look; hidden sections are closed even by link', () => {
   assert.equal(demoDecision('GET', '/api/v1/wifi/clients'), 'demo_section_closed');
   assert.equal(demoDecision('POST', '/api/v1/sdr/hackrf/tune'), null);
   assert.equal(demoDecision('POST', '/api/logout'), null);
+  // operator and up: real actions allowed, hidden sections still closed
+  assert.equal(demoDecision('POST', '/api/v1/control/move', true), null);
+  assert.equal(demoDecision('GET', '/cameras', true), 'demo_section_closed');
   assert.ok(hiddenSections().includes('cameras'));
   process.env.ACS_HIDE_SECTIONS = '-';
   try { assert.deepEqual(hiddenSections(), []); } finally { delete process.env.ACS_HIDE_SECTIONS; }
