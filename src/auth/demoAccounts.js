@@ -99,7 +99,24 @@ h1{font-size:20px;margin:0 0 12px}p{color:#9fb0c6;margin:0 0 20px}a{color:#f5c54
 
 const SUPERADMIN_PAGE = CLOSED_PAGE.replace('Демо-учётка может только смотреть.', 'Раздел открыт только суперадминистратору.');
 
+// Owner's decision 16.12: the ACS Space map (launcher, installers, map archives) is downloaded by superadministrators
+// only, anonymous visitors included (the POST test kit keeps its own superadmin check). A request carrying a key (Authorization) is a machine already set up — it keeps updating.
+const MAP_DOWNLOADS = ['/map-launcher', '/map-launcher.json', '/map-installer', '/map-installer.json',
+  '/downloads/acs-map-launcher', '/api/v1/space/client-updates/download'];
+const MAP_TEXT = 'Скачивание карты ACS Space закрыто: скачать её может только суперадминистратор.';
+const MAP_PAGE = CLOSED_PAGE.replace('Раздел недоступен', 'Скачивание закрыто')
+  .replace(`${CLOSED_TEXT} Демо-учётка может только смотреть.`, MAP_TEXT);
+
+function mapDownloadClosed(req) {
+  const p = String(req.path || '/').replace(/\/+$/, '') || '/';
+  return (req.method === 'GET' || req.method === 'HEAD') && !isSuperadmin(req.user) && !req.get('authorization') && MAP_DOWNLOADS.some(x => under(p, x));
+}
+
 function guard(req, res, next) {
+  if (mapDownloadClosed(req)) {
+    if (req.path.startsWith('/api') || req.path.endsWith('.json')) return res.status(403).json({ error: 'map_download_closed', message: MAP_TEXT });
+    return res.status(403).type('text/html; charset=utf-8').send(MAP_PAGE);
+  }
   if (req.user && !isSuperadmin(req.user)) {
     const p = String(req.path || '/').replace(/\/+$/, '') || '/';
     if (inSections(superadminSections(), p)) {
@@ -118,4 +135,4 @@ function demoContact() {
   return String(process.env.ACS_DEMO_CONTACT || 'команде ACS').trim();
 }
 
-module.exports = { demoLogins, isDemo, isSeniorDemo, demoContact, hiddenSections, superadminSections, navHiddenFor, isSuperadmin, demoDecision, guard, SECTIONS };
+module.exports = { mapDownloadClosed, demoLogins, isDemo, isSeniorDemo, demoContact, hiddenSections, superadminSections, navHiddenFor, isSuperadmin, demoDecision, guard, SECTIONS };

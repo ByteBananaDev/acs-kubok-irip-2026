@@ -26,6 +26,7 @@
 
 
 <div class="card" id="meteorAiLink" style="display:none;margin-bottom:16px"><h2>ИИ Meteor / NVIDIA V100</h2><p class="muted">Модель, запросы, ответы, проверка связи и безопасное восстановление наведения.</p><a class="btn secondary" href="/meteor-ai">Открыть панель ИИ Meteor</a></div>
+<div class="card" id="rightsCard" style="display:none;margin-bottom:16px"><h2>Моя роль и права</h2><p><b id="rightsRole"></b> <span class="muted" id="rightsDesc"></span></p><div id="rightsList"></div></div>
 <div class="settings-grid">
 <div class="card">
 <h2>Смена пароля</h2>
@@ -145,6 +146,19 @@
       currentUser = await ACS.loadCurrentUser();
       if (!currentUser) return;
       ACS.renderTopBar();
+      if (currentUser.role_title) {   // Кубок ИРИП: the role and its rights, so roles differ visibly
+        document.getElementById('rightsRole').textContent = currentUser.role_title;
+        document.getElementById('rightsDesc').textContent = currentUser.role_desc || '';
+        const list = document.getElementById('rightsList');
+        for (const g of currentUser.rights || []) {
+          const row = document.createElement('p');
+          const head = document.createElement('b'); head.textContent = g.group + ': ';
+          row.append(head, document.createTextNode(g.items.join(' · ')));
+          list.append(row);
+        }
+        if (!(currentUser.rights || []).length) list.textContent = 'Прав нет.';
+        document.getElementById('rightsCard').style.display = '';
+      }
       if (currentUser.isBootstrap) {
         document.getElementById('bootstrapEmailRow').style.display = '';
         document.getElementById('bootstrap_email').required = true;

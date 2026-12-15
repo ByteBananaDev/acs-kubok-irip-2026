@@ -58,3 +58,37 @@ test('demo accounts only look; hidden sections are closed even by link', () => {
   process.env.ACS_HIDE_SECTIONS = '-';
   try { assert.deepEqual(hiddenSections(), []); } finally { delete process.env.ACS_HIDE_SECTIONS; }
 });
+
+test('map downloads: superadmin only, anonymous included; a keyed machine keeps updating', () => {
+  const { mapDownloadClosed, guard } = require('../../src/auth/demoAccounts');
+  const req = (path, user = null, auth = '', method = 'GET') => ({ path, method, user, get: (h) => (h === 'authorization' ? auth : '') });
+  const sa = { username: 'root', preset: 'superadmin', level: 40 };
+  const admin = { username: 'a', preset: 'admin', level: 30 };
+  for (const p of ['/map-installer', '/map-installer/windows', '/map-launcher', '/map-launcher/acs-map-launcher.zip', '/map-installer.json',
+    '/map-launcher.json', '/downloads/acs-map-launcher/acs-map-launcher.js', '/api/v1/space/client-updates/download/123']) {
+    assert.equal(mapDownloadClosed(req(p)), true, p);
+    assert.equal(mapDownloadClosed(req(p, admin)), true, p);
+    assert.equal(mapDownloadClosed(req(p, sa)), false, p);
+  }
+  assert.equal(mapDownloadClosed(req('/api/v1/space/client-updates/download/123', null, 'Bearer acs_x')), false);
+  assert.equal(mapDownloadClosed(req('/map-launcher/test-kit', admin, '', 'POST')), false);   // its own superadmin check
+  assert.equal(mapDownloadClosed(req('/map-installers-info')), false);
+  assert.equal(mapDownloadClosed(req('/dashboard', admin)), false);
+  let sent = null;
+  const res = { status(c) { sent = { c }; return this; }, type() { return this; }, json(b) { sent.b = b; return this; }, send(b) { sent.b = b; return this; } };
+  guard(req('/map-installer/windows'), res, () => { throw new Error('passed'); });
+  assert.equal(sent.c, 403); assert.match(sent.b, /только суперадминистратор/);
+});
+
+test('«Моя роль и права»: each role sees its own title and a different set of rights', () => {
+  const { myRights } = require('../../src/routes/auth');
+  const { permissionsForPreset } = require('../../src/auth/permissions');
+  const r = (preset) => myRights({ preset, permissions: permissionsForPreset(preset) });
+  const count = (x) => x.rights.reduce((n, g) => n + g.items.length, 0);
+  assert.equal(r('student').role_title, 'Студент');
+  assert.equal(r('admin').role_title, 'Администратор');
+  assert.ok(count(r('student')) < count(r('operator')) && count(r('operator')) < count(r('admin')));
+  assert.ok(r('admin').rights.some(g => g.group === 'Администрирование'));
+  assert.ok(!r('student').rights.some(g => g.group === 'Администрирование'));
+  assert.equal(myRights({ preset: 'x', permissions: [] }).role_title, 'Особая');
+});

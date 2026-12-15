@@ -220,8 +220,18 @@ router.get('/me', (req, res) => {
   if (!req.user) return res.status(401).json({ error: 'unauthenticated' });
   const camerasClosed = superadminSections().includes('cameras') && !isSuperadmin(req.user);
   res.json({ user: { ...req.user, camera_access_blocked: cameraAccessBlocked(req.user) || camerasClosed, nav_hidden: navHiddenFor(req.user), demo: isDemo(req.user), demo_senior: isSeniorDemo(req.user),
-    demo_contact: isDemo(req.user) ? demoContact() : undefined } });
+    demo_contact: isDemo(req.user) ? demoContact() : undefined, ...myRights(req.user) } });
 });
+
+// Кубок ИРИП: the «Моя роль и права» card in /settings — the role and the user's own rights in Russian, by group.
+function myRights(user) {
+  const { PERMISSIONS, GROUPS, ROLES } = require('../auth/permissions');
+  const own = new Set(user.permissions || []);
+  const role = ROLES.find(r => r.key === user.preset) || ROLES.find(r => r.key === 'custom');
+  const rights = GROUPS.map(g => ({ group: g.title, items: PERMISSIONS.filter(p => p.group === g.key && own.has(p.key)).map(p => p.title) }))
+    .filter(g => g.items.length);
+  return { role_title: role.title, role_desc: role.desc, rights };
+}
 
 router.post('/change-password', requireAuth, express.json(), (req, res) => {
   const { current_password, new_password } = req.body || {};
@@ -263,3 +273,4 @@ router.post('/change-password', requireAuth, express.json(), (req, res) => {
 });
 
 module.exports = router;
+module.exports.myRights = myRights;
