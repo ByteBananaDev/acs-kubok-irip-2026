@@ -170,10 +170,15 @@ if(new URLSearchParams(location.search).get('popout')==='1'){
       const raw=JSON.parse(localStorage.getItem(storageKey())||'null');
       if(Array.isArray(raw)&&raw.length===4) selected=raw.map(Number);
     }catch(_){}
-    selected=selected.map((n,i)=>Number.isInteger(n)&&n>=1&&n<=meta.channel_count?n:i+1);
+    const ok=channelIds(), def=defaultChannels();
+    selected=selected.map((n,i)=>Number.isInteger(n)&&ok.includes(n)?n:def[i]);
   }
 
   function save(){ localStorage.setItem(storageKey(),JSON.stringify(selected)); }
+  // 16.12: the server may show only some channels (e.g. 3 and 7): windows take the listed ids, one window per camera, up to 4.
+  function channelIds(){ return (meta?.channels||[]).map(c=>Number(c.id)); }
+  function defaultChannels(){ const a=channelIds(); return [0,1,2,3].map(i=>a.length?a[i%a.length]:i+1); }
+  function gridSlots(){ return popoutMode?[1]:[1,2,3,4].slice(0,Math.max(1,Math.min(4,channelIds().length))); }
 
   function ptzSpeedStorageKey(){
     const who=user?.id??user?.username??'anon';
@@ -335,7 +340,7 @@ if(new URLSearchParams(location.search).get('popout')==='1'){
       btn.onpointercancel=release;
       btn.onlostpointercapture=release;
     });
-    const renderedSlots=popoutMode?[1]:[1,2,3,4];
+    const renderedSlots=gridSlots();
     for(const slot of renderedSlots){
       const img=$('img-'+slot), cam=$('cam-'+slot), state=$('state-'+slot);
       if(!img||!cam||!state) continue;
@@ -639,7 +644,7 @@ if(new URLSearchParams(location.search).get('popout')==='1'){
 
   function render(){
     renderStatus();
-    $('grid').innerHTML=(popoutMode?[1]:[1,2,3,4]).map(card).join('');
+    $('grid').innerHTML=gridSlots().map(card).join('');
     bind();
     syncPinButtons();
     if(!popoutMode) setActiveGridSlot(activeGridSlot);
@@ -656,7 +661,7 @@ if(new URLSearchParams(location.search).get('popout')==='1'){
   }
 
   $('refreshAll').onclick=()=>{ for(let i=1;i<=4;i++) restart(i); };
-  $('resetChannels').onclick=()=>{ selected=[1,2,3,4]; save(); render(); };
+  $('resetChannels').onclick=()=>{ selected=defaultChannels(); save(); render(); };
 
   window.addEventListener('acs:mini-camera-change',syncPinButtons);
   // B382: a click outside the camera windows gives the arrow keys back to the page
@@ -668,7 +673,7 @@ if(new URLSearchParams(location.search).get('popout')==='1'){
     if(!popoutMode) ACS.renderTopBar();
     meta=await ACS.api('/api/cameras/nvr');
     if(popoutMode){
-      if(!Number.isInteger(requestedPopoutChannel)||requestedPopoutChannel<1||requestedPopoutChannel>meta.channel_count){
+      if(!Number.isInteger(requestedPopoutChannel)||!channelIds().includes(requestedPopoutChannel)){
         throw new Error('Некорректный канал отдельного окна');
       }
       selected[0]=requestedPopoutChannel;

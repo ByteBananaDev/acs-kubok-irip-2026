@@ -4,7 +4,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '1.8.4.17';
+  const VERSION = '1.8.4.18';
   const CLIENT_BUILD = '1.8.4.2-lasttest171-perfan1-b435';
   const DEFAULT_TIMEOUT_MS = 15000;
 
@@ -471,36 +471,15 @@
     }
   }
 
-  // Кубок ИРИП: senior demo accounts act on the real station. A banner stays on every page and the
-  // first page of a session asks them to confirm they understand.
-  function showRealEquipmentWarning(user) {
-    const contact = String(user.demo_contact || 'команде ACS');
-    const text = 'Вы работаете с реальным оборудованием станции: ваши действия меняют его состояние. '
-      + 'Пожалуйста, соблюдайте осторожность. По вопросам пишите ' + contact + '.';
-    if (!document.getElementById('acsRealEquipmentBanner')) {
-      const bar = document.createElement('div');
-      bar.id = 'acsRealEquipmentBanner';
-      bar.setAttribute('role', 'alert');
-      bar.style.cssText = 'position:sticky;top:0;z-index:9999;padding:8px 16px;background:#7a1f1f;color:#fff;font:14px/1.4 system-ui,sans-serif;text-align:center';
-      bar.textContent = '⚠ ' + text;
-      document.body.prepend(bar);
-    }
-    let seen = false;
-    try { seen = sessionStorage.getItem('acsRealEquipmentAck') === '1'; } catch (_) {}
-    if (seen || document.getElementById('acsRealEquipmentAsk')) return; // /api/me can load twice per page
-    const box = document.createElement('div');
-    box.id = 'acsRealEquipmentAsk';
-    box.style.cssText = 'position:fixed;inset:0;z-index:10000;display:grid;place-items:center;background:rgba(0,0,0,.6)';
-    box.innerHTML = '<div role="dialog" aria-modal="true" style="max-width:440px;margin:16px;padding:24px;border-radius:8px;background:#fff;color:#111;font:15px/1.5 system-ui,sans-serif">'
-      + '<h2 style="margin:0 0 12px;font-size:18px">Реальное оборудование</h2><p style="margin:0 0 16px"></p>'
-      + '<button type="button" style="padding:8px 16px;font:inherit;cursor:pointer">Понимаю, продолжить</button></div>';
-    box.querySelector('p').textContent = text;
-    box.querySelector('button').addEventListener('click', () => {
-      try { sessionStorage.setItem('acsRealEquipmentAck', '1'); } catch (_) {}
-      box.remove();
-    });
-    document.body.append(box);
-    box.querySelector('button').focus();
+  // Кубок ИРИП: demo accounts see one short line on every page: the station is real.
+  function showRealEquipmentWarning() {
+    if (document.getElementById('acsRealEquipmentBanner')) return;
+    const bar = document.createElement('div');
+    bar.id = 'acsRealEquipmentBanner';
+    bar.setAttribute('role', 'note');
+    bar.style.cssText = 'position:sticky;top:0;z-index:9999;padding:6px 16px;background:#6b4a12;color:#fff;font:14px/1.4 system-ui,sans-serif;text-align:center';
+    bar.textContent = 'Это реальная система';
+    document.body.prepend(bar);
   }
 
   let currentUser = null;
@@ -508,7 +487,7 @@
     try {
       const result = await api('/api/me', { timeoutMs: 10000 });
       currentUser = result?.user || null;
-      if (currentUser?.demo_senior) {
+      if (currentUser?.demo) {
         const u = currentUser;
         if (document.body) showRealEquipmentWarning(u);
         else document.addEventListener('DOMContentLoaded', () => showRealEquipmentWarning(u), { once: true });

@@ -20,6 +20,7 @@ const API_READ_ALLOW = [
   '/api/health',
   '/api/ready',
   '/api/status',            // version and counts: the shell shows "VPS offline" without it
+  '/api/ha/status',         // the shell polls it on every page; read-only
   '/api/permissions/catalog',
   '/api/register',
   '/api/v1/maintenance',
