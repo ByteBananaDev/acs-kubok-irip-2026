@@ -27,11 +27,11 @@ function canEditCameras(user) {
   return !!user && Array.isArray(user.permissions) && user.permissions.includes('users.manage');
 }
 
-// Owner 16.12: everyone below superadmin sees only the cameras on the two drives, ТНА 3.5Г (С) without PTZ and ТНА 2.4П.
+// Owner 16.12: everyone below superadmin sees one camera, the one on ТНА 2.4П (the rest — privacy).
 // ACS_CAMERA_CHANNELS lists the channel ids they see (comma-separated); the superadmin sees every channel.
 function visibleChannels() {
   const raw = process.env.ACS_CAMERA_CHANNELS;
-  return new Set(String(raw === undefined ? '3,7' : raw).split(',').map(x => Number(x.trim())).filter(Number.isInteger));
+  return new Set(String(raw === undefined ? '7' : raw).split(',').map(x => Number(x.trim())).filter(Number.isInteger));
 }
 function channelsFor(user) {
   if (roles.levelOfUser(user) >= roles.LEVELS.superadmin) return NVR_CHANNELS;
@@ -147,6 +147,7 @@ router.get('/nvr', requirePermission('antenna.read'), (req, res) => {
     slots: NVR_SLOT_COUNT,
     channel_count: channelsFor(req.user).length,
     channels: channelsFor(req.user),
+    channels_limited: channelsFor(req.user).length < NVR_CHANNELS.length,
     ptz_channels: channelsFor(req.user).filter(c => c.ptz).map(c => c.id),
     default_channels: [1, 2, 3, 4],
     hub_id: hubId,

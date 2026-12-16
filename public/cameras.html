@@ -226,11 +226,12 @@ if(new URLSearchParams(location.search).get('popout')==='1'){
   function renderStatus(){
     const ptz=(meta.channels||[]).filter(c=>c.ptz).map(c=>c.id);
     $('statusRow').innerHTML=
-      '<span class="pill">4 окна</span>'+
+      '<span class="pill">'+gridSlots().length+' '+(gridSlots().length===1?'окно':'окна')+'</span>'+
       '<span class="pill">'+esc(meta.source_label||'Б419')+' · '+meta.channel_count+' каналов</span>'+
       (ptz.length?'<span class="pill">PTZ · '+esc(ptz.join(', '))+'</span>':'')+
       '<span class="pill '+(meta.hub_online?'ok':'err')+'">HUB '+(meta.hub_online?'ONLINE':'OFFLINE')+'</span>';
-    $('channelStrip').innerHTML=meta.channels.map(c=>'<span>'+esc(c.label)+'</span>').join('');
+    $('channelStrip').innerHTML=meta.channels.map(c=>'<span>'+esc(c.label)+'</span>').join('')+
+      (meta.channels_limited?'<span class="muted">Остальные камеры недоступны для просмотра по причинам приватности.</span>':'');
   }
 
   function card(slot){

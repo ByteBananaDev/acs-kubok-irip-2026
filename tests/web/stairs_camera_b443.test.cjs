@@ -25,7 +25,9 @@ const get = (port, p) => new Promise((ok, no) => http.get({ port, path: p }, (r)
     assert.equal(all.channel_count, 11);
     user = { id: 2, level: roles.LEVELS.admin, preset: 'admin', permissions: ['antenna.read'] };
     const st = (await get(port, '/api/cameras/nvr')).json;
-    assert.deepEqual(st.channels.map((c) => c.id), [3, 7]);   // 16.12: only ТНА 3.5Г (С) and ТНА 2.4П
+    assert.deepEqual(st.channels.map((c) => c.id), [7]);   // 16.12: only ТНА 2.4П; the rest — privacy
+    assert.equal(st.channels_limited, true);
+    assert.equal((await get(port, '/api/cameras/nvr/3/stream')).json.reason, 'camera_hidden');
     assert.equal((await get(port, '/api/cameras/nvr/8/stream')).json.reason, 'camera_hidden');
     assert.equal((await get(port, '/api/cameras/nvr/11/stream')).json.reason, 'camera_hidden');
     const src = fs.readFileSync(path.join(__dirname, '../../src/routes/cameras.js'), 'utf8');
