@@ -83,16 +83,19 @@ function isDemo(user) {
 // Junior demo accounts (below operator) may look at everything not hidden, but change nothing except
 // retuning an allowed receiver. Senior ones (operator and up) work on the real equipment; the page
 // warns them first (common.js). Hidden sections stay closed for every demo account.
-const DEMO_WRITE_ALLOW = [/^\/api\/v1\/sdr\/[a-z0-9_]{1,32}\/tune$/, /^\/api\/v1\/measurements$/, /^\/api\/logout$/];
+// Owner 16.12: every demo account, whatever its role, only looks. It may retune a receiver, save a measurement, ask for a
+// pass or orbit calculation (POST that changes nothing) and sign out — no password, e-mail, settings or anything else.
+const DEMO_WRITE_ALLOW = [/^\/api\/v1\/sdr\/[a-z0-9_]{1,32}\/tune$/, /^\/api\/v1\/measurements$/, /^\/api\/logout$/,
+  /^\/api\/v1\/tracking\/plan$/, /^\/api\/v1\/space\/(?:[a-z0-9_-]+\/)*(?:states|track|passes)$/];
 
 function isSeniorDemo(user) {
   return isDemo(user) && roles.levelOfUser(user) >= roles.LEVELS.operator;
 }
 
-function demoDecision(method, path, senior = false) {
+function demoDecision(method, path) {
   const p = String(path || '/').replace(/\/+$/, '') || '/';
   if (inSections(hiddenSections(), p)) return 'demo_section_closed';
-  if (senior || ['GET', 'HEAD', 'OPTIONS'].includes(String(method).toUpperCase())) return null;
+  if (['GET', 'HEAD', 'OPTIONS'].includes(String(method).toUpperCase())) return null;
   if (!DEMO_WRITE_ALLOW.some(re => re.test(p))) return 'demo_read_only';
   return studentReceiverAllowed(p) ? null : 'receiver_not_for_students';
 }
@@ -134,7 +137,7 @@ function guard(req, res, next) {
     }
   }
   if (!isDemo(req.user)) return next();
-  const reason = demoDecision(req.method, req.path, isSeniorDemo(req.user));
+  const reason = demoDecision(req.method, req.path);
   if (!reason) return next();
   if (req.path.startsWith('/api')) return res.status(403).json({ error: reason, message: CLOSED_TEXT });
   return res.status(403).type('text/html; charset=utf-8').send(CLOSED_PAGE);

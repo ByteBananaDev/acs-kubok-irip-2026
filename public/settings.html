@@ -28,7 +28,7 @@
 <div class="card" id="meteorAiLink" style="display:none;margin-bottom:16px"><h2>ИИ Meteor / NVIDIA V100</h2><p class="muted">Модель, запросы, ответы, проверка связи и безопасное восстановление наведения.</p><a class="btn secondary" href="/meteor-ai">Открыть панель ИИ Meteor</a></div>
 <div class="card" id="rightsCard" style="display:none;margin-bottom:16px"><h2>Моя роль и права</h2><p><b id="rightsRole"></b> <span class="muted" id="rightsDesc"></span></p><div id="rightsList"></div></div>
 <div class="settings-grid">
-<div class="card">
+<div class="card" id="passwordCard">
 <h2>Смена пароля</h2>
 <p class="muted" style="margin-bottom:18px;">После смены пароля все ваши сессии будут завершены — потребуется войти заново.</p>
 <div id="msg"></div>
@@ -159,16 +159,20 @@
         if (!(currentUser.rights || []).length) list.textContent = 'Прав нет.';
         document.getElementById('rightsCard').style.display = '';
       }
+      if (currentUser.demo) {   // Кубок ИРИП: a test account changes nothing here — no password, e-mail or settings
+        document.getElementById('passwordCard').style.display = 'none';
+        document.getElementById('rightsDesc').textContent = (currentUser.role_desc || '') + ' Это тестовая учётка: пароль, почту и настройки менять нельзя.';
+      }
       if (currentUser.isBootstrap) {
         document.getElementById('bootstrapEmailRow').style.display = '';
         document.getElementById('bootstrap_email').required = true;
         document.getElementById('bootstrap_email').value = currentUser.email || '';
       }
-      if (ACS.hasPermission('users.manage')) {
+      if (!currentUser.demo && ACS.hasPermission('users.manage')) {
         document.getElementById('mailCard').style.display = '';
         await loadMailSettings();
       }
-      if (ACS.atLeast('admin')) {
+      if (!currentUser.demo && ACS.atLeast('admin')) {
         document.getElementById('meteorAiLink').style.display = '';
         document.getElementById('maintCard').style.display = '';
         await loadMaintenance();
