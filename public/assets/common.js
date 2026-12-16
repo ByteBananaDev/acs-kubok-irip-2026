@@ -4,7 +4,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '1.8.4.20';
+  const VERSION = '1.8.4.21';
   const CLIENT_BUILD = '1.8.4.2-lasttest171-perfan1-b435';
   const DEFAULT_TIMEOUT_MS = 15000;
 
@@ -480,7 +480,7 @@
     bar.id = 'acsRealEquipmentBanner';
     bar.setAttribute('role', 'note');
     bar.style.cssText = 'position:sticky;top:0;z-index:9999;padding:6px 16px;background:#6b4a12;color:#fff;font:14px/1.4 system-ui,sans-serif;text-align:center';
-    bar.textContent = 'Вы используете реальный сервис управления антеннами Космоцентра Института. Пожалуйста, не вмешивайтесь в его работу.';
+    bar.textContent = 'Вы используете реальный сервис управления антеннами Космоцентра Института. Станция работает в штатном режиме — не мешайте ей.';
     document.body.prepend(bar);
   }
 
