@@ -114,6 +114,11 @@ app.use((req, res, next) => {
 });
 
 app.use(cookieParser());
+// B458: path guards below compare req.path as sent, while express.static decodes
+// it. A browser never percent-encodes letters, digits or '-._~' and never sends
+// '//', so such paths only exist to slip past a guard: refuse them up front.
+app.use((req, res, next) => (/%(?:2[deDEfF]|3[0-9]|4[1-9a-fA-F]|5[0-9aA]|5[fF]|6[1-9a-fA-F]|7[0-9aA]|7[eE])|\/\//.test(req.path)
+  ? res.status(404).type('text/plain').send('Not found') : next()));
 app.use((req, res, next) => {
   res.setHeader('X-ACS-Build', ACS_BUILD);
   // Dynamic APIs and the small frontend must never be mixed across deployments.
@@ -146,6 +151,9 @@ const nasSsoRoutes = require('./src/routes/nasSso');
 app.use('/api/v1/nas-sso', nasSsoRoutes.api);
 
 app.use(attachApiKey);
+// B458: the same section and test-account rules for API-key requests (the first
+// pass above ran before the key's owner was known).
+app.use((req, res, next) => (req.apiKey ? require('./src/auth/demoAccounts').guard(req, res, next) : next()));
 app.use(require('./src/util/actions').trackRequest);
 app.use(require('./src/auth/cameraAccess').protectCameras);
 app.use('/api', enforceApiKeyScope);
@@ -578,16 +586,21 @@ const sdrBroker = require('./src/sdr').init({
   publicOrigin: productionReport.publicUrl || process.env.ACS_PUBLIC_URL || null,
 });
 server.on('upgrade', (req, socket, head) => {
-  // Space claims only /api/v1/space/ws. HUB websocket behaviour is unchanged.
-  if (spaceIntegration.handleUpgrade(req, socket, head)) return;
-  if (sdrBroker.handleUpgrade(req, socket, head)) return;
-  const { url } = req;
-  if (url === '/hub/ws' && wsOriginAllowed(req)) {
-    wssHub.handleUpgrade(req, socket, head, (ws) => wssHub.emit('connection', ws, req));
-  } else {
-    socket.write('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n');
-    socket.destroy();
+  // B458: a malformed request-target must never take the whole process down.
+  try {
+    // Space claims only /api/v1/space/ws. HUB websocket behaviour is unchanged.
+    if (spaceIntegration.handleUpgrade(req, socket, head)) return;
+    if (sdrBroker.handleUpgrade(req, socket, head)) return;
+    const { url } = req;
+    if (url === '/hub/ws' && wsOriginAllowed(req)) {
+      wssHub.handleUpgrade(req, socket, head, (ws) => wssHub.emit('connection', ws, req));
+      return;
+    }
+  } catch (e) {
+    log.warn(`ws upgrade refused: ${e.code || e.message}`);
   }
+  try { socket.write('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n'); } catch (_) {}
+  socket.destroy();
 });
 
 // Whenever a command is enqueued, push to live hub.

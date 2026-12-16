@@ -362,6 +362,8 @@ function executionEvent(runId,type,payload={}) {
 router.post('/:id/run', requirePermission('compute.sandbox.run'), (req, res) => {
   const s = db.prepare('SELECT * FROM scripts WHERE id=?').get(req.params.id);
   if (!s) return res.status(404).json({ error: 'not_found' });
+  // B458: run only your own script (or as a senior admin), like read/edit.
+  if (!canEdit(req.user, s)) return res.status(403).json({ error: 'forbidden_not_author' });
   const language = LANGS.has(s.language) ? s.language : 'python';
   const resources = sandbox.normalizeResources(req.body?.resources || {});
   const requestedTarget = String(req.body?.target || 'local');
@@ -594,11 +596,16 @@ router.post('/runs/:runId/resume', requirePermission('compute.sandbox.run'), (re
 router.get('/runs/:runId', (req, res) => {
   const r = db.prepare('SELECT * FROM script_runs WHERE id=?').get(req.params.runId);
   if (!r) return res.status(404).json({ error: 'not_found' });
+  // B458: a run is visible to whoever started it, the script's author or a senior admin.
+  const owner = db.prepare('SELECT owner_user_id FROM scripts WHERE id=?').get(r.script_id);
+  if (r.user_id !== req.user.id && !(owner && canEdit(req.user, owner))) return res.status(404).json({ error: 'not_found' });
   res.json({ run: r, compute_job: r.compute_job_id ? remote.jobView(r.compute_job_id) : null });
 });
 
 // ── recent runs for a script ──
 router.get('/:id/runs', (req, res) => {
+  const s = db.prepare('SELECT owner_user_id FROM scripts WHERE id=?').get(req.params.id);
+  if (!s || !canEdit(req.user, s)) return res.status(404).json({ error: 'not_found' });   // B458
   const rows = db.prepare(
     'SELECT id, status, exit_code, duration_ms, started_at, finished_at FROM script_runs WHERE script_id=? ORDER BY started_at DESC LIMIT 20'
   ).all(req.params.id);

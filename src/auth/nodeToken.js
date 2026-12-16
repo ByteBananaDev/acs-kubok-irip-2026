@@ -52,4 +52,35 @@ function requireNode(req, res, next) {
   next();
 }
 
-module.exports = { requireNode, fingerprintFor };
+// B458: role of a node credential. Fleet agents (agent-*, role "agent") and the
+// other machine tokens must not use HUB-only routes (HA copy of the database,
+// backup mirror with the server secrets).
+function isAgentNode(id) {
+  const s = String(id || '');
+  if (/^agent-/i.test(s)) return true;
+  if (!/^[a-zA-Z0-9._:-]{2,96}$/.test(s)) return false;
+  const root = String(process.env.ACS_NODE_CONTROL_ROOT || '/var/lib/acs-vps/node-control');
+  const row = readJson(path.join(root, 'auth', s + '.json'));
+  return String(row?.role || '').toLowerCase() === 'agent';
+}
+function hubNodeIds() {
+  const ids = new Set(String(process.env.ACS_HUB_NODE_IDS || process.env.ACS_NAS_HUB_NODE_ID || 'hub-01')
+    .split(',').map(s => s.trim()).filter(Boolean));
+  try {
+    for (const r of require('../db').prepare("SELECT id FROM devices WHERE device_type = 'hub' AND enabled = 1").all()) ids.add(String(r.id));
+  } catch (_) {}
+  return ids;
+}
+function isHubNode(id) {
+  return !!id && !isAgentNode(id) && hubNodeIds().has(String(id));
+}
+// requireNode, then only a HUB node id passes.
+function requireHubNode(req, res, next) {
+  requireNode(req, res, () => {
+    if (isHubNode(req.nodeId)) return next();
+    try { require('../util/logger').warn(`node ${req.nodeId} refused on HUB-only route ${req.path}`); } catch (_) {}
+    return res.status(403).json({ error: 'hub_node_required' });
+  });
+}
+
+module.exports = { requireNode, requireHubNode, fingerprintFor, isAgentNode, isHubNode };

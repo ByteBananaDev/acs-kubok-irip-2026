@@ -580,7 +580,8 @@ function createSdrBroker({
     try { return origins.has(new URL(raw).origin); } catch (_) { return false; }
   }
   function matchPath(rawUrl) {
-    const p = new URL(rawUrl, 'http://localhost').pathname;
+    let p;
+    try { p = new URL(rawUrl, 'http://localhost').pathname; } catch (_) { return false; }   // B458
     if (p === '/ws/v1/sdr' || p === '/api/v1/sdr/ws') return { receivers: null };
     const m = /^\/ws\/v1\/sdr\/([a-z0-9_]{1,32})\/spectrum$/.exec(p);
     if (m) return { receivers: [m[1]] };

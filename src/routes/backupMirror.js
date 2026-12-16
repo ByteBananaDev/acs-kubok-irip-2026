@@ -6,12 +6,12 @@
 // Mounted before attachApiKey: the node token is not a user API key.
 
 const express = require('express');
-const { requireNode } = require('../auth/nodeToken');
+const { requireHubNode } = require('../auth/nodeToken');
 const mirror = require('../services/backupMirror');
 const log = require('../util/logger');
 
 const router = express.Router();
-router.use(requireNode);
+router.use(requireHubNode);   // B458: the HUB only, not every node token
 
 let creating = null;
 router.post('/vps-snapshot', async (req, res) => {

@@ -387,8 +387,8 @@
       const ago = Math.floor((Date.now()/1000) - s.started_at);
       const left = Math.max(0, s.duration_sec - ago);
       $('#trackCurrent').innerHTML =
-        '#' + s.id + '<br>цель: <b>' + s.target_type + '</b>' +
-        (s.target_params ? ' ' + JSON.stringify(s.target_params) : '') +
+        '#' + s.id + '<br>цель: <b>' + ACS.escapeHtml(s.target_type) + '</b>' +
+        (s.target_params ? ' ' + ACS.escapeHtml(JSON.stringify(s.target_params)) : '') +
         '<br>прошло: ' + ago + 'с · осталось: ' + left + 'с' +
         '<br>шаг: ' + s.step_sec + ' сек';
       $('#btnTrackStop').style.display = '';

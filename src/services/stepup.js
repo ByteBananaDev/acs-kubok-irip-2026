@@ -43,24 +43,41 @@ function required(user) {
   return !isBootstrap(user);
 }
 
-function grantKey(userId, purpose) { return `${userId}:${purpose}`; }
+// B458: a grant belongs to the session that proved the e-mail code, not to
+// every session of the user.
+function grantKey(user, purpose) { return `${user.id}:${user.sessionId || ''}:${purpose}`; }
 
-function grant(userId, purpose) {
-  grants.set(grantKey(userId, purpose), Date.now() + GRANT_TTL_MS);
+function grant(user, purpose) {
+  grants.set(grantKey(user, purpose), Date.now() + GRANT_TTL_MS);
+}
+
+// B458: wrong step-up codes are counted per user across challenges.
+const FAIL_WINDOW_MS = 30 * 60 * 1000, MAX_FAILS = 10;
+const fails = new Map();
+function blocked(userId) {
+  const b = fails.get(userId);
+  if (!b || Date.now() - b.first > FAIL_WINDOW_MS) { fails.delete(userId); return false; }
+  return b.count >= MAX_FAILS;
+}
+function failed(userId) {
+  let b = fails.get(userId);
+  if (!b || Date.now() - b.first > FAIL_WINDOW_MS) { b = { first: Date.now(), count: 0 }; fails.set(userId, b); }
+  b.count++;
 }
 
 // Does the user currently hold a valid step-up grant for this purpose?
 function has(user, purpose) {
   if (!required(user)) return true;
-  const exp = grants.get(grantKey(user.id, purpose));
+  const exp = grants.get(grantKey(user, purpose));
   if (!exp) return false;
-  if (Date.now() > exp) { grants.delete(grantKey(user.id, purpose)); return false; }
+  if (Date.now() > exp) { grants.delete(grantKey(user, purpose)); return false; }
   return true;
 }
 
 // Begin a step-up: email a code. Returns {auto} for bootstrap, else challenge.
 async function start(user, purpose) {
-  if (!required(user)) { grant(user.id, purpose); return { auto: true }; }
+  if (!required(user)) { grant(user, purpose); return { auto: true }; }
+  if (blocked(user.id)) { const e = new Error('too_many_attempts'); e.code = 'too_many_attempts'; throw e; }
 
   const u = db.prepare('SELECT email FROM users WHERE id = ?').get(user.id);
   const email = u?.email || null;
@@ -72,12 +89,17 @@ async function start(user, purpose) {
     INSERT INTO step_up_challenges (id, user_id, purpose, code_hash, expires_at, attempts, created_at)
     VALUES (?, ?, ?, ?, ?, 0, ?)
   `).run(id, user.id, purpose, sha256(code), t + CODE_TTL_SEC, t);
+  // B458: one open challenge per user and purpose.
+  db.prepare('DELETE FROM step_up_challenges WHERE user_id = ? AND purpose = ? AND id != ?').run(user.id, purpose, id);
 
   let testMode = true;
   try {
     if (email) { const r = await mailer.sendActionCode(email, code, label(purpose)); testMode = !!r.testMode; }
   } catch (e) {
     log.error(`stepup mail failed: ${e.message}`);
+    // B458: a code that could not be delivered is dropped, never only logged.
+    db.prepare('DELETE FROM step_up_challenges WHERE id = ?').run(id);
+    const err = new Error('mail_failed'); err.code = 'mail_failed'; throw err;
   }
   if (testMode || !email) log.info(`[stepup:TEST] ${purpose} code for ${user.username}: ${code}`);
 
@@ -95,13 +117,15 @@ function verify(user, challengeId, code, purpose) {
   const ch = db.prepare('SELECT * FROM step_up_challenges WHERE id = ?').get(challengeId);
   if (!ch || ch.user_id !== user.id || ch.purpose !== purpose) return { error: 'challenge_invalid' };
   if (nowSec() > ch.expires_at) { db.prepare('DELETE FROM step_up_challenges WHERE id = ?').run(challengeId); return { error: 'code_expired' }; }
-  if (ch.attempts >= MAX_ATTEMPTS) return { error: 'too_many_attempts' };
+  if (ch.attempts >= MAX_ATTEMPTS || blocked(user.id)) return { error: 'too_many_attempts' };
   if (sha256(String(code)) !== ch.code_hash) {
+    failed(user.id);
     db.prepare('UPDATE step_up_challenges SET attempts = attempts + 1 WHERE id = ?').run(challengeId);
     return { error: 'code_invalid', attempts_left: MAX_ATTEMPTS - ch.attempts - 1 };
   }
   db.prepare('DELETE FROM step_up_challenges WHERE id = ?').run(challengeId);
-  grant(user.id, purpose);
+  grant(user, purpose);
+  fails.delete(user.id);
   return { ok: true };
 }
 

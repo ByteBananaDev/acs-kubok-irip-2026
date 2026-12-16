@@ -222,8 +222,11 @@ function identity(u) {
     sub: Number(u.id),
     username: String(u.username),
     display_name: String(u.full_name || u.username),
-    role: String(u.preset || 'viewer'),
-    level: require('./roles').levelOfUser(u),
+    // B458: a competition test account reaches the NAS as a student, never with its nominal role.
+    role: require('./demoAccounts').isDemo(u) ? 'student' : String(u.preset || 'viewer'),
+    level: require('./demoAccounts').isDemo(u)
+      ? Math.min(require('./roles').levelOfUser(u), require('./roles').LEVELS.student)
+      : require('./roles').levelOfUser(u),
     issued_at: now(),
   };
 }

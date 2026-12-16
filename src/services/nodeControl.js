@@ -97,6 +97,19 @@ function verifyNodeToken(nodeId, token){
   const a=Buffer.from(expected,'hex'), b=Buffer.from(got,'hex');
   return a.length===b.length && crypto.timingSafeEqual(a,b);
 }
+// B458: which node a token belongs to (null if none), so routes can check its role.
+function nodeIdForToken(token){
+  ensure();
+  const raw=String(token||'');
+  if(!raw)return null;
+  let rows=[];
+  try{rows=fs.readdirSync(AUTH_DIR,{withFileTypes:true}).filter(x=>x.isFile()&&x.name.endsWith('.json'));}catch(_){return null;}
+  for(const row of rows){
+    const id=row.name.slice(0,-5);
+    try{if(verifyNodeToken(id,raw))return id;}catch(_){}
+  }
+  return null;
+}
 function verifyAnyNodeToken(token){
   ensure();
   const raw=String(token||'');
@@ -551,7 +564,7 @@ function privateResearchEndpoints(){
   return out;
 }
 
-module.exports={
+module.exports={nodeIdForToken,
   PROTOCOL,LEGACY_PROTOCOL,PROFILES,ROOT,ONLINE_SEC,profiles,listNodes,latestReport,desiredFor,machineDesiredFor,ingestReport,
   setProfile,prepareProfile,setServices,setStoragePolicy,setDataFlowPolicy,issueProbe,compatibility,versionAtLeast,privateResearchEndpoints,
   workerBootstrapFor,ensureWorkerBootstrap,publicWorkerBootstrap,issueNodeBootstrapToken,nodeAuthStatus,verifyNodeToken,verifyAnyNodeToken,enqueueOperation,listOperations,readOperation,

@@ -115,19 +115,21 @@
       const r = await ACS.api('/api/v1/schedule?limit=200');
       const list = $('#taskList');
       if (!r.tasks.length) { list.innerHTML = '<div style="padding:24px;text-align:center;color:var(--text-mute);">нет задач</div>'; $('#counter').textContent=''; return; }
+      const e = ACS.escapeHtml; // B458: task fields are written by other users
       list.innerHTML = r.tasks.map(t => {
         const p = t.payload || {};
         let params = '';
         if (t.task_type==='tracking') params = 'цель: '+(p.target_type||'?');
         else if (t.task_type==='scanning') params = 'сетка '+p.width+'×'+p.height+'° @'+p.step+'°';
         else if (t.task_type==='sdr_record') params = p.label||'';
+        params = e(params);
         const canCancel = t.status==='planned' && canWrite();
         return '<div class="task-row">'+
           '<div class="tt">'+fmtTs(t.start_at)+'</div>'+
-          '<div><span class="pill">'+t.task_type+'</span></div>'+
-          '<div style="font-size:12px;color:var(--text-soft);">'+(t.name?('<b>'+t.name+'</b> '):'')+params+'</div>'+
-          '<div><span class="pill" style="color:'+(STATUS_COLOR[t.status]||'var(--text)')+'">'+t.status+'</span></div>'+
-          '<div style="text-align:right;">'+(canCancel?'<button class="btn secondary" style="height:26px;padding:0 10px;font-size:11px;" data-cancel="'+t.id+'">Отменить</button>':'')+'</div>'+
+          '<div><span class="pill">'+e(t.task_type)+'</span></div>'+
+          '<div style="font-size:12px;color:var(--text-soft);">'+(t.name?('<b>'+e(t.name)+'</b> '):'')+params+'</div>'+
+          '<div><span class="pill" style="color:'+(STATUS_COLOR[t.status]||'var(--text)')+'">'+e(t.status)+'</span></div>'+
+          '<div style="text-align:right;">'+(canCancel?'<button class="btn secondary" style="height:26px;padding:0 10px;font-size:11px;" data-cancel="'+Number(t.id)+'">Отменить</button>':'')+'</div>'+
         '</div>';
       }).join('');
       $('#counter').textContent = r.tasks.length + ' задач';

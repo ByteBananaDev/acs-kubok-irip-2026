@@ -59,6 +59,8 @@ function auth(req,id){
 function guard(req,res,next){
   const id=nodeId(req);
   if(!id||!auth(req,id))return res.status(401).json({error:'unauthorized_node'});
+  // B458: fleet agent tokens are not Wi-Fi gateways.
+  if(require('../auth/nodeToken').isAgentNode(id))return res.status(403).json({error:'gateway_node_required'});
   req.wifiNodeId=id;next();
 }
 function fail(res,error){

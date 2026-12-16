@@ -10,13 +10,13 @@ const roles = require('./roles');
 // ACS_HIDE_SECTIONS overrides the list; ACS_HIDE_SECTIONS=- hides nothing.
 const SECTIONS = {
   cameras: ['/cameras', '/api/cameras'],
-  nightcam: ['/nightcam'],
+  nightcam: ['/nightcam', '/api/cameras/longexp'],   // B458: the star camera's API too, not only its page
   'security-archive': ['/security-archive', '/camera-sso'],
   wifi: ['/wifi', '/api/v1/wifi'],   // /wifi-sso stays open: ordinary users sign in to Wi-Fi through it
   nodecontrol: ['/node-control', '/api/v1/node-control'],
   devices: ['/devices', '/api/devices'],
   fans: ['/fans', '/api/v1/fans'],
-  webadmin: ['/webadmin', '/api/v1/webadmin'],
+  webadmin: ['/webadmin', '/api/v1/webadmin', '/api/v1/config'],   // B458: the page's HUB config API
   keys: ['/keys', '/api/v1/keys'],
   apikeys: ['/apikeys', '/api/apikeys'],
   backups: ['/backups', '/api/v1/backups'],
@@ -136,7 +136,7 @@ const MAP_PAGE = CLOSED_PAGE.replace('Раздел недоступен', 'Ск�
 
 function mapDownloadClosed(req) {
   const p = norm(req.path);
-  return (req.method === 'GET' || req.method === 'HEAD') && !isSuperadmin(req.user) && !req.get('authorization') && MAP_DOWNLOADS.some(x => under(p, x));
+  return (req.method === 'GET' || req.method === 'HEAD') && !isSuperadmin(req.user) && !/^Bearer\s+\S/i.test(String(req.get('authorization') || '')) && MAP_DOWNLOADS.some(x => under(p, x));
 }
 
 function guard(req, res, next) {

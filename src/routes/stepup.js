@@ -33,6 +33,8 @@ router.post('/start', async (req, res) => {
       no_email: r.no_email,
     });
   } catch (e) {
+    if (e.code === 'too_many_attempts') return res.status(429).json({ error: e.code });
+    if (e.code === 'mail_failed') return res.status(503).json({ error: e.code });
     res.status(500).json({ error: 'internal_error' });
   }
 });

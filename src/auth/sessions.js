@@ -41,7 +41,7 @@ function createSession(userId, ip, userAgent) {
 function destroySession(token) {
   if (!token) return;
   const hashed = tokenHash(token);
-  db.prepare('DELETE FROM sessions WHERE token = ? OR token = ?').run(hashed, String(token));
+  db.prepare('DELETE FROM sessions WHERE token = ?').run(hashed);
 }
 
 function destroyUserSessions(userId) {
@@ -59,24 +59,9 @@ function lookupSession(token, {stored = false} = {}) {
     WHERE s.token = ?
   `);
 
-  let row = query.get(hashed);
-  if (!row && !stored) {
-    // Seamless migration for pre-B166 sessions that stored the bearer token
-    // itself in SQLite. Convert it to SHA-256 on the first successful use.
-    row = query.get(String(token));
-    if (row) {
-      try {
-        db.prepare('UPDATE sessions SET token = ? WHERE token = ?').run(hashed, String(token));
-        row.token = hashed;
-      } catch (_) {
-        // If an extremely unlikely hash collision exists, invalidate the legacy
-        // row rather than keeping a plaintext bearer token in the database.
-        db.prepare('DELETE FROM sessions WHERE token = ?').run(String(token));
-        return null;
-      }
-    }
-  }
-
+  // B458: no pre-B166 plaintext fallback. The column holds SHA-256 hashes, so
+  // comparing the raw cookie with it let a copied hash work as a session.
+  const row = query.get(hashed);
   if (!row) return null;
 
   // Enforce the production absolute lifetime even for sessions created by older
@@ -145,14 +130,17 @@ function clearSessionCookie(res) {
 }
 
 function sessionTokenFromRequest(req) {
-  return req.cookies?.[COOKIE_NAME] || req.cookies?.[LEGACY_COOKIE_NAME] || null;
+  return req.cookies?.[COOKIE_NAME] || null;
 }
 
 // Express middleware: populate req.user if session is valid. Does NOT block.
 function attachUser(req, res, next) {
   const preferred = req.cookies?.[COOKIE_NAME] || null;
+  // B458: once the __Host- cookie is in use, the plain legacy cookie (which a
+  // sibling host could plant) never signs anyone in; it is only cleared.
   const legacy = COOKIE_NAME !== LEGACY_COOKIE_NAME ? (req.cookies?.[LEGACY_COOKIE_NAME] || null) : null;
-  const token = preferred || legacy;
+  if (legacy) clearLegacySessionCookie(res);
+  const token = preferred;
   const session = lookupSession(token);
   if (session) {
     req.session = session;
@@ -166,14 +154,10 @@ function attachUser(req, res, next) {
       email: session.email || null,
       isBootstrap: !!session.is_bootstrap,
       permissions: loadUserPermissions(session.user_id),
+      // B458: step-up grants are bound to this session (hash, never the cookie).
+      sessionId: session.token,
     };
 
-    // Migrate an already-valid legacy cookie to the host-only production cookie
-    // without forcing the user through login/2FA again.
-    if (!preferred && legacy && COOKIE_NAME !== LEGACY_COOKIE_NAME) {
-      setSessionCookie(res, legacy, session.expires_at);
-      clearLegacySessionCookie(res);
-    }
   }
   next();
 }

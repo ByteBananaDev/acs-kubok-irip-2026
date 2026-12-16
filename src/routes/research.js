@@ -160,13 +160,23 @@ router.post('/processors/run', requireResearch('research.run', 'operator'), asyn
     if (health.node_role && health.node_role !== expectedRole) {
       return res.status(409).json({ error: 'research_node_role_mismatch', node_id: nodeId, expected: expectedRole, actual: health.node_role });
     }
+    // B458: every mount goes through the data ACL (own recordings, datasets the
+    // caller may use); a raw path or a whole data root is never authority.
+    const computeInputs = require('../services/computeInputs');
+    const resolveMounts = (list, source) => (Array.isArray(list) ? list : []).map(item => {
+      const m = computeInputs.mount(req.user.id, item, source);
+      return { source: m.source, path: m.path, name: m.name };
+    });
+    let inputs, shared;
+    try { inputs = resolveMounts(body.inputs, 'recordings'); shared = resolveMounts(body.shared, 'datasets'); }
+    catch (_) { return res.status(403).json({ error: 'compute_input_forbidden' }); }
     const result = await processor.run({
       userId: req.user.id,
       nodeId,
       language: body.language || 'python',
       code: body.code,
-      inputs: body.inputs,
-      shared: body.shared || [],
+      inputs,
+      shared,
       resources: body.resources || {},
     });
     res.status(201).json(result);

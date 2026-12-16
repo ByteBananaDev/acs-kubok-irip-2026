@@ -42,6 +42,11 @@ router.post('/', async (req, res) => {
 });
 
 router.get('/:name/download', (req, res) => {
+  // B458: the copy holds superadmin-only data (Wi-Fi presence, every credential
+  // hash), so taking it out is for the superadmin, like deleting it.
+  if (!roles.isAtLeast(req.user, 'superadmin')) {
+    return res.status(403).json({ error: 'forbidden', reason: 'download_requires_superadmin' });
+  }
   const p = backup.pathFor(req.params.name);
   if (!p) return res.status(404).json({ error: 'not_found' });
   audit.record({ userId: req.user.id, action: 'backup.download', payload: { name: req.params.name }, ip: req.ip });

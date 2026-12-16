@@ -23,6 +23,13 @@ const roles = require('../auth/roles');
 const IDLE_SEC = Number(process.env.ACS_CONTROL_IDLE_SEC || 900); // 15 min
 const locks = new Map(); // hubId -> { userId, username, level, acquiredAt, lastUsed }
 
+// B458 (Кубок ИРИП): a competition test account never outranks real staff at the
+// antenna: its lock has precedence 0, so any eligible staff member can take over.
+function rank(user) {
+  try { if (require('../auth/demoAccounts').isDemo(user)) return 0; } catch (_) {}
+  return roles.levelOfUser(user);
+}
+
 function nowMs() { return Date.now(); }
 
 function booking() {
@@ -43,7 +50,9 @@ function activeBookingHolderId(hubId) {
 
 function pruneExpired(hubId) {
   const l = locks.get(hubId);
-  if (l && (nowMs() - l.lastUsed) > IDLE_SEC * 1000) locks.delete(hubId);
+  if (l && (nowMs() - l.lastUsed) > IDLE_SEC * 1000) { locks.delete(hubId); return; }
+  // B458: a lock taken on the strength of a booking ends with that booking.
+  if (l && l.viaBooking && activeBookingHolderId(hubId) !== l.userId) locks.delete(hubId);
 }
 
 // The user currently in control, or null if the antenna is free.
@@ -87,7 +96,7 @@ function canDriveDetailed(user, hubId) {
   }
   if (ctrl.user_id === user.id) return { allowed: true, holder: ctrl };
   const canOverride = roles.isAtLeast(user, roles.MANUAL_DRIVE_MIN_LEVEL)
-    && roles.levelOfUser(user) > (ctrl.level || 0);
+    && rank(user) > (ctrl.level || 0);
   return { allowed: false, reason: 'control_held', holder: ctrl, can_override: canOverride };
 }
 
@@ -104,7 +113,7 @@ function noteDrive(user, hubId) {
   if (!l && !activeBookingHolderId(hubId)) {
     // Free antenna, eligible driver (already checked) → auto-acquire.
     locks.set(hubId, {
-      userId: user.id, username: user.username, level: roles.levelOfUser(user),
+      userId: user.id, username: user.username, level: rank(user),
       acquiredAt: nowMs(), lastUsed: nowMs(),
     });
   }
@@ -122,13 +131,14 @@ function take(user, hubId) {
     if (!roles.isAtLeast(user, roles.MANUAL_DRIVE_MIN_LEVEL)) {
       return { error: 'forbidden' };
     }
-    if (!(roles.levelOfUser(user) > (ctrl.level || 0))) {
+    if (!(rank(user) > (ctrl.level || 0))) {
       return { error: 'cannot_override_senior', holder: ctrl };
     }
   }
   locks.set(hubId, {
-    userId: user.id, username: user.username, level: roles.levelOfUser(user),
+    userId: user.id, username: user.username, level: rank(user),
     acquiredAt: nowMs(), lastUsed: nowMs(),
+    viaBooking: !roles.isAtLeast(user, roles.MANUAL_DRIVE_MIN_LEVEL),
   });
   return { ok: true, controller: effectiveController(hubId), overrode: ctrl && ctrl.user_id !== user.id ? ctrl : null };
 }

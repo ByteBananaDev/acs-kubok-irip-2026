@@ -136,3 +136,37 @@ test('demo guard and redaction ignore the letter case of the path', () => {
   assert.equal(sent.users[0].email, null);
   delete process.env.ACS_DEMO_NO2FA;
 });
+
+// B458 security audit (17.12).
+test('inventory holder, journal author and alert raiser are hidden', () => {
+  const self = { id: 7, username: 'kubok_viewer' };
+  const out = scrub({
+    item: { holder: { id: 3, name: 'staff', until: 'пятница' }, events: [{ author_name: 'staff', text: 'ok' }] },
+    mine: { holder: { id: 7, name: 'kubok_viewer' } },
+    alerts: [{ message: 'учебная', meta_json: '{"by":"staff","level":2}' }],
+  }, self);
+  assert.equal(out.item.holder.name, 'скрыто');
+  assert.equal(out.item.holder.until, 'пятница');
+  assert.equal(out.item.events[0].author_name, 'скрыто');
+  assert.equal(out.mine.holder.name, 'kubok_viewer');
+  assert.deepEqual(JSON.parse(out.alerts[0].meta_json), { by: 'скрыто', level: 2 });
+});
+
+test('closed sections cover their APIs; map downloads open only for a key', () => {
+  process.env.ACS_DEMO_NO2FA = 'kubok_viewer';
+  const demo = require('../../src/auth/demoAccounts');
+  assert.equal(demo.demoDecision('GET', '/api/v1/config/devices/hub-1'), 'demo_section_closed');
+  const call = (user, method, path, auth) => {
+    let status = 0;
+    const req = { user, method, path, get: (h) => (h.toLowerCase() === 'authorization' ? auth : undefined) };
+    const res = { status(s) { status = s; return this; }, json() { return this; }, type() { return this; }, send() { return this; } };
+    let passed = false;
+    demo.guard(req, res, () => { passed = true; });
+    return passed ? 'next' : status;
+  };
+  const manager = { id: 2, username: 'mgr', preset: 'manager', level: 29 };
+  assert.equal(call(manager, 'POST', '/api/cameras/longexp/capture'), 403);
+  assert.equal(call(null, 'GET', '/map-launcher.json', 'Basic x'), 403);
+  assert.equal(call(null, 'GET', '/map-launcher.json', 'Bearer acs_somekey'), 'next');
+  delete process.env.ACS_DEMO_NO2FA;
+});

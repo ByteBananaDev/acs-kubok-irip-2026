@@ -95,6 +95,8 @@ function createSpaceGateway({
 
       await new Promise((resolve, reject) => {
         const target = new URL(route, base);
+        // B458: the allow-list judged only the path; never send the relay token elsewhere.
+        if (target.origin !== base.origin) { status = 404; throw new Error('not_found'); }
         const transport = base.protocol === 'https:' ? nodeHttps : nodeHttp;
         const upstream = transport.request(target, {
           method: req.method,

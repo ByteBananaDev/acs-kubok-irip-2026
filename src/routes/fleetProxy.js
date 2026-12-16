@@ -10,6 +10,7 @@ const haReconcile = require('../services/haReconcile');
 const experiments = require('../services/experiments');
 const fleetStatus = require('../services/fleetStatus');
 const { pipeFile } = require('../util/fileStream');
+const log = require('../util/logger');
 
 const router = express.Router();
 const SEED_ROOT = path.resolve(__dirname, '../../fleet_seed');
@@ -45,6 +46,14 @@ function bearer(req) {
 }
 function nodeAuthorized(req,nodeId){ return nc.verifyNodeToken(String(nodeId||''),bearer(req)); }
 function anyNodeAuthorized(req){ return nc.verifyAnyNodeToken(bearer(req)); }
+// B458: the HA copy of the database and its reconcile are for the HUB replica only.
+const nodeRoles=require('../auth/nodeToken');
+function haAuthorized(req,deviceId){
+  const id=deviceId?String(deviceId):nc.nodeIdForToken(bearer(req));
+  const ok=!!id&&(deviceId?nodeAuthorized(req,id):true)&&nodeRoles.isHubNode(id);
+  if(!ok&&id)log.warn(`fleet: node ${id} refused on HA route ${req.path}`);
+  return ok;
+}
 function safeSegment(v){const s=String(v||'');return /^[A-Za-z0-9._-]{1,100}$/.test(s)?s:null;}
 function versionKey(v){return String(v||'').split('.').map(x=>Number(x)||0);}
 function newer(a,b){
@@ -236,18 +245,18 @@ router.post('/v1/dataflow/checkpoint',(req,res)=>{
 });
 
 router.get('/v1/ha/status',(req,res)=>{
-  if(!anyNodeAuthorized(req))return res.status(401).json({error:'unauthorized_node'});
+  if(!haAuthorized(req))return res.status(401).json({error:'unauthorized_node'});
   return res.json(ha.status());
 });
 
 router.get('/v1/ha/changes',(req,res)=>{
-  if(!anyNodeAuthorized(req))return res.status(401).json({error:'unauthorized_node'});
+  if(!haAuthorized(req))return res.status(401).json({error:'unauthorized_node'});
   return res.json({protocol:'ACS-HA-1.0',revision:ha.currentRevision(),changes:ha.recentChanges(req.query.after,req.query.limit)});
 });
 
 router.post('/v1/ha/ack',express.json({limit:'16kb'}),(req,res)=>{
   const deviceId=String(req.body?.device_id||'');
-  if(!deviceId||!nodeAuthorized(req,deviceId))return res.status(401).json({error:'unauthorized_node'});
+  if(!deviceId||!haAuthorized(req,deviceId))return res.status(401).json({error:'unauthorized_node'});
   const result=ha.ackReplica({
     deviceId,
     revision:req.body?.revision,
@@ -261,7 +270,7 @@ router.post('/v1/ha/ack',express.json({limit:'16kb'}),(req,res)=>{
 
 router.get('/v1/ha/reconcile/status',(req,res)=>{
   const deviceId=String(req.query.device_id||'');
-  if(!deviceId||!nodeAuthorized(req,deviceId))return res.status(401).json({error:'unauthorized_node'});
+  if(!deviceId||!haAuthorized(req,deviceId))return res.status(401).json({error:'unauthorized_node'});
   return res.json(haReconcile.status(deviceId));
 });
 
@@ -269,7 +278,7 @@ router.post('/v1/ha/reconcile/snapshot',
   express.raw({type:'application/octet-stream',limit:'256mb'}),
   (req,res)=>{
     const deviceId=String(req.query.device_id||'');
-    if(!deviceId||!nodeAuthorized(req,deviceId))return res.status(401).json({error:'unauthorized_node'});
+    if(!deviceId||!haAuthorized(req,deviceId))return res.status(401).json({error:'unauthorized_node'});
     let result;
     try{
       result=haReconcile.stage({
@@ -296,7 +305,7 @@ router.post('/v1/ha/reconcile/snapshot',
 );
 
 router.get('/v1/ha/snapshot',(req,res)=>{
-  if(!anyNodeAuthorized(req))return res.status(401).json({error:'unauthorized_node'});
+  if(!haAuthorized(req))return res.status(401).json({error:'unauthorized_node'});
   const after=Math.max(-1,Number(req.query.after)||0);
   const revision=ha.currentRevision();
   const force=String(req.query.force||'')==='1';

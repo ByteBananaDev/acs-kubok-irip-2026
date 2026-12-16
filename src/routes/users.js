@@ -25,6 +25,15 @@ router.use(express.json());
 
 // Every endpoint here is gated by users.manage.
 router.use(requirePermission('users.manage'));
+// B458: accounts, e-mails (the 2FA mailbox) and passwords change only from an
+// interactive session, never with a script API key (same rule as /api/apikeys).
+router.use((req, res, next) => (req.apiKey && req.method !== 'GET' && req.method !== 'HEAD')
+  ? res.status(403).json({ error: 'api_key_cannot_manage_users' }) : next());
+// B458: full_name is shown as text on staff pages; keep it plain.
+function fullNameError(v) {
+  if (v === undefined || v === null) return null;
+  return (typeof v !== 'string' || v.length > 120 || /[\u0000-\u001f<>]/.test(v)) ? 'full_name_invalid' : null;
+}
 
 const ADMIN_PERMISSION = 'users.manage';
 
@@ -146,6 +155,8 @@ router.post('/', (req, res) => {
   if (err) return res.status(400).json({ error: err });
   err = validateEmail(email);
   if (err) return res.status(400).json({ error: err });
+  err = fullNameError(full_name);
+  if (err) return res.status(400).json({ error: err });
   if (!PRESETS[preset]) return res.status(400).json({ error: 'preset_invalid' });
 
   // Hierarchy: you cannot create a user ranked above yourself.
@@ -228,7 +239,11 @@ router.patch('/:id', (req, res) => {
   const fields = [];
   const values = [];
 
-  if (full_name !== undefined) { fields.push('full_name = ?'); values.push(full_name); }
+  if (full_name !== undefined) {
+    const fe = fullNameError(full_name);
+    if (fe) return res.status(400).json({ error: fe });
+    fields.push('full_name = ?'); values.push(full_name);
+  }
   if (email !== undefined) {
     const emErr = validateEmail(email);
     if (emErr) return res.status(400).json({ error: emErr });

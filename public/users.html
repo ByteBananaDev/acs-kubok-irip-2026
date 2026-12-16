@@ -384,12 +384,12 @@
       const row = document.createElement('div');
       row.className = 'user-row' + (user.enabled ? '' : ' disabled');
       const pwdBadge = user.must_change_password ? ' <span class="pill warn" title="обязан сменить пароль">PWD</span>' : '';
-      const fullName = (user.full_name ? user.full_name : '<span style="color: var(--text-mute);">—</span>') +
+      const fullName = (user.full_name ? esc(user.full_name) : '<span style="color: var(--text-mute);">—</span>') +
         // STUDIE1 B297: student card number of self-registered accounts
-        (user.student_id ? '<br><span style="font-size:11px;color:var(--text-mute);font-family:ui-monospace,monospace;">студ. билет ' + user.student_id + '</span>' : '');
+        (user.student_id ? '<br><span style="font-size:11px;color:var(--text-mute);font-family:ui-monospace,monospace;">студ. билет ' + esc(user.student_id) + '</span>' : '');
       const statusPill = user.enabled ? '<span class="pill ok">ACTIVE</span>' : '<span class="pill err">BLOCKED</span>';
       row.innerHTML =
-        '<div class="uname">' + user.username + pwdBadge + '</div>' +
+        '<div class="uname">' + esc(user.username) + pwdBadge + '</div>' +
         '<div class="ufull">' + fullName + '</div>' +
         '<div><span class="pill" title="' + esc(user.preset) + '">' + esc(roleTitle(user.preset)) + '</span></div>' +
         '<div title="Сколько прав выдано">' + user.permission_count + ' прав</div>' +
@@ -457,7 +457,7 @@
     editing = { user, draftPerms: new Set(user.permissions), draftPreset: user.preset || 'custom' };
 
     $('#editTitle').textContent = user.username;
-    $('#editSub').innerHTML = (user.full_name || '—') + ' · ' + (user.email || '—') + (user.student_id ? ' · студ. билет ' + user.student_id : '') + ' · создан ' + fmtTs(user.created_at);
+    $('#editSub').innerHTML = esc(user.full_name || '—') + ' · ' + esc(user.email || '—') + (user.student_id ? ' · студ. билет ' + esc(user.student_id) : '') + ' · создан ' + fmtTs(user.created_at);
     $('#eFullName').value = user.full_name || '';
     $('#eEmail').value = user.email || '';
     $('#eEnabled').value = user.enabled ? '1' : '0';

@@ -1206,6 +1206,9 @@ function canStopSession(sessionId, user) {
   if (!row) return { ok: false, error: 'not_running', status: 404 };
   if (!user) return { ok: false, error: 'forbidden', status: 403 };
   if (row.user_id != null && String(row.user_id) === String(user.id)) return { ok: true, row, as: 'owner' };
+  // B458: a competition test account stops only its own pointing.
+  if (require('../auth/demoAccounts').isDemo(user)) return { ok: false, error: 'forbidden', reason: 'not_session_owner', status: 403,
+    post_id: sessionPostId(row), owner_id: row.user_id ?? null };
   if (roles.isAtLeast(user, 'admin')) return { ok: true, row, as: 'admin' };
   const ctrl = control.effectiveController(trackingControlKey(row.device_id, sessionPostId(row)));
   if (ctrl && String(ctrl.user_id) === String(user.id)) return { ok: true, row, as: 'controller' };

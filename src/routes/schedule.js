@@ -41,7 +41,21 @@ router.get('/:id', requirePermission('scheduling.read'), (req, res) => {
 });
 
 router.post('/', requirePermission('scheduling.write'), (req, res) => {
-  const { name, task_type, payload, start_at, duration_sec, device_id } = req.body || {};
+  const { name, task_type, start_at, duration_sec, device_id } = req.body || {};
+  // B458: mission links are created only by missions.planMission; a task from
+  // this route must not change another user's mission at fire time.
+  const payload = req.body?.payload && typeof req.body.payload === 'object' && !Array.isArray(req.body.payload)
+    ? { ...req.body.payload } : null;
+  if (payload) { delete payload.mission_id; delete payload.mission_role; }
+  if (name != null && (typeof name !== 'string' || name.length > 120 || /[\u0000-\u001f<>]/.test(name))) {
+    return res.status(400).json({ error: 'name_invalid' });
+  }
+  if (task_type === 'sdr_record') {
+    // Same limits as POST /api/v1/sdr/record/start.
+    if (!req.user.permissions.includes('sdr.record')) return res.status(403).json({ error: 'forbidden', required: 'sdr.record' });
+    const d = Number(duration_sec || 60);
+    if (!Number.isFinite(d) || d < 1 || d > 3600) return res.status(400).json({ error: 'duration_out_of_range' });
+  }
   const hub = pickHub(req, device_id);
   if (!hub) return res.status(400).json({ error: 'no_hub_available' });
   try {

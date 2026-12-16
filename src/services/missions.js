@@ -224,8 +224,10 @@ function planMission(id, { ensureBooking = true } = {}) {
   return load(id);
 }
 
-function startNow(id) {
+function startNow(id,{actorId}={}) {
   const raw=loadRaw(id); if(!raw) return null;
+  // B458: a manual start drives the antenna as the person who pressed Start, not as the mission owner.
+  const actor=Number.isSafeInteger(Number(actorId))&&Number(actorId)>0?Number(actorId):raw.user_id;
   if(!['draft','planned'].includes(raw.status)){const e=new Error('mission_not_startable');e.code='mission_not_startable';throw e;}
   const pf=preflight(id,{forNow:true}); if(pf && !pf.ready){const e=new Error('preflight_failed');e.code='preflight_failed';e.preflight=pf;throw e;}
   if(raw.status==='planned'){
@@ -233,12 +235,12 @@ function startNow(id) {
     addEvent(id,{level:'warning',type:'schedule.superseded',message:'Плановые задачи отменены: миссия запущена вручную сейчас'});
   }
   const p=safeJson(raw.plan_json,{})||{}; let primary;
-  if(raw.mission_type==='tracking') primary=tracking.start({deviceId:raw.device_id,targetType:p.target_type,targetParams:p.target_params||null,durationSec:raw.duration_sec,stepSec:Number(p.step_sec)||5,userId:raw.user_id});
-  else primary=scanning.start({deviceId:raw.device_id,centerAz:Number(p.center_az),centerEl:Number(p.center_el),width:Number(p.width),height:Number(p.height),step:Number(p.step),dwellSec:Number(p.dwell_sec),userId:raw.user_id});
+  if(raw.mission_type==='tracking') primary=tracking.start({deviceId:raw.device_id,targetType:p.target_type,targetParams:p.target_params||null,durationSec:raw.duration_sec,stepSec:Number(p.step_sec)||5,userId:actor});
+  else primary=scanning.start({deviceId:raw.device_id,centerAz:Number(p.center_az),centerEl:Number(p.center_el),width:Number(p.width),height:Number(p.height),step:Number(p.step),dwellSec:Number(p.dwell_sec),userId:actor});
   addLink(raw.id,raw.mission_type,primary.id,{role:'primary'});
   addEvent(raw.id,{type:`${raw.mission_type}.started`,message:`${raw.mission_type==='tracking'?'Трекинг':'Сканирование'} запущено`,refType:raw.mission_type,refId:primary.id});
   if(p.record_sdr){
-    const cmd=queue.enqueue({deviceId:raw.device_id,commandType:'sdr_record_start',payload:{duration_sec:raw.duration_sec,label:`MISSION-${raw.id} ${raw.name}`},mode:'queued',userId:raw.user_id});
+    const cmd=queue.enqueue({deviceId:raw.device_id,commandType:'sdr_record_start',payload:{duration_sec:raw.duration_sec,label:`MISSION-${raw.id} ${raw.name}`},mode:'queued',userId:actor});
     addLink(raw.id,'command',cmd.id,{role:'sdr_start'});addEvent(raw.id,{type:'sdr.started',message:'Команда SDR-записи поставлена в очередь',refType:'command',refId:cmd.id});
   }
   db.prepare("UPDATE missions SET status='running',started_at=COALESCE(started_at,?),updated_at=? WHERE id=?").run(now(),now(),raw.id);
@@ -304,7 +306,7 @@ function scheduledOperationStarted(missionId, kind, refId, meta = null) {
   captureSample(missionId, { force: true });
 }
 function scheduledOperationFailed(missionId, message) {
-  const m=loadRaw(missionId);if(!m)return;
+  const m=loadRaw(missionId);if(!m||['completed','cancelled'].includes(m.status))return; // B458: finished missions stay as they are
   db.prepare("UPDATE missions SET status='failed',failure_reason=?,ended_at=?,updated_at=? WHERE id=?").run(String(message||'schedule_failed').slice(0,1000),now(),now(),Number(missionId));
   addEvent(missionId,{level:'critical',type:'schedule.failed',message:String(message||'Запуск задачи миссии не удался')});
   ensureReport(missionId, { refresh: true });

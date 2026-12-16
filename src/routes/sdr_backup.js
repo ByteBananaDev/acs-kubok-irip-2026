@@ -44,7 +44,12 @@ function authed(req, res, next) {
   const version = `${name}|${offset}`;
   if (!verify(secret, { type: 'sdr_backup', device_id: deviceId, timestamp, nonce, version }, signature))
     return res.status(401).json({ error: 'bad_signature' });
-  req.deviceId = deviceId;
+  // B458: a disabled device is cut off; the path uses the registered id only.
+  const dev = db.prepare('SELECT id, enabled FROM devices WHERE id = ?').get(deviceId);
+  if (!dev || !dev.enabled || !/^[a-z0-9]([a-z0-9._-]{0,30}[a-z0-9])?$/i.test(String(dev.id)) || String(dev.id).includes('..')) {
+    return res.status(403).json({ error: 'device_disabled' });
+  }
+  req.deviceId = String(dev.id);
   next();
 }
 

@@ -659,6 +659,9 @@ function hubReportAuth(req, res, next) {
   if (!secret) return res.status(401).json({ error: 'unknown_device' });
   if (!verify(secret, { type: 'sdr_report', device_id: deviceId, timestamp, nonce, version: '' }, signature))
     return res.status(401).json({ error: 'bad_signature' });
+  // B458: a disabled device is cut off here too (as on /hub/ws and hub-upload).
+  const dev = db.prepare('SELECT enabled FROM devices WHERE id = ?').get(deviceId);
+  if (!dev || !dev.enabled) return res.status(403).json({ error: 'device_disabled' });
   req.sdrReportDeviceId = deviceId;
   next();
 }

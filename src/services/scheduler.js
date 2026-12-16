@@ -159,7 +159,11 @@ async function fireTask(t) {
     case 'goto_zero':
       throw new Error('scheduled_non_meteor_motion_disabled');
     case 'sdr_record':
-      { const cmd = queue.enqueue({
+      { // B458: the stored owner must still be allowed to record when the task fires.
+        const owner = db.prepare('SELECT enabled FROM users WHERE id = ?').get(t.user_id);
+        const perms = owner && owner.enabled ? require('../auth/sessions').loadUserPermissions(t.user_id) : [];
+        if (!perms.includes('sdr.record')) throw new Error('schedule_owner_not_allowed');
+        const cmd = queue.enqueue({
         deviceId: t.device_id, commandType: 'sdr_record_start',
         payload: { duration_sec: t.duration_sec || 60, label: p.label || t.name || null },
         mode: 'queued', userId: t.user_id,

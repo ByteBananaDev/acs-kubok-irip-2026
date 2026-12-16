@@ -105,9 +105,12 @@ router.post('/login', express.json(), loginRate.middleware, async (req, res) => 
     log.error(`2fa blocked: user ${user.username} has no email`);
     return res.status(503).json({ error: 'twofa_email_not_configured' });
   }
+  if (otpBlocked(user.id)) return res.status(429).json({ error: 'too_many_attempts' });
   const code = String(crypto.randomInt(0, 1000000)).padStart(6, '0');
   const challengeId = crypto.randomBytes(24).toString('hex');
   const t = Math.floor(Date.now() / 1000);
+  // B458: one live challenge per account; a new login replaces the old code.
+  db.prepare('DELETE FROM login_challenges WHERE user_id = ?').run(user.id);
   db.prepare(`INSERT INTO login_challenges (id, user_id, code_hash, expires_at, attempts, created_at, ip, user_agent)
               VALUES (?,?,?,?,0,?,?,?)`)
     // STUDIE1 B297: a client without a User-Agent made node:sqlite throw here
@@ -177,6 +180,21 @@ function maskEmail(e) {
   return `${um}@${d}`;
 }
 
+// B458: wrong e-mail codes are counted per account across challenges, so a
+// known password cannot buy an unlimited number of guesses.
+const OTP_WINDOW_MS = 30 * 60 * 1000, OTP_MAX_FAILS = 10;
+const otpFails = new Map();
+function otpBlocked(userId) {
+  const b = otpFails.get(userId);
+  if (!b || Date.now() - b.first > OTP_WINDOW_MS) { otpFails.delete(userId); return false; }
+  return b.count >= OTP_MAX_FAILS;
+}
+function otpFailure(userId) {
+  let b = otpFails.get(userId);
+  if (!b || Date.now() - b.first > OTP_WINDOW_MS) { b = { first: Date.now(), count: 0 }; otpFails.set(userId, b); }
+  b.count++;
+}
+
 // Step 2: verify the emailed code, then create the session.
 router.post('/login/verify', express.json(), (req, res) => {
   const { challenge_id, code } = req.body || {};
@@ -190,17 +208,19 @@ router.post('/login/verify', express.json(), (req, res) => {
     db.prepare('DELETE FROM login_challenges WHERE id = ?').run(challenge_id);
     return res.status(400).json({ error: 'code_expired' });
   }
-  if (ch.attempts >= 5) {
+  if (ch.attempts >= 5 || otpBlocked(ch.user_id)) {
     db.prepare('DELETE FROM login_challenges WHERE id = ?').run(challenge_id);
     return res.status(429).json({ error: 'too_many_attempts' });
   }
   if (sha256(String(code)) !== ch.code_hash) {
+    otpFailure(ch.user_id);
     db.prepare('UPDATE login_challenges SET attempts = attempts + 1 WHERE id = ?').run(challenge_id);
     return res.status(401).json({ error: 'code_invalid', attempts_left: 4 - ch.attempts });
   }
 
   // success
   db.prepare('DELETE FROM login_challenges WHERE id = ?').run(challenge_id);
+  otpFails.delete(ch.user_id);
   const user = db.prepare('SELECT * FROM users WHERE id = ?').get(ch.user_id);
   if (!user || !user.enabled) return res.status(401).json({ error: 'invalid_credentials' });
   res.json(issueSession(res, user, req));
@@ -253,7 +273,9 @@ router.post('/change-password', requireAuth, express.json(), (req, res) => {
   const cur = hashPassword(current_password, u.password_salt);
   if (!safeEqual(cur.hash, u.password_hash)) return res.status(401).json({ error: 'invalid_credentials' });
 
-  let email = String(req.body?.email || u.email || '').trim();
+  // B458: only the one-time bootstrap account binds its e-mail here; any other
+  // account keeps its (verified) 2FA mailbox.
+  let email = u.is_bootstrap ? String(req.body?.email || u.email || '').trim() : String(u.email || '').trim();
   if (u.is_bootstrap) {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return res.status(400).json({ error: 'bootstrap_email_required' });
     const clash = db.prepare('SELECT id FROM users WHERE email = ? AND id != ?').get(email, req.user.id);
