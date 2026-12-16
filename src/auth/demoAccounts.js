@@ -46,12 +46,14 @@ const under = (p, prefix) => p === prefix || p.startsWith(prefix + '/') || p.sta
 // ACS_SUPERADMIN_SECTIONS overrides the list; '-' turns it off.
 const SUPERADMIN_DEFAULT = ['nightcam', 'security-archive', 'wifi'];
 
-// Owner's decision 16.12: demo accounts never move anything — no antenna, tracking, scanning, mission, schedule,
-// drive settings or PTZ command, whatever their role. sessions.loadUserPermissions drops these for them.
-const DEMO_NO_MOTION = new Set(['antenna.move.queue', 'antenna.move.immediate', 'antenna.stop', 'antenna.park',
-  'antenna.emergency', 'antenna.emergency.reset', 'tracking.start', 'tracking.stop', 'scanning.start', 'scanning.stop',
+// Owner 16.12: demo accounts point an antenna only at a satellite (the tracking service checks control, elevation, the AZ
+// route and other users' sessions) and may stop it. Free moves, scanning, missions, schedule, drive settings and PTZ are
+// for the service mode only. sessions.loadUserPermissions drops these rights for them.
+const DEMO_NO_MOTION = new Set(['antenna.move.queue', 'antenna.move.immediate', 'antenna.park',
+  'antenna.emergency.reset', 'scanning.start', 'scanning.stop',
   'mission.write', 'mission.run', 'mission.manage', 'scheduling.write', 'config.pid', 'config.limits', 'config.calibration',
   'camera.ptz']);
+const DEMO_TRACKING_MAX_SEC = 900;   // one pass; a demo session never runs longer than 15 min
 
 function superadminSections() {
   const raw = process.env.ACS_SUPERADMIN_SECTIONS;
@@ -87,7 +89,14 @@ function isDemo(user) {
 // Owner 16.12: every demo account, whatever its role, only looks. It may retune a receiver, save a measurement, ask for a
 // pass or orbit calculation (POST that changes nothing) and sign out — no password, e-mail, settings or anything else.
 const DEMO_WRITE_ALLOW = [/^\/api\/v1\/sdr\/[a-z0-9_]{1,32}\/tune$/, /^\/api\/v1\/measurements$/, /^\/api\/logout$/,
-  /^\/api\/v1\/tracking\/plan$/, /^\/api\/v1\/space\/(?:[a-z0-9_-]+\/)*(?:states|track|passes)$/];
+  /^\/api\/v1\/tracking\/plan$/, /^\/api\/v1\/space\/(?:[a-z0-9_-]+\/)*(?:states|track|passes)$/,
+  // 16.12: pointing at a satellite and stopping (routes keep their own checks; tracking caps the demo session length)
+  /^\/api\/v1\/tracking\/(?:start|point)$/, /^\/api\/v1\/tracking\/sessions\/\d+\/stop$/,
+  /^\/api\/v2\/control\/(?:stop-all|stop-axis|release)$/];
+// Every other antenna command is for the service mode: it answers so, not «read only».
+const SERVICE_MODE_PATHS = /^\/api\/(?:v1\/(?:antenna|tracking|scanning|missions|schedule|mover)|v2\/control)(?:\/|$)/;
+const SERVICE_MODE_TEXT = 'Недоступно без режима обслуживания. Тестовой учётке доступны наведение антенны на спутник (раздел «Наблюдения») и стоп.';
+const INVENTORY_TEXT = 'Нельзя менять состав предметов: тестовая учётка только смотрит инвентарь.';
 
 function isSeniorDemo(user) {
   return isDemo(user) && roles.levelOfUser(user) >= roles.LEVELS.operator;
@@ -97,7 +106,10 @@ function demoDecision(method, path) {
   const p = String(path || '/').replace(/\/+$/, '') || '/';
   if (inSections(hiddenSections(), p)) return 'demo_section_closed';
   if (['GET', 'HEAD', 'OPTIONS'].includes(String(method).toUpperCase())) return null;
-  if (!DEMO_WRITE_ALLOW.some(re => re.test(p))) return 'demo_read_only';
+  if (!DEMO_WRITE_ALLOW.some(re => re.test(p))) {
+    if (SERVICE_MODE_PATHS.test(p)) return 'demo_service_mode';
+    return /^\/api\/v1\/inventory(?:\/|$)/.test(p) ? 'demo_inventory' : 'demo_read_only';
+  }
   return studentReceiverAllowed(p) ? null : 'receiver_not_for_students';
 }
 
@@ -140,7 +152,7 @@ function guard(req, res, next) {
   if (!isDemo(req.user)) return next();
   const reason = demoDecision(req.method, req.path);
   if (!reason) return next();
-  if (req.path.startsWith('/api')) return res.status(403).json({ error: reason, message: CLOSED_TEXT });
+  if (req.path.startsWith('/api')) return res.status(403).json({ error: reason, message: reason === 'demo_service_mode' ? SERVICE_MODE_TEXT : reason === 'demo_inventory' ? INVENTORY_TEXT : CLOSED_TEXT });
   return res.status(403).type('text/html; charset=utf-8').send(CLOSED_PAGE);
 }
 
@@ -148,4 +160,4 @@ function demoContact() {
   return String(process.env.ACS_DEMO_CONTACT || 'команде ACS').trim();
 }
 
-module.exports = { DEMO_NO_MOTION, mapDownloadClosed, demoLogins, isDemo, isSeniorDemo, demoContact, hiddenSections, superadminSections, navHiddenFor, isSuperadmin, demoDecision, guard, SECTIONS };
+module.exports = { DEMO_TRACKING_MAX_SEC, DEMO_NO_MOTION, mapDownloadClosed, demoLogins, isDemo, isSeniorDemo, demoContact, hiddenSections, superadminSections, navHiddenFor, isSuperadmin, demoDecision, guard, SECTIONS };

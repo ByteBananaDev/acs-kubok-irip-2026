@@ -294,7 +294,14 @@ router.post('/start', requirePermission('tracking.start'), async (req, res, next
   const hub = pickHub(req);
   if (!hub) return res.status(400).json({ error: 'no_hub_available' });
 
-  const { target_type, target_params, duration_sec = 3600, step_sec } = req.body || {};
+  const { target_type, target_params, step_sec } = req.body || {};
+  let { duration_sec = 3600 } = req.body || {};
+  // Кубок ИРИП: a demo account tracks only a satellite, for one pass at most.
+  const demo = require('../auth/demoAccounts');
+  if (demo.isDemo(req.user)) {
+    if (target_type !== 'satellite') return res.status(403).json({ error: 'demo_service_mode', message: 'Тестовой учётке доступно только наведение на спутник.' });
+    duration_sec = Math.min(Number(duration_sec) || demo.DEMO_TRACKING_MAX_SEC, demo.DEMO_TRACKING_MAX_SEC);
+  }
   try {
     const session = target_type === 'satellite'
       ? await tracking.startSatellite({

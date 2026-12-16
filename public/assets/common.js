@@ -4,7 +4,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '1.8.4.19';
+  const VERSION = '1.8.4.20';
   const CLIENT_BUILD = '1.8.4.2-lasttest171-perfan1-b435';
   const DEFAULT_TIMEOUT_MS = 15000;
 
@@ -161,6 +161,8 @@
       forbidden: 'Недостаточно прав для просмотра этого раздела',
       demo_section_closed: 'Недоступно: это рабочее оборудование станции, его нельзя трогать',
       demo_read_only: 'Недоступно: это рабочее оборудование станции, его нельзя трогать. Демо-учётка только смотрит',
+      demo_inventory: 'Нельзя менять состав предметов: тестовая учётка только смотрит инвентарь',
+      demo_service_mode: 'Недоступно без режима обслуживания. Тестовой учётке доступны наведение антенны на спутник (раздел «Наблюдения») и стоп',
       receiver_not_for_students: 'Этот приёмник занят работой станции, его нельзя трогать. Выберите учебный приёмник',
       unauthenticated: 'Сеанс завершён. Выполните вход снова',
       not_found: 'Запрошенный API не найден. Возможно, сервер и веб-интерфейс разных версий',
@@ -471,14 +473,14 @@
     }
   }
 
-  // Кубок ИРИП: demo accounts see one short line on every page: the station is real.
+  // Кубок ИРИП: demo accounts see one line on every page: the service is real, do not interfere.
   function showRealEquipmentWarning() {
     if (document.getElementById('acsRealEquipmentBanner')) return;
     const bar = document.createElement('div');
     bar.id = 'acsRealEquipmentBanner';
     bar.setAttribute('role', 'note');
     bar.style.cssText = 'position:sticky;top:0;z-index:9999;padding:6px 16px;background:#6b4a12;color:#fff;font:14px/1.4 system-ui,sans-serif;text-align:center';
-    bar.textContent = 'Это реальная система';
+    bar.textContent = 'Вы используете реальный сервис управления антеннами Космоцентра Института. Пожалуйста, не вмешивайтесь в его работу.';
     document.body.prepend(bar);
   }
 

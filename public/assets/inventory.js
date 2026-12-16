@@ -20,7 +20,7 @@ const ERR = {
   only_holder_returns: 'Вернуть может тот, кто взял, или менеджер', item_not_activated: 'Этот номер ещё в запасе: сначала заведите карточку',
   item_retired: 'Вещь списана', item_already_activated: 'Этот номер уже занят: карточка заведена', name_required: 'Напишите, что это: хотя бы два знака',
 };
-const errText = error => ERR[error?.body?.error] || 'Не получилось. Обновите страницу и попробуйте ещё раз';
+const errText = error => ERR[error?.body?.error] || error?.body?.message || 'Не получилось. Обновите страницу и попробуйте ещё раз';
 function msg(text, cls = 'msg-err') { $('#msg').innerHTML = text ? `<div class="msg ${cls}">${esc(text)}</div>` : ''; }
 const when = at => new Date(at * 1000).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 
