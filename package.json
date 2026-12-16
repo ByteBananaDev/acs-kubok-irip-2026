@@ -1,6 +1,6 @@
 {
   "name": "acs-vps",
-  "version": "1.8.4.16",
+  "version": "1.8.4.17",
   "private": true,
   "description": "ACS Космоцентр ИРИ — DUALSDR1 B230 · WebSDR: SDRplay RSPdx + HackRF One (RX only)",
   "main": "server.js",

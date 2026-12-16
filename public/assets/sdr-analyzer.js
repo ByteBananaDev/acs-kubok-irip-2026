@@ -709,8 +709,6 @@
       q('.js-lab-rec-dur').addEventListener('change', () => this.renderLabCapture());
       q('.js-lab-rec-format').addEventListener('change', () => this.renderLabCapture());
       this.bindAudio();
-      const standalone = q('.js-standalone');
-      standalone.href = '/sdr-analyzer?rx=' + encodeURIComponent(this.id) + (LAB_MODE ? '&lab=1' : '');
       q('.js-fs').addEventListener('click', () => this.ctx.toggleFullscreen(this));
       q('.js-fs-exit').addEventListener('click', () => this.ctx.exitFullscreen());
       // Double click on the card header / frequency bar toggles fullscreen. On the

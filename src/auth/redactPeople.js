@@ -8,7 +8,10 @@ const { isStudent } = require('./studentAccess');
 const { isDemo } = require('./demoAccounts');
 
 const NAME_KEYS = new Set(['username', 'full_name', 'email', 'owner_name', 'owner_username',
-  'uploaded_by_name', 'updater_username', 'author']);
+  'uploaded_by_name', 'updater_username', 'author',
+  // 16.12 recheck: every other field routes use for a person or their address
+  'session_user', 'creator_username', 'creator_full_name', 'actor_name', 'holder', 'holder_name', 'from_user',
+  'created_by', 'updated_by', 'requested_by', 'approved_by', 'rejected_by', 'set_by', 'staged_by', 'ip']);
 const HIDDEN = 'скрыто';
 
 function applies(user) {

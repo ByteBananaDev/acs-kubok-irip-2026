@@ -27,11 +27,11 @@ test('per-receiver URLs preserve independent receiver selection and rendering', 
   const html = read('public/sdr-analyzer.html');
   assert.match(html, /class="rx-spectrum js-spectrum"/);
   assert.match(html, /class="rx-waterfall js-waterfall"/);
-  assert.match(html, /class="btn secondary js-standalone"/);
+  assert.doesNotMatch(html, /js-standalone/);   // 16.12: the separate-window button is gone, FULLSCREEN stays; ?rx= still works
+  assert.match(html, /js-fs"/);
   assert.match(html, /id="sdrAllSpectra"/);
   assert.match(js, /const SINGLE_RX = \/\^\[a-z0-9_\]/);
   assert.match(js, /\.filter\(r => !SINGLE_RX \|\| r.receiver_id === SINGLE_RX\)/);
-  assert.match(js, /standalone.href = '\/sdr-analyzer\?rx='/);
   assert.match(js, /link.setReceivers\(list/);
   assert.doesNotMatch(js, /window\.location\s*=\s*['"]http:/);
 });

@@ -109,3 +109,12 @@ test('menu: the team sees every section again, demo accounts do not see service 
     assert.deepEqual(navHiddenFor({ username: 'root', preset: 'superadmin', level: 40 }), []);
   } finally { delete process.env.ACS_DEMO_NO2FA; }
 });
+
+test('16.12 recheck: chat closed to demo accounts; people and addresses hidden in any field', () => {
+  const { demoDecision } = require('../../src/auth/demoAccounts');
+  const { scrub } = require('../../src/auth/redactPeople');
+  assert.equal(demoDecision('GET', '/api/v1/chat'), 'demo_section_closed');
+  assert.equal(demoDecision('GET', '/chat.html'), 'demo_section_closed');
+  const out = scrub({ items: [{ holder: 'ivanov', created_by: 'petrov', ip: '10.1.2.3', actor_name: 'x', name: 'HackRF' }] }, { id: 1, username: 'kubok_admin' });
+  assert.deepEqual(out.items[0], { holder: 'скрыто', created_by: 'скрыто', ip: 'скрыто', actor_name: 'скрыто', name: 'HackRF' });
+});

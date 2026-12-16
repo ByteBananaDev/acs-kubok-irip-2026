@@ -4,7 +4,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '1.8.4.16';
+  const VERSION = '1.8.4.17';
   const CLIENT_BUILD = '1.8.4.2-lasttest171-perfan1-b435';
   const DEFAULT_TIMEOUT_MS = 15000;
 

@@ -30,6 +30,7 @@ const SECTIONS = {
   spacekey: ['/space-key'],
   users: ['/users', '/api/users'],
   'antenna-admin': ['/antenna-admin', '/api/v1/antenna-admin'],
+  chat: ['/chat', '/api/v1/chat'],   // 16.12: the team's chat holds real people's messages
 };
 
 function hiddenSections() {
