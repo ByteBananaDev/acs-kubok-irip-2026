@@ -186,6 +186,7 @@ app.use((req, _res, next) => {
 // ── Public API routes ────────────────────────────────────────
 app.use('/api', authRoutes);         // login/logout/me/change-password
 app.use('/api/v1/station-summary', require('./src/routes/stationSummary'));   // Кубок ИРИП: dashboard status card
+app.use('/api/v1/measurements', require('./src/routes/measurements'));        // Кубок ИРИП: «Сохранить результат» (история 4)
 app.use('/api/register', require('./src/routes/register')); // STUDIE1 B297: МИРЭА self-registration (off by default)
 app.use('/api', systemRoutes);       // health/status/permissions/catalog
 

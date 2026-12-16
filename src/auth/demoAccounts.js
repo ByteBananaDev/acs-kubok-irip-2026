@@ -83,7 +83,7 @@ function isDemo(user) {
 // Junior demo accounts (below operator) may look at everything not hidden, but change nothing except
 // retuning an allowed receiver. Senior ones (operator and up) work on the real equipment; the page
 // warns them first (common.js). Hidden sections stay closed for every demo account.
-const DEMO_WRITE_ALLOW = [/^\/api\/v1\/sdr\/[a-z0-9_]{1,32}\/tune$/, /^\/api\/logout$/];
+const DEMO_WRITE_ALLOW = [/^\/api\/v1\/sdr\/[a-z0-9_]{1,32}\/tune$/, /^\/api\/v1\/measurements$/, /^\/api\/logout$/];
 
 function isSeniorDemo(user) {
   return isDemo(user) && roles.levelOfUser(user) >= roles.LEVELS.operator;

@@ -766,6 +766,7 @@
       this.resizeObserver.observe(this.spec); this.resizeObserver.observe(this.wfc);
       q('.js-reset').addEventListener('click', () => this.resetView());
       q('.js-clear').addEventListener('click', () => this.clearWaterfall());
+      q('.js-save')?.addEventListener('click', () => this.saveResult());
       q('.js-avg-sec').value = String(this.prefs.avgSec);
       q('.js-avg-wf').checked = this.prefs.avgWf;
       q('.js-avg-sec').addEventListener('change', (ev) => { this.prefs.avgSec = Number(ev.target.value) || 0; this.avg = null; this.hold = null; this.savePrefs(); this.dirty = true; });
@@ -2026,6 +2027,34 @@
         if (this.status) { this.updateControls(this.status, this.ctx.linkInfo()); this.syncRadioValues(this.status); }
       }
     }
+    // Кубок ИРИП, история 4: the spectrum and waterfall as one PNG with receiver, frequency and time -> «Мои измерения».
+    async saveResult() {
+      const center = this.confirmedCenter();
+      if (!Number.isFinite(center) || !this.spec?.width || !this.frame) return this.msg('Нечего сохранять: спектра пока нет', 'err');
+      const name = displayReceiverName(this.status || {});
+      const rxMHz = parseFloat(String(this.q('.js-rx').value || '').replace(',', '.'));
+      const rxHz = Number.isFinite(rxMHz) ? Math.round(rxMHz * 1e6) : null;
+      const span = Number(this.frame?.sample_rate) || null;
+      const w = this.spec.width, hs = this.spec.height, hw = this.wfc.height, head = 64;
+      const c = document.createElement('canvas'); c.width = w; c.height = head + hs + hw;
+      const g = c.getContext('2d');
+      g.fillStyle = '#0b1220'; g.fillRect(0, 0, c.width, c.height);
+      g.fillStyle = '#e6edf6'; g.font = '600 20px system-ui, sans-serif';
+      g.fillText(`${name} · LO ${C.formatHz(center, { compact: true })}${rxHz ? ' · RX ' + C.formatHz(rxHz, { compact: true }) : ''}`, 12, 26);
+      g.fillStyle = '#9fb0c6'; g.font = '15px system-ui, sans-serif';
+      g.fillText(`${new Date().toLocaleString('ru-RU')} · полоса ${span ? C.formatHz(span, { compact: true }) : '—'} · ACS, radio.rtymirea.ru`, 12, 50);
+      g.drawImage(this.spec, 0, head); g.drawImage(this.wfc, 0, head + hs);
+      const btn = this.q('.js-save'); if (btn) btn.disabled = true;
+      try {
+        await window.ACS.api('/api/v1/measurements', { method: 'POST', timeoutMs: 30000, body: JSON.stringify({
+          receiver_id: this.id, receiver_name: name, center_hz: center, rx_hz: rxHz, span_hz: span, image: c.toDataURL('image/png') }) });
+        this.msg('Сохранено в «Мои измерения» ниже', 'ok');
+        window.ACSMeasurements?.reload();
+      } catch (e) {
+        this.msg('Не удалось сохранить: ' + (e?.message || e), 'err');
+      } finally { if (btn) btn.disabled = false; }
+    }
+
     msg(text, kind = '') {
       const el = this.q('.js-msg');
       el.textContent = text || '';
@@ -2110,6 +2139,31 @@
     const canRecord = !!window.ACS?.hasPermission?.('sdr.record');
     const cards = new Map();
     const grid = $('#rxGrid');
+    // Кубок ИРИП, история 4: the user's saved measurements under the receivers.
+    async function loadMeasurements() {
+      const box = $('#myMeasurements'), list = $('#measList');
+      if (!box || !list) return;
+      let r;
+      try { r = await window.ACS.api('/api/v1/measurements', { timeoutMs: 10000 }); } catch (_) { return; }
+      box.hidden = false;
+      const items = r?.measurements || [];
+      if (!items.length) { list.textContent = 'Пока нет сохранённых измерений.'; return; }
+      list.textContent = '';
+      for (const m of items) {
+        const row = document.createElement('div'); row.className = 'meas-row';
+        const img = document.createElement('img'); img.src = m.image_url; img.alt = 'Спектр ' + m.receiver_name; img.loading = 'lazy';
+        const b = document.createElement('b'); b.textContent = m.receiver_name;
+        const info = document.createElement('span');
+        info.textContent = 'LO ' + C.formatHz(m.center_hz, { compact: true }) + (m.rx_hz ? ' · RX ' + C.formatHz(m.rx_hz, { compact: true }) : '') +
+          ' · ' + new Date(m.created_at * 1000).toLocaleString('ru-RU');
+        const open = document.createElement('a'); open.href = m.image_url; open.target = '_blank'; open.rel = 'noopener'; open.textContent = 'Открыть';
+        const dl = document.createElement('a'); dl.href = m.image_url + '?download=1'; dl.textContent = 'Скачать';
+        row.append(img, b, info, open, dl);
+        list.append(row);
+      }
+    }
+    window.ACSMeasurements = { reload: loadMeasurements };
+    loadMeasurements();
     let lastStatus = null, active = null, fsCard = null, fsRestored = false;
     const ctx = {
       canControl,

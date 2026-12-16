@@ -266,3 +266,10 @@ body.sdr-fs-open{overflow:hidden}
 .rx-controls>*,.rx-display,.rx-diag{min-width:0;max-width:100%}
 .rx-field .range{max-width:100%;min-width:0}
 .rx-field .range input[type=range]{flex:0 1 auto;min-width:64px}
+
+/* Кубок ИРИП: «Мои измерения» */
+.sdr-measurements{margin-top:18px;border:1px solid var(--ux-border);background:var(--ux-panel);border-radius:12px;padding:14px}
+.sdr-measurements h2{margin:0 0 6px;font-size:16px}
+.meas-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--ux-border)}
+.meas-row img{width:160px;height:auto;border-radius:6px;background:#000}
+.meas-row b{min-width:150px}

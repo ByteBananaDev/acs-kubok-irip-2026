@@ -37,6 +37,11 @@
     <div class="sdr-banner" id="sdrBanner" hidden></div>
     <div class="sdr-selftest" id="sdrSelftestOut" hidden></div>
     <div class="rx-grid" id="rxGrid"></div>
+    <section class="sdr-measurements" id="myMeasurements" hidden>
+      <h2>Мои измерения</h2>
+      <p class="muted">Сохраняются кнопкой «Сохранить результат» у приёмника и остаются после выхода. Видны только вам.</p>
+      <div id="measList" class="muted">Пока нет сохранённых измерений.</div>
+    </section>
   </div>
 </main>
 </div>
@@ -109,6 +114,7 @@
       <div class="rx-row js-radio"></div>
       <div class="rx-row rx-actions">
         <button type="button" class="btn secondary js-reset" title="Полная полоса, сброс масштаба">RESET VIEW</button>
+        <button type="button" class="btn js-save" title="Сохранить картинку спектра и водопада с приёмником, частотой, датой и временем в «Мои измерения»">Сохранить результат</button>
         <button type="button" class="btn secondary js-clear">Очистить водопад</button>
         <label class="rx-field sel rx-avg"><span>Усреднение</span><select class="js-avg-sec" title="Усреднение спектра по времени (по мощности)"><option value="0">выкл</option><option value="0.25">0,25 с</option><option value="0.5">0,5 с</option><option value="1">1 с</option><option value="2">2 с</option><option value="5">5 с</option><option value="10">10 с</option><option value="30">30 с</option></select></label>
         <label class="rx-toggle" title="Водопад тоже рисуется усреднённым спектром"><input type="checkbox" class="js-avg-wf"/>и водопад</label>

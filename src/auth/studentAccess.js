@@ -25,6 +25,7 @@ const API_READ_ALLOW = [
   '/api/v1/maintenance',
   '/api/v1/notices',
   '/api/v1/station-summary',
+  '/api/v1/measurements',
   '/api/v1/email-feedback',
   '/api/v1/antenna',
   '/api/v2/control',        // antenna state on the control/observe pages (router requires antenna.read)
@@ -47,7 +48,7 @@ const API_READ_ALLOW = [
 ];
 
 // Кубок ИРИП: a student may retune a receiver (route keeps sdr.tune); start/stop/settings stay closed.
-const API_WRITE_PATTERNS = [/^\/api\/v1\/sdr\/[a-z0-9_]{1,32}\/tune$/];
+const API_WRITE_PATTERNS = [/^\/api\/v1\/sdr\/[a-z0-9_]{1,32}\/tune$/, /^\/api\/v1\/measurements$/];
 const TUNE_RE = /^\/api\/v1\/sdr\/([a-z0-9_]{1,32})\/tune$/;
 
 // ACS_STUDENT_RECEIVERS=hackrf,rtl1 keeps students off receivers that record Meteor passes.
