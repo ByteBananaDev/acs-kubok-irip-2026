@@ -118,3 +118,21 @@ test('16.12 recheck: chat closed to demo accounts; people and addresses hidden i
   const out = scrub({ items: [{ holder: 'ivanov', created_by: 'petrov', ip: '10.1.2.3', actor_name: 'x', name: 'HackRF' }] }, { id: 1, username: 'kubok_admin' });
   assert.deepEqual(out.items[0], { holder: 'скрыто', created_by: 'скрыто', ip: 'скрыто', actor_name: 'скрыто', name: 'HackRF' });
 });
+
+// 16.12 code review: Express routes match any letter case, so the demo guard and the name redaction must too.
+test('demo guard and redaction ignore the letter case of the path', () => {
+  process.env.ACS_DEMO_NO2FA = 'kubok_admin';
+  const { demoDecision } = require('../../src/auth/demoAccounts');
+  assert.equal(demoDecision('GET', '/API/V1/CHAT'), 'demo_section_closed');
+  assert.equal(demoDecision('GET', '/Api//Users/'), 'demo_section_closed');
+  assert.equal(demoDecision('POST', '/API/V1/ANTENNA/PARK'), 'demo_service_mode');
+  const redact = require('../../src/auth/redactPeople');
+  const req = { user: { id: 5, username: 'kubok_admin', level: 0 }, path: '/API/USERS' };
+  let sent;
+  const res = { json: (b) => { sent = b; } };
+  redact.middleware(req, res, () => {});
+  res.json({ users: [{ id: 1, username: 'real.person', email: 'p@x.ru' }] });
+  assert.equal(sent.users[0].username, 'скрыто');
+  assert.equal(sent.users[0].email, null);
+  delete process.env.ACS_DEMO_NO2FA;
+});

@@ -12,6 +12,7 @@ const paths = require('../config/paths');
 const { requirePermission } = require('../auth/sessions');
 
 const MAX_PNG = 4 * 1024 * 1024;
+const MAX_PER_USER = 200;   // the list shows 200; also keeps one account from filling the disk
 const PNG_HEAD = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 const dir = () => path.join(paths.dataDir(), 'measurements');
 
@@ -50,6 +51,8 @@ router.post('/', express.json({ limit: '6mb' }), (req, res) => {
   }
   const receiverId = text(b.receiver_id, 32);
   if (!/^[a-z0-9_]{1,32}$/.test(receiverId)) return res.status(400).json({ error: 'receiver_invalid' });
+  const { n } = db.prepare('SELECT COUNT(*) AS n FROM sdr_measurements WHERE user_id = ?').get(req.user.id);
+  if (n >= MAX_PER_USER) return res.status(409).json({ error: 'measurements_limit', limit: MAX_PER_USER });
   const id = crypto.randomUUID();
   const userDir = path.join(dir(), String(req.user.id));
   fs.mkdirSync(userDir, { recursive: true });

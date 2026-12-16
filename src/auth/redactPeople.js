@@ -32,7 +32,7 @@ function scrub(value, self) {
 }
 
 function middleware(req, res, next) {
-  if (!applies(req.user) || !req.path.startsWith('/api')) return next();
+  if (!applies(req.user) || !String(req.path).toLowerCase().startsWith('/api')) return next();   // routes match any case
   const json = res.json.bind(res);
   res.json = (body) => json(scrub(body, { id: req.user.id, username: req.user.username }));
   next();

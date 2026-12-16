@@ -40,6 +40,8 @@ function hiddenSections() {
 }
 
 const under = (p, prefix) => p === prefix || p.startsWith(prefix + '/') || p.startsWith(prefix + '.html');
+// Express matches routes case-insensitively: compare the path as the router sees it (lower case, no repeated or trailing slashes).
+const norm = (path) => String(path || '/').toLowerCase().replace(/\/{2,}/g, '/').replace(/\/+$/, '') || '/';
 
 // Sections only a superadmin may open (menu and by link): star camera, camera archive and Wi-Fi people tracking.
 // The cameras page is open (16.12), but everyone below superadmin sees only the cameras on the antennas (routes/cameras.js).
@@ -103,7 +105,7 @@ function isSeniorDemo(user) {
 }
 
 function demoDecision(method, path) {
-  const p = String(path || '/').replace(/\/+$/, '') || '/';
+  const p = norm(path);
   if (inSections(hiddenSections(), p)) return 'demo_section_closed';
   if (['GET', 'HEAD', 'OPTIONS'].includes(String(method).toUpperCase())) return null;
   if (!DEMO_WRITE_ALLOW.some(re => re.test(p))) {
@@ -133,26 +135,26 @@ const MAP_PAGE = CLOSED_PAGE.replace('Раздел недоступен', 'Ск�
   .replace(`${CLOSED_TEXT} Демо-учётка может только смотреть.`, MAP_TEXT);
 
 function mapDownloadClosed(req) {
-  const p = String(req.path || '/').replace(/\/+$/, '') || '/';
+  const p = norm(req.path);
   return (req.method === 'GET' || req.method === 'HEAD') && !isSuperadmin(req.user) && !req.get('authorization') && MAP_DOWNLOADS.some(x => under(p, x));
 }
 
 function guard(req, res, next) {
+  const api = norm(req.path).startsWith('/api');
   if (mapDownloadClosed(req)) {
-    if (req.path.startsWith('/api') || req.path.endsWith('.json')) return res.status(403).json({ error: 'map_download_closed', message: MAP_TEXT });
+    if (api || norm(req.path).endsWith('.json')) return res.status(403).json({ error: 'map_download_closed', message: MAP_TEXT });
     return res.status(403).type('text/html; charset=utf-8').send(MAP_PAGE);
   }
   if (req.user && !isSuperadmin(req.user)) {
-    const p = String(req.path || '/').replace(/\/+$/, '') || '/';
-    if (inSections(superadminSections(), p)) {
-      if (p.startsWith('/api')) return res.status(403).json({ error: 'superadmin_required', message: CLOSED_TEXT });
+    if (inSections(superadminSections(), norm(req.path))) {
+      if (api) return res.status(403).json({ error: 'superadmin_required', message: CLOSED_TEXT });
       return res.status(403).type('text/html; charset=utf-8').send(SUPERADMIN_PAGE);
     }
   }
   if (!isDemo(req.user)) return next();
   const reason = demoDecision(req.method, req.path);
   if (!reason) return next();
-  if (req.path.startsWith('/api')) return res.status(403).json({ error: reason, message: reason === 'demo_service_mode' ? SERVICE_MODE_TEXT : reason === 'demo_inventory' ? INVENTORY_TEXT : CLOSED_TEXT });
+  if (api) return res.status(403).json({ error: reason, message: reason === 'demo_service_mode' ? SERVICE_MODE_TEXT : reason === 'demo_inventory' ? INVENTORY_TEXT : CLOSED_TEXT });
   return res.status(403).type('text/html; charset=utf-8').send(CLOSED_PAGE);
 }
 

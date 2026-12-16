@@ -300,7 +300,8 @@ router.post('/start', requirePermission('tracking.start'), async (req, res, next
   const demo = require('../auth/demoAccounts');
   if (demo.isDemo(req.user)) {
     if (target_type !== 'satellite') return res.status(403).json({ error: 'demo_service_mode', message: 'Тестовой учётке доступно только наведение на спутник.' });
-    duration_sec = Math.min(Number(duration_sec) || demo.DEMO_TRACKING_MAX_SEC, demo.DEMO_TRACKING_MAX_SEC);
+    const d = Number(duration_sec);
+    duration_sec = d > 0 ? Math.min(d, demo.DEMO_TRACKING_MAX_SEC) : demo.DEMO_TRACKING_MAX_SEC;
   }
   try {
     const session = target_type === 'satellite'
