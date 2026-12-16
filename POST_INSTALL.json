@@ -1,13 +1,13 @@
 {
   "schema": "ACS-POST-INSTALL-1",
   "component": "vps",
-  "version": "1.8.4.21",
-  "update_code": "LASTTEST190",
+  "version": "1.8.4.22",
+  "update_code": "LASTTEST191",
   "script": "APPLY_AGENT3_VPS_B436.sh",
   "sha256": "795e016d8ecee9ac2337266bf7ecc5c2d678a5a277be88569df64e6d4af30aff",
   "timeout_sec": 60,
   "reuse_success_from": {
-    "version": "1.8.4.20",
-    "update_code": "LASTTEST189"
+    "version": "1.8.4.21",
+    "update_code": "LASTTEST190"
   }
 }

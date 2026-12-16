@@ -55,7 +55,11 @@
       const first = S.vols.find((v) => v.id === h.disk && v.available) || S.vols.find((v) => v.available);
       if (first) openDir(first.id, h.disk === first.id ? (h.path || '') : '');
       else { $('#fxRows').innerHTML = ''; $('#fxInfo').textContent = S.vols.length ? 'Ни один диск сейчас не доступен.' : 'Дисков ACS на HUB не найдено.'; }
-    } catch (e) { msg(errText(e), 'err'); }
+    } catch (e) {
+      // No access to station disks (students): drop the tab instead of showing an error.
+      if (e.status === 403) { const b = document.querySelector('#tabs button[data-tab="disks"]'); if (b) b.hidden = true; showTab('meteor'); return; }
+      msg(errText(e), 'err');
+    }
   }
   function renderVolumes() {
     $('#vols').innerHTML = S.vols.map((v) => {

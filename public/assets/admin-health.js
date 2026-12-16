@@ -271,8 +271,9 @@ async function refreshHealth(){
     renderHardware({nodes:[]});
     renderVersions({components:[]});
   }
-  healthText('healthUpdates',updates.status==='fulfilled'?updates.value.self_update:String(updates.reason));
-  healthText('healthAudit',audit.status==='fulfilled'?(audit.value.events||[]).map(a=>({at:a.created_at,user:a.actor_id,action:a.action,result:a.result,ip:a.ip})):String(audit.reason));
+  const why=(r)=>r&&r.status===403?'Недоступно для этой учётки':String(r);
+  healthText('healthUpdates',updates.status==='fulfilled'?updates.value.self_update:why(updates.reason));
+  healthText('healthAudit',audit.status==='fulfilled'?(audit.value.events||[]).map(a=>({at:a.created_at,user:a.actor_id,action:a.action,result:a.result,ip:a.ip})):why(audit.reason));
   msg.textContent=health.status==='fulfilled'?(health.value.ok?'Проверки системы и оборудования пройдены':'Требуется внимание к системе или оборудованию'):'Не удалось получить состояние';
 }
 
@@ -287,3 +288,5 @@ ACS.runPage(async()=>{
 document.getElementById('refreshHealth').onclick=() => Promise.all([refreshServers(), refreshHealth()]);
 document.getElementById('checkUpdates').onclick=async()=>{try{await ACS.api('/api/v1/self-update/check',{method:'POST'});await refreshHealth();}catch(e){healthText('healthMessage',String(e));}};
 document.getElementById('createBackup').onclick=async()=>{try{await ACS.api('/api/v1/backups',{method:'POST',timeoutMs:60000});await refreshHealth();}catch(e){healthText('healthMessage',String(e));}};
+// Test accounts only look: hide the buttons they cannot use.
+ACS.loadCurrentUser().then((u)=>{if(u&&u.demo){for(const id of ['checkUpdates','createBackup'])document.getElementById(id).style.display='none';}}).catch(()=>{});
