@@ -34,6 +34,8 @@ ACS — комплекс управления наземной станцией 
 Нужен Node.js 22.5 или новее (встроенный `node:sqlite`). Внешняя база и Docker не нужны.
 
 ```bash
+git clone https://github.com/ByteBananaDev/acs-kubok-irip-2026
+cd acs-kubok-irip-2026
 npm ci
 ACS_DATA_DIR=./data ACS_PORT=8080 npm start
 ```
